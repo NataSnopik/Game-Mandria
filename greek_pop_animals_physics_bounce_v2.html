@@ -554,6 +554,7 @@
                 dropSquash: 0,
                 lastImpactSpeed: 0,
                 fastDropActive: false,
+                dropColumnLocked: false,
                 targetWord: null,
                 spawnTimer: 0,
 
@@ -752,6 +753,7 @@
                 game.dropSquash = 0;
                 game.lastImpactSpeed = 0;
                 game.fastDropActive = false;
+                game.dropColumnLocked = false;
                 game.mode = 'playing';
 
                 updateUI();
@@ -1400,7 +1402,9 @@
                         spawnNextOrb();
                     }
                 } else if (game.mode === 'playing' && game.targetWord) {
-                    game.visualCol += (game.activeCol - game.visualCol) * Math.min(1, dt * 32);
+                    if (!game.dropColumnLocked) {
+                        game.visualCol += (game.activeCol - game.visualCol) * Math.min(1, dt * 32);
+                    }
 
                     // Apply a one-shot fast-drop impulse, then integrate gravity.
                     if (game.fastDropActive) {
@@ -1469,6 +1473,7 @@
             }
 
             function moveColumnBy(delta) {
+                if (game.dropColumnLocked) return;
                 if (game.mode !== 'playing' && game.mode !== 'spawning') return;
                 const nextCol = Math.max(0, Math.min(COLS - 1, game.activeCol + delta));
                 if (nextCol !== game.activeCol) {
@@ -1478,7 +1483,11 @@
             }
 
             function activateFastDrop() {
-                if (game.mode === 'playing' && game.targetWord) {
+                if (game.mode === 'playing' && game.targetWord && !game.dropColumnLocked) {
+                    // Lock the selected column at the instant the player confirms the choice.
+                    // The falling question-mark orb must not follow later mouse/touch movement.
+                    game.dropColumnLocked = true;
+                    game.visualCol = game.activeCol;
                     game.fastDropActive = true;
                 }
             }
@@ -1561,6 +1570,7 @@
 
                 // Mouse steering with 18% hysteresis & immediate click snap-and-fast-drop
                 canvas.addEventListener('mousemove', (e) => {
+                    if (game.dropColumnLocked) return;
                     if (game.mode !== 'playing' && game.mode !== 'spawning') return;
                     const targetCol = resolveColumnFromX(e.clientX, true);
                     if (targetCol !== game.activeCol) {
@@ -1590,6 +1600,7 @@
                 }, { passive: false });
 
                 canvas.addEventListener('touchmove', (e) => {
+                    if (game.dropColumnLocked) return;
                     if (game.mode !== 'playing' && game.mode !== 'spawning') return;
                     e.preventDefault();
                     if (!e.touches || e.touches.length === 0) return;
