@@ -1,1 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Greek Pop: Animals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for responsive layout, daylight tokens, and canvas precision */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
 
+        :root {
+            --bg-page: #f4f6f9;
+            --surface-card: #ffffff;
+            --surface-tint: #eef2f6;
+            --ink-primary: #0f172a;
+            --ink-secondary: #475569;
+            --border-hairline: #e2e8f0;
+            --accent-sky: #0284c7;
+            --accent-sky-soft: #e0f2fe;
+            --article-amber: #b45309;
+            --success-emerald: #059669;
+            --danger-crimson: #dc2626;
+        }
+
+        html, body {
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--ink-primary);
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 28rem;
+            height: 100%;
+            margin: 0 auto;
+            padding: 0.625rem 0.75rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .daylight-card {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: 1rem;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        .tint-pill {
+            background-color: var(--surface-tint);
+            border: 1px solid var(--border-hairline);
+            border-radius: 0.75rem;
+        }
+
+        .article-glyph {
+            color: var(--article-amber);
+            font-weight: 700;
+            margin-right: 0.35rem;
+        }
+
+        .board-host {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        #gameCanvas {
+            display: block;
+            background-color: var(--surface-tint);
+            border: 1px solid var(--border-hairline);
+            border-radius: 1rem;
+            box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.05);
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        .modal-sheet {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(6px);
+            border: 1px solid var(--border-hairline);
+            border-radius: 1rem;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.125rem;
+            text-align: center;
+        }
+
+        .modal-sheet.is-hidden {
+            display: none;
+        }
+
+        .tactile-btn {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: 0.875rem;
+            color: var(--ink-primary);
+            box-shadow: 0 2px 0 var(--border-hairline);
+            transition: transform 0.08s ease, background-color 0.12s ease;
+        }
+
+        .tactile-btn:active {
+            transform: translateY(1px);
+            background-color: var(--surface-tint);
+        }
+
+        .tactile-btn.drop-accent {
+            background-color: var(--accent-sky-soft);
+            border-color: #bae6fd;
+            color: var(--accent-sky);
+            box-shadow: 0 2px 0 #bae6fd;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Top Bar: Level selector pills (1-4), 15-match counter, speed indicator, audio toggle -->
+        <header class="daylight-card p-2.5 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <div class="tint-pill px-2 py-1 flex flex-col justify-center shrink-0">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] leading-none">Level</span>
+                    <div id="levelPills" class="flex items-center gap-1 mt-1" role="group" aria-label="Select Level">
+                        <button type="button" data-level="0" class="level-pill w-5 h-5 rounded-md text-[11px] font-extrabold transition">1</button>
+                        <button type="button" data-level="1" class="level-pill w-5 h-5 rounded-md text-[11px] font-extrabold transition">2</button>
+                        <button type="button" data-level="2" class="level-pill w-5 h-5 rounded-md text-[11px] font-extrabold transition">3</button>
+                        <button type="button" data-level="3" class="level-pill w-5 h-5 rounded-md text-[11px] font-extrabold transition">4</button>
+                    </div>
+                </div>
+
+                <div class="tint-pill px-2.5 py-1 flex flex-col justify-center flex-1 min-w-0">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] leading-none">Matches</span>
+                    <span id="matchesCounter" class="text-sm font-extrabold text-[var(--accent-sky)] leading-tight mt-0.5 tabular-nums">0/15</span>
+                </div>
+
+                <div class="tint-pill px-2.5 py-1 flex flex-col justify-center shrink-0">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] leading-none">Speed</span>
+                    <span id="speedReadout" class="text-sm font-extrabold text-[var(--article-amber)] leading-tight mt-0.5 tabular-nums">1.00x</span>
+                </div>
+            </div>
+
+            <button
+                id="audioToggleBtn"
+                type="button"
+                class="tactile-btn w-9 h-9 flex items-center justify-center text-base shrink-0"
+                aria-label="Toggle Sound Effects and Greek Voice"
+                title="Sound & Greek Voice"
+            >
+                🔊
+            </button>
+        </header>
+
+        <!-- Active Greek Target Word Card (Article ON by default) -->
+        <section class="daylight-card px-3 py-2.5 flex items-center justify-between gap-2 shrink-0" aria-label="Target Greek Word">
+            <button
+                id="replayVoiceBtn"
+                type="button"
+                class="w-9 h-9 rounded-full bg-[var(--accent-sky-soft)] text-[var(--accent-sky)] flex items-center justify-center text-base font-bold shrink-0 active:scale-95 transition"
+                aria-label="Pronounce Target Word"
+                title="Pronounce"
+            >
+                ▶
+            </button>
+
+            <div class="flex-1 min-w-0 text-center cursor-pointer" id="wordCardCenter">
+                <div id="targetGreekDisplay" class="text-2xl sm:text-[28px] font-extrabold text-[var(--ink-primary)] leading-tight truncate">
+                    Greek Pop
+                </div>
+                <div id="targetTranslationDisplay" class="text-xs font-semibold text-[var(--ink-secondary)] leading-tight mt-0.5 truncate">
+                    40 Greek Animals · 4 Levels
+                </div>
+            </div>
+
+            <button
+                id="articleToggleBtn"
+                type="button"
+                class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-[#bae6fd] bg-[var(--accent-sky-soft)] text-[var(--accent-sky)] shrink-0 active:scale-95 transition"
+                aria-pressed="true"
+                title="Toggle Definite Article (ο / η / το)"
+            >
+                Article: ON
+            </button>
+        </section>
+
+        <!-- 5x8 Canvas Playfield -->
+        <main id="boardHost" class="board-host">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Start Overlay -->
+            <div id="startModal" class="modal-sheet">
+                <img
+                    id="startOwlIcon"
+                    src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f989.png"
+                    alt="Greek Owl"
+                    class="w-12 h-12 object-contain mb-2"
+                    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f989.svg';"
+                />
+                <h1 class="text-xl font-extrabold text-[var(--ink-primary)]">Greek Pop: Animals</h1>
+                <p id="startLevelSubtitle" class="text-xs text-[var(--ink-secondary)] mt-1 mb-3 max-w-[20rem] leading-relaxed">
+                    Match <strong>15</strong> Greek animal words per level. Connect <strong>3+</strong> matching animals or drop on top to pop cascades!
+                </p>
+
+                <div class="w-full max-w-[19rem] flex flex-col gap-2">
+                    <button id="startGameBtn" type="button" class="w-full py-3 rounded-xl bg-[var(--accent-sky)] text-white font-extrabold text-sm shadow-sm active:scale-[0.99] transition">
+                        Play Level 1
+                    </button>
+                </div>
+            </div>
+
+            <!-- Level Cleared & Vocabulary Recap Overlay -->
+            <div id="clearModal" class="modal-sheet is-hidden">
+                <h2 id="clearHeading" class="text-lg font-extrabold text-[var(--success-emerald)]">Level 1 Cleared!</h2>
+                <p id="clearSummary" class="text-xs text-[var(--ink-secondary)] mt-0.5 mb-2.5">
+                    15/15 matches completed. Tap any word to hear Greek pronunciation.
+                </p>
+
+                <div id="clearVocabList" class="w-full max-w-[21rem] flex-1 min-h-[7rem] max-h-[14rem] overflow-y-auto flex flex-col gap-1.5 mb-3 pr-0.5 text-left"></div>
+
+                <div class="w-full max-w-[21rem] flex flex-col gap-2 shrink-0">
+                    <button id="nextLevelBtn" type="button" class="w-full py-2.5 rounded-xl bg-[var(--accent-sky)] text-white font-extrabold text-sm active:scale-[0.99] transition">
+                        Next Level
+                    </button>
+                    <button id="replayClearedBtn" type="button" class="tactile-btn w-full py-2 text-xs font-bold">
+                        Replay Level
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stack Overflow Retry & Vocabulary Recap Overlay -->
+            <div id="failModal" class="modal-sheet is-hidden">
+                <h2 class="text-lg font-extrabold text-[var(--danger-crimson)]">Stack Full!</h2>
+                <p id="failSummary" class="text-xs text-[var(--ink-secondary)] mt-0.5 mb-2.5">
+                    Reached 0/15 matches. Review level words and try again!
+                </p>
+
+                <div id="failVocabList" class="w-full max-w-[21rem] flex-1 min-h-[6.5rem] max-h-[12.5rem] overflow-y-auto flex flex-col gap-1.5 mb-3 pr-0.5 text-left"></div>
+
+                <div class="w-full max-w-[21rem] flex flex-col gap-2 shrink-0">
+                    <button id="retryLevelBtn" type="button" class="w-full py-2.5 rounded-xl bg-[var(--accent-sky)] text-white font-extrabold text-sm active:scale-[0.99] transition">
+                        Retry Level
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Tactile Controls -->
+        <footer class="grid grid-cols-3 gap-2.5 shrink-0">
+            <button id="leftBtn" type="button" class="tactile-btn h-12 text-lg font-extrabold flex items-center justify-center" aria-label="Move Left">
+                ◄
+            </button>
+            <button id="fastDropBtn" type="button" class="tactile-btn drop-accent h-12 text-lg font-extrabold flex items-center justify-center" aria-label="Fast Drop">
+                ▼
+            </button>
+            <button id="rightBtn" type="button" class="tactile-btn h-12 text-lg font-extrabold flex items-center justify-center" aria-label="Move Right">
+                ►
+            </button>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // 40 everyday Greek animal words across 4 themed levels (10 per level)
+            // Includes definite articles (ο / η / το), transliteration, and Russian translations
+            const LEVELS = [
+                {
+                    title: 'Home & Farm',
+                    words: [
+                        { id: 'dog',     art: 'ο',  gr: 'σκύλος',   ph: 'skílos',   ru: 'собака',   en: 'Dog',     code: '1f436', badge: 'DOG' },
+                        { id: 'cat',     art: 'η',  gr: 'γάτα',     ph: 'gáta',     ru: 'кошка',    en: 'Cat',     code: '1f431', badge: 'CAT' },
+                        { id: 'horse',   art: 'το', gr: 'άλογο',    ph: 'álogo',    ru: 'лошадь',   en: 'Horse',   code: '1f434', badge: 'HRS' },
+                        { id: 'cow',     art: 'η',  gr: 'αγελάδα',  ph: 'ageláda',  ru: 'корова',   en: 'Cow',     code: '1f42e', badge: 'COW' },
+                        { id: 'pig',     art: 'το', gr: 'γουρούνι', ph: 'gouroúni', ru: 'свинья',   en: 'Pig',     code: '1f437', badge: 'PIG' },
+                        { id: 'sheep',   art: 'το', gr: 'πρόβατο',  ph: 'próvato',  ru: 'овца',     en: 'Sheep',   code: '1f411', badge: 'SHP' },
+                        { id: 'chicken', art: 'η',  gr: 'κότα',     ph: 'kóta',     ru: 'курица',   en: 'Chicken', code: '1f414', badge: 'CHK' },
+                        { id: 'rabbit',  art: 'το', gr: 'κουνέλι',  ph: 'kounéli',  ru: 'кролик',   en: 'Rabbit',  code: '1f430', badge: 'RBT' },
+                        { id: 'duck',    art: 'η',  gr: 'πάπια',    ph: 'pápia',    ru: 'утка',     en: 'Duck',    code: '1f986', badge: 'DCK' },
+                        { id: 'mouse',   art: 'το', gr: 'ποντίκι',  ph: 'pontíki',  ru: 'мышь',     en: 'Mouse',   code: '1f42d', badge: 'MOS' }
+                    ]
+                },
+                {
+                    title: 'Forest & Woodland',
+                    words: [
+                        { id: 'bear',     art: 'η',  gr: 'αρκούδα',      ph: 'arkoúda',      ru: 'медведь', en: 'Bear',     code: '1f43b', badge: 'BER' },
+                        { id: 'fox',      art: 'η',  gr: 'αλεπού',       ph: 'alepoú',       ru: 'лиса',    en: 'Fox',      code: '1f98a', badge: 'FOX' },
+                        { id: 'wolf',     art: 'ο',  gr: 'λύκος',        ph: 'líkos',        ru: 'волк',    en: 'Wolf',     code: '1f43a', badge: 'WLF' },
+                        { id: 'owl',      art: 'η',  gr: 'κουκουβάγια',  ph: 'koukouvágia',  ru: 'сова',    en: 'Owl',      code: '1f989', badge: 'OWL' },
+                        { id: 'frog',     art: 'ο',  gr: 'βάτραχος',     ph: 'vátrachos',    ru: 'лягушка', en: 'Frog',     code: '1f438', badge: 'FRG' },
+                        { id: 'turtle',   art: 'η',  gr: 'χελώνα',       ph: 'chelóna',      ru: 'черепаха',en: 'Turtle',   code: '1f422', badge: 'TRT' },
+                        { id: 'hedgehog', art: 'ο',  gr: 'σκαντζόχοιρος', ph: 'skantzóchiros', ru: 'ёж',      en: 'Hedgehog', code: '1f994', badge: 'HDG' },
+                        { id: 'squirrel', art: 'ο',  gr: 'σκίουρος',     ph: 'skíouros',     ru: 'белка',   en: 'Squirrel', code: '1f43f', badge: 'SQL' },
+                        { id: 'deer',     art: 'το', gr: 'ελάφι',        ph: 'eláfi',        ru: 'олень',   en: 'Deer',     code: '1f98c', badge: 'DER' },
+                        { id: 'bat',      art: 'η',  gr: 'νυχτερίδα',    ph: 'nychterída',   ru: 'летучая мышь', en: 'Bat', code: '1f987', badge: 'BAT' }
+                    ]
+                },
+                {
+                    title: 'Safari & Savanna',
+                    words: [
+                        { id: 'lion',      art: 'το', gr: 'λιοντάρι',      ph: 'liontári',      ru: 'лев',       en: 'Lion',      code: '1f981', badge: 'LIN' },
+                        { id: 'tiger',     art: 'η',  gr: 'τίγρης',        ph: 'tígris',        ru: 'тигр',      en: 'Tiger',     code: '1f42f', badge: 'TGR' },
+                        { id: 'elephant',  art: 'ο',  gr: 'ελέφαντας',     ph: 'eléfantas',     ru: 'слон',      en: 'Elephant',  code: '1f418', badge: 'ELP' },
+                        { id: 'monkey',    art: 'η',  gr: 'μαϊμού',        ph: 'maïmoú',        ru: 'обезьяна',  en: 'Monkey',    code: '1f435', badge: 'MNK' },
+                        { id: 'giraffe',   art: 'η',  gr: 'καμηλοπάρδαλη', ph: 'kamilopárdali', ru: 'жираф',     en: 'Giraffe',   code: '1f992', badge: 'GRF' },
+                        { id: 'zebra',     art: 'η',  gr: 'ζέβρα',         ph: 'zévra',         ru: 'зебра',     en: 'Zebra',     code: '1f993', badge: 'ZBR' },
+                        { id: 'crocodile', art: 'ο',  gr: 'κροκόδειλος',   ph: 'krokódeilos',   ru: 'крокодил',  en: 'Crocodile', code: '1f40a', badge: 'CRC' },
+                        { id: 'snake',     art: 'το', gr: 'φίδι',          ph: 'fídi',          ru: 'змея',      en: 'Snake',     code: '1f40d', badge: 'SNK' },
+                        { id: 'parrot',    art: 'ο',  gr: 'παπαγάλος',     ph: 'papagálos',     ru: 'попугай',   en: 'Parrot',    code: '1f99c', badge: 'PRT' },
+                        { id: 'hippo',     art: 'ο',  gr: 'ιπποπόταμος',   ph: 'ippopótamos',   ru: 'бегемот',   en: 'Hippo',     code: '1f99b', badge: 'HIP' }
+                    ]
+                },
+                {
+                    title: 'Ocean, Sky & Bugs',
+                    words: [
+                        { id: 'fish',      art: 'το', gr: 'ψάρι',        ph: 'psári',       ru: 'рыба',        en: 'Fish',      code: '1f41f', badge: 'FSH' },
+                        { id: 'dolphin',   art: 'το', gr: 'δελφίνι',     ph: 'delfíni',     ru: 'дельфин',     en: 'Dolphin',   code: '1f42c', badge: 'DLP' },
+                        { id: 'shark',     art: 'ο',  gr: 'καρχαρίας',   ph: 'karcharías',  ru: 'акула',       en: 'Shark',     code: '1f988', badge: 'SHK' },
+                        { id: 'octopus',   art: 'το', gr: 'χταπόδι',     ph: 'chtapódi',    ru: 'осьминог',    en: 'Octopus',   code: '1f419', badge: 'OCT' },
+                        { id: 'whale',     art: 'η',  gr: 'φάλαινα',     ph: 'fálaina',     ru: 'кит',         en: 'Whale',     code: '1f433', badge: 'WHL' },
+                        { id: 'crab',      art: 'το', gr: 'καβούρι',     ph: 'kavoúri',     ru: 'краб',        en: 'Crab',      code: '1f980', badge: 'CRB' },
+                        { id: 'penguin',   art: 'ο',  gr: 'πιγκουίνος',  ph: 'pigkouínos',  ru: 'пингвин',     en: 'Penguin',   code: '1f427', badge: 'PNG' },
+                        { id: 'bee',       art: 'η',  gr: 'μέλισσα',     ph: 'mélissa',     ru: 'пчела',       en: 'Bee',       code: '1f41d', badge: 'BEE' },
+                        { id: 'butterfly', art: 'η',  gr: 'πεταλούδα',   ph: 'petaloúda',   ru: 'бабочка',     en: 'Butterfly', code: '1f98b', badge: 'BFL' },
+                        { id: 'ladybug',   art: 'η',  gr: 'πασχαλίτσα',  ph: 'paschalítsa', ru: 'божья коровка', en: 'Ladybug', code: '1f41e', badge: 'LBG' }
+                    ]
+                }
+            ];
+
+            // Build flat word lookup map so every word ID resolves deterministically
+            const WORD_BY_ID = new Map();
+            for (const lvl of LEVELS) {
+                for (const w of lvl.words) {
+                    WORD_BY_ID.set(w.id, w);
+                }
+            }
+
+            const TWEMOJI_PNG_BASE = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/';
+            const TWEMOJI_SVG_BASE = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/';
+
+            // Pre-rasterize Twemoji PNG icons onto offscreen canvases with SVG fallback
+            const SpriteCache = {
+                map: new Map(),
+
+                getPngUrl(code) {
+                    return TWEMOJI_PNG_BASE + code + '.png';
+                },
+
+                getSvgUrl(code) {
+                    return TWEMOJI_SVG_BASE + code + '.svg';
+                },
+
+                paintToCanvas(sourceImg, offscreenCanvas) {
+                    const octx = offscreenCanvas.getContext('2d');
+                    octx.clearRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+                    octx.globalCompositeOperation = 'source-over';
+                    octx.globalAlpha = 1.0;
+                    octx.drawImage(sourceImg, 4, 4, offscreenCanvas.width - 8, offscreenCanvas.height - 8);
+                    offscreenCanvas.dataset.ready = '1';
+                },
+
+                preload() {
+                    for (const word of WORD_BY_ID.values()) {
+                        if (this.map.has(word.code)) continue;
+                        const off = document.createElement('canvas');
+                        off.width = 96;
+                        off.height = 96;
+                        off.dataset.ready = '0';
+                        this.map.set(word.code, off);
+
+                        const pngImg = new Image();
+                        pngImg.crossOrigin = 'anonymous';
+                        pngImg.onload = () => this.paintToCanvas(pngImg, off);
+                        pngImg.onerror = () => {
+                            const svgImg = new Image();
+                            svgImg.crossOrigin = 'anonymous';
+                            svgImg.onload = () => this.paintToCanvas(svgImg, off);
+                            svgImg.src = this.getSvgUrl(word.code);
+                        };
+                        pngImg.src = this.getPngUrl(word.code);
+                    }
+                },
+
+                getReadySprite(code) {
+                    const off = this.map.get(code);
+                    return off && off.dataset.ready === '1' ? off : null;
+                }
+            };
+
+            // Subtle Web Audio chimes + Greek Speech Synthesis (`el-GR`)
+            const SoundSystem = {
+                enabled: true,
+                audioCtx: null,
+                elVoice: null,
+
+                unlock() {
+                    try {
+                        if (!this.audioCtx) {
+                            const Ctx = window.AudioContext || window.webkitAudioContext;
+                            if (Ctx) this.audioCtx = new Ctx();
+                        }
+                        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+                            this.audioCtx.resume();
+                        }
+                    } catch (err) {}
+
+                    try {
+                        if ('speechSynthesis' in window) {
+                            const chooseGreekVoice = () => {
+                                const list = window.speechSynthesis.getVoices() || [];
+                                this.elVoice =
+                                    list.find(v => v.lang && v.lang.toLowerCase() === 'el-gr') ||
+                                    list.find(v => v.lang && v.lang.toLowerCase().startsWith('el')) ||
+                                    null;
+                            };
+                            chooseGreekVoice();
+                            window.speechSynthesis.onvoiceschanged = chooseGreekVoice;
+                        }
+                    } catch (err) {}
+                },
+
+                speakGreek(text) {
+                    if (!this.enabled || !text) return;
+                    try {
+                        if ('speechSynthesis' in window) {
+                            if (window.speechSynthesis.speaking) {
+                                window.speechSynthesis.cancel();
+                            }
+                            const utter = new SpeechSynthesisUtterance(text);
+                            utter.lang = 'el-GR';
+                            if (this.elVoice) utter.voice = this.elVoice;
+                            utter.rate = 0.92;
+                            utter.pitch = 1.0;
+                            window.speechSynthesis.speak(utter);
+                        }
+                    } catch (err) {}
+                },
+
+                chime(freq, duration, volume, delay, waveType) {
+                    if (!this.enabled) return;
+                    try {
+                        this.unlock();
+                        if (!this.audioCtx) return;
+                        const now = this.audioCtx.currentTime + (delay || 0);
+                        const osc = this.audioCtx.createOscillator();
+                        const gain = this.audioCtx.createGain();
+                        osc.type = waveType || 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(volume, now);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+                        osc.connect(gain);
+                        gain.connect(this.audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + duration);
+                    } catch (err) {}
+                },
+
+                steerTick() {
+                    this.chime(460, 0.025, 0.018, 0, 'sine');
+                },
+
+                popChime(combo, isChain) {
+                    const notes = [329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+                    const n = notes[Math.min(notes.length - 1, Math.max(0, (combo || 1) - 1))];
+                    this.chime(n, 0.13, 0.055, 0, 'sine');
+                    this.chime(n * 1.25, 0.15, 0.045, 0.045, 'sine');
+                    if (isChain) {
+                        this.chime(n * 1.5, 0.2, 0.05, 0.09, 'triangle');
+                    }
+                },
+
+                landChime() {
+                    this.chime(210, 0.09, 0.038, 0, 'triangle');
+                },
+
+                waveChime() {
+                    this.chime(190, 0.11, 0.035, 0, 'sine');
+                    this.chime(235, 0.12, 0.035, 0.055, 'sine');
+                },
+
+                clearFanfare() {
+                    this.chime(523.25, 0.14, 0.06, 0, 'triangle');
+                    this.chime(659.25, 0.14, 0.06, 0.10, 'triangle');
+                    this.chime(783.99, 0.16, 0.06, 0.20, 'triangle');
+                    this.chime(1046.50, 0.30, 0.07, 0.30, 'sine');
+                },
+
+                overflowTone() {
+                    this.chime(311.13, 0.16, 0.055, 0, 'triangle');
+                    this.chime(261.63, 0.24, 0.055, 0.13, 'triangle');
+                }
+            };
+
+            // Game Constants: 5x8 grid, 15 matches per level, golden-middle pacing
+            const COLS = 5;
+            const ROWS = 8;
+            const MATCHES_PER_LEVEL = 15;
+            const MIN_FALL_SPEED = 78.0;     // 78 px/s at 1.00x
+            const MAX_FALL_SPEED = 113.1;    // 113.1 px/s at 1.45x
+            const FAST_DROP_SPEED = 1180.0;  // px/s fast-drop impulse
+            const GRAVITY_PX_PER_SEC2 = 980.0; // downward acceleration
+            const BOUNCE_RESTITUTION = 0.36;   // visible but damped rebound
+            const MIN_BOUNCE_SPEED = 105.0;    // settle rather than micro-bounce
+            const STACK_SPRING_STIFFNESS = 120.0;
+            const STACK_SPRING_DAMPING = 14.0;
+            const ORB_RADIUS_RATIO = 0.495;     // spheres almost touch at cell centres
+
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const boardHost = document.getElementById('boardHost');
+
+            const game = {
+                mode: 'start', // 'start' | 'playing' | 'landed' | 'cleared' | 'failed'
+                levelIdx: 0,
+                includeArticle: true, // Enabled by default in display & el-GR speech
+                matches: 0,
+                combo: 0,
+                dropsCounter: 0,
+                missStreak: 0,
+
+                // grid[col][row], row 0 is bottom of column
+                // Each cell is an animal orb { kind: 'animal', wordId: string, visualRow: number, scale: number }
+                grid: [[], [], [], [], []],
+                ripples: [],
+                sparks: [],
+                missWeights: {},
+
+                activeCol: 2,
+                visualCol: 2,
+                dropY: 0,
+                dropSpeed: MIN_FALL_SPEED,
+                dropVelocityY: 0,
+                dropBounceCount: 0,
+                dropSquash: 0,
+                lastImpactSpeed: 0,
+                fastDropActive: false,
+                dropColumnLocked: false,
+                targetWord: null,
+                spawnTimer: 0,
+
+                colWidth: 64,
+                rowHeight: 64,
+                boardWidth: 320,
+                boardHeight: 512,
+                lastTime: 0
+            };
+
+            function currentLevel() {
+                return LEVELS[game.levelIdx];
+            }
+
+            function shuffleArray(items) {
+                const arr = items.slice();
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const temp = arr[i];
+                    arr[i] = arr[j];
+                    arr[j] = temp;
+                }
+                return arr;
+            }
+
+            // Guarantee any animal orb always has a valid non-empty word object
+            function sanitizeAnimalWord(wordOrId) {
+                if (wordOrId && typeof wordOrId === 'object' && wordOrId.id && WORD_BY_ID.has(wordOrId.id)) {
+                    return WORD_BY_ID.get(wordOrId.id);
+                }
+                if (typeof wordOrId === 'string' && WORD_BY_ID.has(wordOrId)) {
+                    return WORD_BY_ID.get(wordOrId);
+                }
+                const pool = currentLevel().words;
+                return pool[Math.floor(Math.random() * pool.length)];
+            }
+
+            function makeAnimalOrb(wordOrId, rowIndex, initialScale) {
+                const validWord = sanitizeAnimalWord(wordOrId);
+                return {
+                    kind: 'animal',
+                    wordId: validWord.id,
+                    visualRow: typeof rowIndex === 'number' ? rowIndex : 0,
+                    rowVelocity: 0,
+                    squash: 0,
+                    scale: typeof initialScale === 'number' ? initialScale : 0.5
+                };
+            }
+
+            function getOrbWord(orb) {
+                if (!orb || orb.kind !== 'animal') return null;
+                return sanitizeAnimalWord(orb.wordId);
+            }
+
+            function getSpeedFactor() {
+                const ratio = Math.min(1, game.matches / MATCHES_PER_LEVEL);
+                return 1.0 + ratio * 0.45; // 1.00x -> 1.45x
+            }
+
+            function getFallPxPerSec() {
+                const ratio = Math.min(1, game.matches / MATCHES_PER_LEVEL);
+                return MIN_FALL_SPEED + ratio * (MAX_FALL_SPEED - MIN_FALL_SPEED); // 78 -> 113.1 px/s
+            }
+
+            function getSpawnDelaySec() {
+                const ratio = Math.min(1, game.matches / MATCHES_PER_LEVEL);
+                return 0.36 - ratio * 0.16; // ~360ms down to ~200ms
+            }
+
+            function resizePlayfield() {
+                const rect = boardHost.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                const availW = Math.max(rect.width || 300, 220);
+                const availH = Math.max(rect.height || 420, 260);
+
+                // Edge-to-edge 5 columns inside the canvas
+                const cellSize = Math.max(36, Math.floor(Math.min(availW / COLS, availH / ROWS)));
+                const totalW = cellSize * COLS;
+                const totalH = cellSize * ROWS;
+
+                if (game.targetWord && game.rowHeight > 0) {
+                    game.dropY = (game.dropY / game.rowHeight) * cellSize;
+                }
+
+                canvas.style.width = totalW + 'px';
+                canvas.style.height = totalH + 'px';
+                canvas.width = Math.round(totalW * dpr);
+                canvas.height = Math.round(totalH * dpr);
+
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                game.colWidth = totalW / COLS;
+                game.rowHeight = totalH / ROWS;
+                game.boardWidth = totalW;
+                game.boardHeight = totalH;
+            }
+
+            function pickStarterAnimalForCol(colIndex) {
+                const pool = currentLevel().words;
+                const neighborIds = new Set();
+                for (let c = 0; c < COLS; c++) {
+                    if (c === colIndex) continue;
+                    const col = game.grid[c];
+                    if (col && col.length > 0) {
+                        const w = getOrbWord(col[0]);
+                        if (w) neighborIds.add(w.id);
+                    }
+                }
+                const candidates = pool.filter(w => !neighborIds.has(w.id));
+                const list = candidates.length > 0 ? candidates : pool;
+                return list[Math.floor(Math.random() * list.length)];
+            }
+
+            // Start each level with 1 bottom row of 5 animals
+            function setupSingleBottomRow() {
+                const picked = shuffleArray(currentLevel().words).slice(0, COLS);
+                game.grid = [[], [], [], [], []];
+                for (let c = 0; c < COLS; c++) {
+                    game.grid[c].push(makeAnimalOrb(picked[c], 0, 0.5));
+                }
+            }
+
+            // Bottom wave row every 10 drops or 4 consecutive non-matches
+            function pushBottomWaveRow() {
+                const rowWords = shuffleArray(currentLevel().words).slice(0, COLS);
+                let hitCeiling = false;
+
+                for (let c = 0; c < COLS; c++) {
+                    game.grid[c].unshift(makeAnimalOrb(rowWords[c], -0.65, 0.8));
+                    if (game.grid[c].length >= ROWS) {
+                        hitCeiling = true;
+                    }
+                }
+
+                SoundSystem.waveChime();
+                return hitCeiling || isBoardFull();
+            }
+
+            // Top-of-stack weighted word selection
+            function selectWeightedTargetWord() {
+                // Keep cleared columns empty. Never create a replacement orb beneath a successful match.
+                const weightedPool = [];
+                const topAnimalWords = [];
+
+                for (let c = 0; c < COLS; c++) {
+                    const col = game.grid[c];
+                    for (let r = col.length - 1; r >= 0; r--) {
+                        const w = getOrbWord(col[r]);
+                        if (w) {
+                            const depthFromTop = (col.length - 1) - r;
+                            if (depthFromTop === 0) {
+                                topAnimalWords.push(w);
+                            }
+                            const missBoost = Math.min(4, game.missWeights[w.id] || 0);
+                            const stackBonus = depthFromTop === 0 ? 5 : (depthFromTop === 1 ? 2 : 1);
+                            const count = stackBonus + missBoost * 2;
+                            for (let k = 0; k < count; k++) {
+                                weightedPool.push(w);
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                const levelWords = currentLevel().words;
+                for (const w of levelWords) {
+                    weightedPool.push(w);
+                    if ((game.missWeights[w.id] || 0) > 0) {
+                        weightedPool.push(w);
+                    }
+                }
+
+                let chosen = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+                if (game.targetWord && chosen && chosen.id === game.targetWord.id && topAnimalWords.length > 1) {
+                    const alt = topAnimalWords.filter(w => w.id !== game.targetWord.id);
+                    if (alt.length > 0) {
+                        chosen = alt[Math.floor(Math.random() * alt.length)];
+                    }
+                }
+
+                return sanitizeAnimalWord(chosen);
+            }
+
+            function speakTarget(word) {
+                const valid = sanitizeAnimalWord(word);
+                const textToSay = game.includeArticle ? (valid.art + ' ' + valid.gr) : valid.gr;
+                SoundSystem.speakGreek(textToSay);
+            }
+
+            function spawnNextOrb() {
+                game.targetWord = selectWeightedTargetWord();
+                game.dropY = game.rowHeight * 0.5;
+                game.dropSpeed = getFallPxPerSec();
+                game.dropVelocityY = game.dropSpeed * 0.35;
+                game.dropBounceCount = 0;
+                game.dropSquash = 0;
+                game.lastImpactSpeed = 0;
+                game.fastDropActive = false;
+                game.dropColumnLocked = false;
+                game.mode = 'playing';
+
+                updateUI();
+                speakTarget(game.targetWord);
+            }
+
+            function addPopEffect(colIndex, rowIndex) {
+                const cx = (colIndex + 0.5) * game.colWidth;
+                const cy = (ROWS - 1 - rowIndex + 0.5) * game.rowHeight;
+
+                game.ripples.push({
+                    x: cx,
+                    y: cy,
+                    radius: game.colWidth * 0.2,
+                    maxRadius: game.colWidth * 0.85,
+                    alpha: 0.75
+                });
+
+                for (let i = 0; i < 8; i++) {
+                    const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.25;
+                    const speed = 55 + Math.random() * 85;
+                    game.sparks.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: 2.5 + Math.random() * 2,
+                        alpha: 1.0
+                    });
+                }
+            }
+
+            // In-column cascade removal directly beneath a popped cell + gravity settling
+            function removeCellWithInColumnCascade(colIndex, rowIndex) {
+                const col = game.grid[colIndex];
+                if (!col || rowIndex < 0 || rowIndex >= col.length) return 0;
+
+                const removedOrb = col[rowIndex];
+                const removedWordId = removedOrb.kind === 'animal' ? removedOrb.wordId : null;
+                let removedCount = 0;
+
+                addPopEffect(colIndex, rowIndex);
+                col.splice(rowIndex, 1);
+                removedCount += 1;
+
+                // Cascade-remove any identical animal orbs directly beneath in the same column
+                if (removedWordId) {
+                    let checkIdx = Math.min(rowIndex - 1, col.length - 1);
+                    while (checkIdx >= 0) {
+                        const below = col[checkIdx];
+                        if (below && below.kind === 'animal' && below.wordId === removedWordId) {
+                            addPopEffect(colIndex, checkIdx);
+                            col.splice(checkIdx, 1);
+                            removedCount += 1;
+                            checkIdx = Math.min(checkIdx - 1, col.length - 1);
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                // Settle remaining orbs cleanly in column
+                for (let r = 0; r < col.length; r++) {
+                    col[r].visualRow = Math.max(col[r].visualRow, r);
+                }
+
+                return removedCount;
+            }
+
+            // 3+ orthogonally connected matching animal chain pops + gravity settling
+            function resolveConnectedChains() {
+                let totalChainPops = 0;
+
+                while (true) {
+                    const visited = Array.from({ length: COLS }, () => Array(ROWS).fill(false));
+                    const matchedCells = [];
+
+                    for (let c = 0; c < COLS; c++) {
+                        for (let r = 0; r < game.grid[c].length; r++) {
+                            if (visited[c][r]) continue;
+                            const orb = game.grid[c][r];
+                            if (!orb || orb.kind !== 'animal') {
+                                visited[c][r] = true;
+                                continue;
+                            }
+
+                            const targetId = orb.wordId;
+                            const group = [];
+                            const stack = [[c, r]];
+                            visited[c][r] = true;
+
+                            while (stack.length > 0) {
+                                const [cc, rr] = stack.pop();
+                                group.push([cc, rr]);
+
+                                const neighbors = [
+                                    [cc - 1, rr],
+                                    [cc + 1, rr],
+                                    [cc, rr - 1],
+                                    [cc, rr + 1]
+                                ];
+                                for (const [nc, nr] of neighbors) {
+                                    if (
+                                        nc >= 0 && nc < COLS &&
+                                        nr >= 0 && nr < game.grid[nc].length &&
+                                        !visited[nc][nr]
+                                    ) {
+                                        const nextOrb = game.grid[nc][nr];
+                                        if (nextOrb && nextOrb.kind === 'animal' && nextOrb.wordId === targetId) {
+                                            visited[nc][nr] = true;
+                                            stack.push([nc, nr]);
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (group.length >= 3) {
+                                for (const pos of group) {
+                                    matchedCells.push(pos);
+                                }
+                            }
+                        }
+                    }
+
+                    if (matchedCells.length === 0) break;
+
+                    matchedCells.sort((a, b) => b[1] - a[1]);
+                    for (const [c, r] of matchedCells) {
+                        if (game.grid[c][r]) {
+                            addPopEffect(c, r);
+                            game.grid[c].splice(r, 1);
+                            totalChainPops += 1;
+                        }
+                    }
+
+                    for (let c = 0; c < COLS; c++) {
+                        for (let r = 0; r < game.grid[c].length; r++) {
+                            game.grid[c][r].visualRow = Math.max(game.grid[c][r].visualRow, r);
+                        }
+                    }
+                }
+
+                return totalChainPops;
+            }
+
+            function isBoardFull() {
+                for (let c = 0; c < COLS; c++) {
+                    if (game.grid[c].length >= ROWS) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            function onOrbLand() {
+                const activeWord = sanitizeAnimalWord(game.targetWord);
+                const colIdx = game.activeCol;
+                const col = game.grid[colIdx];
+                const topOrb = col.length > 0 ? col[col.length - 1] : null;
+                const topWord = getOrbWord(topOrb);
+
+                game.dropsCounter += 1;
+
+                if (topWord && topWord.id === activeWord.id) {
+                    // Direct match: pop top matching animal + in-column cascade + 3+ chain pops
+                    const poppedRow = col.length - 1;
+                    removeCellWithInColumnCascade(colIdx, poppedRow);
+
+                    if (game.missWeights[activeWord.id] > 0) {
+                        game.missWeights[activeWord.id] -= 1;
+                    }
+
+                    // The falling orb and the matching orb disappear together.
+                    // Do not respawn a starter orb in an emptied column: the clear should be visible.
+                    const chainCount = resolveConnectedChains();
+
+                    game.combo += 1;
+                    game.missStreak = 0;
+                    game.matches = Math.min(MATCHES_PER_LEVEL, game.matches + 1);
+
+                    SoundSystem.popChime(game.combo, chainCount > 0);
+                    updateUI();
+
+                    if (game.matches >= MATCHES_PER_LEVEL) {
+                        openLevelCleared();
+                        return;
+                    }
+                } else {
+                    // Non-match: the falling orb joins the stack at full size and
+                    // transfers a small downward impulse into the column on contact.
+                    const landedRow = col.length;
+                    const landedOrb = makeAnimalOrb(activeWord, landedRow, 1);
+                    landedOrb.rowVelocity = -Math.min(0.6, (game.lastImpactSpeed / Math.max(1, game.rowHeight)) * 0.05);
+                    landedOrb.squash = 0.62;
+                    col.push(landedOrb);
+
+                    game.missWeights[activeWord.id] = (game.missWeights[activeWord.id] || 0) + 1;
+
+                    const chainCount = resolveConnectedChains();
+                    if (chainCount > 0) {
+                        game.combo += 1;
+                        game.missStreak = 0;
+                        game.matches = Math.min(MATCHES_PER_LEVEL, game.matches + 1);
+                        SoundSystem.popChime(game.combo, true);
+                        updateUI();
+
+                        if (game.matches >= MATCHES_PER_LEVEL) {
+                            openLevelCleared();
+                            return;
+                        }
+                    } else {
+                        game.combo = 0;
+                        game.missStreak += 1;
+                        SoundSystem.landChime();
+                        updateUI();
+
+                        if (isBoardFull()) {
+                            openStackFull();
+                            return;
+                        }
+                    }
+                }
+
+                // Bottom wave row every 10 drops or 4 consecutive non-matches
+                if (game.dropsCounter >= 10 || game.missStreak >= 4) {
+                    game.dropsCounter = 0;
+                    game.missStreak = 0;
+                    if (pushBottomWaveRow()) {
+                        openStackFull();
+                        return;
+                    }
+                }
+
+                // Continue the game after every landing. A fresh question-mark orb
+                // will spawn, while cleared cells remain empty (no replacement orb).
+                game.targetWord = null;
+                game.mode = 'spawning';
+                game.spawnTimer = 0.35;
+            }
+
+            function hideAllModals() {
+                document.getElementById('startModal').classList.add('is-hidden');
+                document.getElementById('clearModal').classList.add('is-hidden');
+                document.getElementById('failModal').classList.add('is-hidden');
+            }
+
+            function beginLevel(index) {
+                SoundSystem.unlock();
+                game.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
+                game.matches = 0;
+                game.combo = 0;
+                game.dropsCounter = 0;
+                game.missStreak = 0;
+                game.missWeights = {};
+                game.ripples = [];
+                game.sparks = [];
+                game.activeCol = 2;
+                game.visualCol = 2;
+
+                hideAllModals();
+                setupSingleBottomRow();
+                updateUI();
+                spawnNextOrb();
+            }
+
+            function buildVocabRows(containerEl) {
+                containerEl.innerHTML = '';
+                const words = currentLevel().words;
+
+                for (const w of words) {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--surface-tint)] border border-[var(--border-hairline)] cursor-pointer active:border-[var(--accent-sky)] transition';
+
+                    const left = document.createElement('div');
+                    left.className = 'flex items-center gap-2 min-w-0';
+
+                    const img = document.createElement('img');
+                    img.src = SpriteCache.getPngUrl(w.code);
+                    img.alt = w.en;
+                    img.className = 'w-6 h-6 object-contain shrink-0';
+                    img.onerror = function () {
+                        this.onerror = null;
+                        this.src = SpriteCache.getSvgUrl(w.code);
+                    };
+
+                    const textWrap = document.createElement('div');
+                    textWrap.className = 'min-w-0';
+
+                    const grLine = document.createElement('div');
+                    grLine.className = 'text-xs font-extrabold text-[var(--ink-primary)] truncate';
+                    grLine.innerHTML = '<span class="text-[var(--article-amber)] font-bold">' + w.art + '</span> ' + w.gr;
+
+                    const subLine = document.createElement('div');
+                    subLine.className = 'text-[10px] text-[var(--ink-secondary)] truncate';
+                    subLine.textContent = w.ph + ' · ' + w.ru;
+
+                    textWrap.appendChild(grLine);
+                    textWrap.appendChild(subLine);
+
+                    left.appendChild(img);
+                    left.appendChild(textWrap);
+
+                    const right = document.createElement('div');
+                    right.className = 'flex items-center gap-1.5 shrink-0';
+
+                    const enTag = document.createElement('span');
+                    enTag.className = 'text-[11px] font-bold text-[var(--success-emerald)]';
+                    enTag.textContent = w.en;
+
+                    const speaker = document.createElement('span');
+                    speaker.className = 'text-xs text-[var(--accent-sky)]';
+                    speaker.textContent = '🔊';
+
+                    right.appendChild(enTag);
+                    right.appendChild(speaker);
+
+                    row.appendChild(left);
+                    row.appendChild(right);
+
+                    row.addEventListener('pointerdown', (ev) => {
+                        ev.stopPropagation();
+                        const spoken = game.includeArticle ? (w.art + ' ' + w.gr) : w.gr;
+                        SoundSystem.speakGreek(spoken);
+                    });
+
+                    containerEl.appendChild(row);
+                }
+            }
+
+            function openLevelCleared() {
+                game.mode = 'cleared';
+                game.targetWord = null;
+                updateUI();
+                SoundSystem.clearFanfare();
+
+                const lvlNumber = game.levelIdx + 1;
+                document.getElementById('clearHeading').textContent = 'Level ' + lvlNumber + ' Cleared!';
+                document.getElementById('clearSummary').textContent =
+                    currentLevel().title + ' · ' + MATCHES_PER_LEVEL + '/' + MATCHES_PER_LEVEL + ' matches. Tap any word to listen.';
+
+                const nextBtn = document.getElementById('nextLevelBtn');
+                if (game.levelIdx < LEVELS.length - 1) {
+                    nextBtn.textContent = 'Next Level (' + (lvlNumber + 1) + '/' + LEVELS.length + ')';
+                } else {
+                    nextBtn.textContent = 'Start Level 1 Again';
+                }
+
+                buildVocabRows(document.getElementById('clearVocabList'));
+                document.getElementById('clearModal').classList.remove('is-hidden');
+            }
+
+            function openStackFull() {
+                game.mode = 'failed';
+                game.targetWord = null;
+                updateUI();
+                SoundSystem.overflowTone();
+
+                document.getElementById('failSummary').textContent =
+                    'Reached ' + game.matches + '/' + MATCHES_PER_LEVEL + ' matches before stack overflow. Review & retry!';
+
+                buildVocabRows(document.getElementById('failVocabList'));
+                document.getElementById('failModal').classList.remove('is-hidden');
+            }
+
+            function updateUI() {
+                const pills = document.querySelectorAll('.level-pill');
+                pills.forEach((pill) => {
+                    const idx = parseInt(pill.dataset.level, 10);
+                    if (idx === game.levelIdx) {
+                        pill.className = 'level-pill w-5 h-5 rounded-md text-[11px] font-extrabold bg-[var(--accent-sky)] text-white transition';
+                    } else {
+                        pill.className = 'level-pill w-5 h-5 rounded-md text-[11px] font-extrabold bg-[var(--surface-card)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] transition';
+                    }
+                });
+
+                document.getElementById('matchesCounter').textContent = game.matches + '/' + MATCHES_PER_LEVEL;
+                document.getElementById('speedReadout').textContent = getSpeedFactor().toFixed(2) + 'x';
+
+                const wordEl = document.getElementById('targetGreekDisplay');
+                const subEl = document.getElementById('targetTranslationDisplay');
+
+                if (!game.targetWord) {
+                    if (game.mode === 'start') {
+                        wordEl.textContent = 'Greek Pop';
+                        subEl.textContent = currentLevel().title + ' · ' + MATCHES_PER_LEVEL + ' matches';
+                    }
+                    return;
+                }
+
+                const validWord = sanitizeAnimalWord(game.targetWord);
+                if (game.includeArticle) {
+                    wordEl.innerHTML = '<span class="article-glyph">' + validWord.art + '</span>' + validWord.gr;
+                } else {
+                    wordEl.textContent = validWord.gr;
+                }
+                subEl.textContent = validWord.ru + ' · ' + validWord.en + ' (' + validWord.ph + ')';
+            }
+
+            // Neutral slate sphere rendering (clean capsule, no minus or X/cross markers)
+            function drawNeutralSphere(cx, cy, radius, highlighted) {
+                ctx.save();
+
+                if (highlighted) {
+                    ctx.strokeStyle = '#0284c7';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius + 3.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.10)';
+                ctx.beginPath();
+                ctx.arc(cx, cy + 2, radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                const grad = ctx.createRadialGradient(
+                    cx - radius * 0.25,
+                    cy - radius * 0.25,
+                    radius * 0.1,
+                    cx,
+                    cy,
+                    radius
+                );
+                grad.addColorStop(0, '#e2e8f0');
+                grad.addColorStop(1, '#cbd5e1');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.75;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            // Draw pre-rasterized Twemoji icon at full opacity with synchronous non-empty animal badge fallback
+            function drawAnimalOrbContent(word, cx, cy, radius) {
+                const validWord = sanitizeAnimalWord(word);
+                const sprite = SpriteCache.getReadySprite(validWord.code);
+
+                ctx.save();
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1.0;
+
+                if (sprite) {
+                    const iconSize = radius * 1.48;
+                    ctx.drawImage(sprite, cx - iconSize / 2, cy - iconSize / 2, iconSize, iconSize);
+                } else {
+                    // Synchronous fallback pill badge so no animal orb is ever blank/empty
+                    const pillW = radius * 1.24;
+                    const pillH = radius * 0.68;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - pillW / 2, cy - pillH / 2, pillW, pillH, pillH / 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '800 ' + Math.max(9, Math.floor(radius * 0.34)) + 'px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(validWord.badge, cx, cy + 0.5);
+                }
+
+                ctx.restore();
+            }
+
+            function renderFrame() {
+                const cw = game.colWidth;
+                const rh = game.rowHeight;
+                const w = game.boardWidth;
+                const h = game.boardHeight;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Column dividers & active column subtle tint
+                for (let c = 0; c < COLS; c++) {
+                    const x = c * cw;
+                    if ((game.mode === 'playing' || game.mode === 'spawning') && c === game.activeCol) {
+                        ctx.fillStyle = 'rgba(2, 132, 199, 0.07)';
+                        ctx.fillRect(x, 0, cw, h);
+                    }
+                    if (c > 0) {
+                        ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(x, 0);
+                        ctx.lineTo(x, h);
+                        ctx.stroke();
+                    }
+                }
+
+                // Subtle top danger threshold line
+                ctx.save();
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.24)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(0, rh);
+                ctx.lineTo(w, rh);
+                ctx.stroke();
+                ctx.restore();
+
+                // Ripples
+                for (const rip of game.ripples) {
+                    ctx.save();
+                    ctx.strokeStyle = '#0284c7';
+                    ctx.globalAlpha = Math.max(0, rip.alpha);
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Sparks
+                for (const sp of game.sparks) {
+                    ctx.save();
+                    ctx.fillStyle = '#0284c7';
+                    ctx.globalAlpha = Math.max(0, sp.alpha);
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                const baseRadius = Math.min(cw, rh) * ORB_RADIUS_RATIO;
+
+                // Stacked orbs in all 5 columns
+                for (let c = 0; c < COLS; c++) {
+                    const col = game.grid[c];
+                    for (let r = 0; r < col.length; r++) {
+                        const orb = col[r];
+                        const cx = (c + 0.5) * cw;
+                        const cy = (ROWS - 1 - orb.visualRow + 0.5) * rh;
+                        const rad = baseRadius * orb.scale;
+
+                        const isMatchHint =
+                            game.mode === 'playing' &&
+                            game.targetWord &&
+                            c === game.activeCol &&
+                            r === col.length - 1 &&
+                            orb.kind === 'animal' &&
+                            orb.wordId === game.targetWord.id;
+
+                        const squash = orb.squash || 0;
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        ctx.scale(1 + squash * 0.09, 1 - squash * 0.18);
+                        drawNeutralSphere(0, 0, rad, isMatchHint);
+                        drawAnimalOrbContent(orb.wordId, 0, 0, rad);
+                        ctx.restore();
+                    }
+                }
+
+                // The falling orb shows a question mark until it collides/lands.
+                // Its animal picture appears only after onOrbLand() adds it to the stack.
+                if (game.mode === 'playing' && game.targetWord) {
+                    const fx = (game.visualCol + 0.5) * cw;
+                    const fy = game.dropY;
+                    const fr = baseRadius;
+                    ctx.save();
+                    ctx.translate(fx, fy);
+                    ctx.scale(1 + game.dropSquash * 0.10, 1 - game.dropSquash * 0.20);
+                    drawNeutralSphere(0, 0, fr, false);
+                    ctx.fillStyle = '#475569';
+                    ctx.font = '900 ' + Math.max(18, fr * 1.28) + 'px system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('?', 0, -fr * 0.015);
+                    ctx.restore();
+                }
+            }
+
+            function applyStackImpact(colIndex, impactSpeed) {
+                const col = game.grid[colIndex];
+                if (!col || col.length === 0) return;
+
+                // A short impulse moves the top ball down, with a weaker pulse
+                // travelling into the balls directly below it.
+                let impulse = Math.min(1.0, (impactSpeed / Math.max(1, game.rowHeight)) * 0.045);
+                for (let r = col.length - 1; r >= 0 && impulse > 0.12; r--) {
+                    const orb = col[r];
+                    orb.rowVelocity = (orb.rowVelocity || 0) - impulse;
+                    orb.squash = Math.max(orb.squash || 0, Math.min(0.72, 0.34 + impulse * 0.10));
+                    impulse *= 0.38;
+                }
+            }
+
+            function stepAnimation(timestamp) {
+                const dt = game.lastTime ? Math.min((timestamp - game.lastTime) / 1000, 1 / 30) : 0.016;
+                game.lastTime = timestamp;
+
+                // Damped spring motion: displaced balls fall toward their new support,
+                // overshoot slightly on impact, then settle with a short visible wobble.
+                for (let c = 0; c < COLS; c++) {
+                    const col = game.grid[c];
+                    for (let r = 0; r < col.length; r++) {
+                        const orb = col[r];
+                        if (orb.scale < 1) orb.scale = Math.min(1, orb.scale + dt * 7.0);
+
+                        const displacement = r - orb.visualRow;
+                        const velocity = orb.rowVelocity || 0;
+                        const acceleration = displacement * STACK_SPRING_STIFFNESS - velocity * STACK_SPRING_DAMPING;
+                        orb.rowVelocity = velocity + acceleration * dt;
+                        orb.visualRow += orb.rowVelocity * dt;
+
+                        // Detect crossing the resting row and briefly squash the sphere.
+                        if (displacement !== 0 && displacement * (r - orb.visualRow) <= 0) {
+                            orb.squash = Math.max(orb.squash || 0, Math.min(0.72, Math.abs(orb.rowVelocity) * 0.16));
+                        }
+                        orb.squash = (orb.squash || 0) * Math.exp(-dt * 9.5);
+
+                        if (Math.abs(r - orb.visualRow) < 0.0015 && Math.abs(orb.rowVelocity) < 0.02) {
+                            orb.visualRow = r;
+                            orb.rowVelocity = 0;
+                        }
+                    }
+                }
+
+                // Update ripples & sparks
+                for (let i = game.ripples.length - 1; i >= 0; i--) {
+                    const rip = game.ripples[i];
+                    rip.radius += (rip.maxRadius - rip.radius) * Math.min(1, dt * 13);
+                    rip.alpha -= dt * 2.5;
+                    if (rip.alpha <= 0) game.ripples.splice(i, 1);
+                }
+
+                for (let i = game.sparks.length - 1; i >= 0; i--) {
+                    const sp = game.sparks[i];
+                    sp.x += sp.vx * dt;
+                    sp.y += sp.vy * dt;
+                    sp.alpha -= dt * 2.6;
+                    if (sp.alpha <= 0) game.sparks.splice(i, 1);
+                }
+
+                if (game.mode === 'spawning') {
+                    game.visualCol += (game.activeCol - game.visualCol) * Math.min(1, dt * 32);
+                    game.spawnTimer -= dt;
+                    if (game.spawnTimer <= 0) {
+                        spawnNextOrb();
+                    }
+                } else if (game.mode === 'playing' && game.targetWord) {
+                    if (!game.dropColumnLocked) {
+                        game.visualCol += (game.activeCol - game.visualCol) * Math.min(1, dt * 32);
+                    }
+
+                    // Apply a one-shot fast-drop impulse, then integrate gravity.
+                    if (game.fastDropActive) {
+                        game.dropVelocityY = Math.max(game.dropVelocityY, FAST_DROP_SPEED);
+                        game.fastDropActive = false;
+                    }
+                    game.dropVelocityY += GRAVITY_PX_PER_SEC2 * dt;
+                    game.dropY += game.dropVelocityY * dt;
+                    game.dropSquash *= Math.exp(-dt * 10.5);
+
+                    const col = game.grid[game.activeCol];
+                    const movingRadius = Math.min(game.colWidth, game.rowHeight) * ORB_RADIUS_RATIO;
+                    let contactY = game.boardHeight - movingRadius; // bottom wall when the column is empty
+
+                    if (col.length > 0) {
+                        const topOrb = col[col.length - 1];
+                        const topCenterY = (ROWS - 1 - topOrb.visualRow + 0.5) * game.rowHeight;
+                        const topRadius = movingRadius * (topOrb.scale || 1);
+                        contactY = topCenterY - movingRadius - topRadius;
+                    }
+
+                    if (game.dropY >= contactY) {
+                        game.dropY = contactY;
+                        const impactSpeed = Math.max(0, game.dropVelocityY);
+                        const hasRoomToRebound = contactY > game.rowHeight * 1.15;
+
+                        if (game.dropBounceCount === 0 && impactSpeed > MIN_BOUNCE_SPEED && hasRoomToRebound) {
+                            // Resolve the collision at the point where the circles actually touch.
+                            game.dropVelocityY = -impactSpeed * BOUNCE_RESTITUTION;
+                            game.dropBounceCount = 1;
+                            game.dropSquash = Math.min(0.95, 0.42 + impactSpeed / 1500);
+                            game.lastImpactSpeed = impactSpeed;
+                            applyStackImpact(game.activeCol, impactSpeed);
+                        } else {
+                            game.lastImpactSpeed = impactSpeed;
+                            game.dropVelocityY = 0;
+                            game.dropSquash = Math.max(game.dropSquash, 0.58);
+                            onOrbLand();
+                        }
+                    }
+                }
+
+                renderFrame();
+                requestAnimationFrame(stepAnimation);
+            }
+
+            // Edge-to-edge 5-column steering with 18% hysteresis buffer for smooth pointer/hover/drag
+            function resolveColumnFromX(clientX, applyHysteresis) {
+                const rect = canvas.getBoundingClientRect();
+                if (!rect || rect.width <= 0) return game.activeCol;
+
+                const colSpan = rect.width / COLS;
+                const localX = Math.max(0, Math.min(rect.width - 0.001, clientX - rect.left));
+                const rawCol = Math.max(0, Math.min(COLS - 1, Math.floor(localX / colSpan)));
+
+                if (!applyHysteresis || rawCol === game.activeCol) {
+                    return rawCol;
+                }
+
+                const currentCenter = (game.activeCol + 0.5) * colSpan;
+                const hysteresisDist = colSpan * (0.5 + 0.18); // 18% hysteresis buffer
+                if (Math.abs(localX - currentCenter) >= hysteresisDist) {
+                    return rawCol;
+                }
+                return game.activeCol;
+            }
+
+            function moveColumnBy(delta) {
+                if (game.dropColumnLocked) return;
+                if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                const nextCol = Math.max(0, Math.min(COLS - 1, game.activeCol + delta));
+                if (nextCol !== game.activeCol) {
+                    game.activeCol = nextCol;
+                    SoundSystem.steerTick();
+                }
+            }
+
+            function activateFastDrop() {
+                if (game.mode === 'playing' && game.targetWord && !game.dropColumnLocked) {
+                    // Lock the selected column at the instant the player confirms the choice.
+                    // The falling question-mark orb must not follow later mouse/touch movement.
+                    game.dropColumnLocked = true;
+                    game.visualCol = game.activeCol;
+                    game.fastDropActive = true;
+                }
+            }
+
+            function wireControls() {
+                window.addEventListener('resize', resizePlayfield);
+
+                // Top HUD level pills (1-4)
+                document.querySelectorAll('.level-pill').forEach((pill) => {
+                    pill.addEventListener('pointerdown', (e) => {
+                        e.preventDefault();
+                        const idx = parseInt(pill.dataset.level, 10) || 0;
+                        if (game.mode === 'start') {
+                            game.levelIdx = idx;
+                            document.getElementById('startGameBtn').textContent = 'Play Level ' + (idx + 1);
+                            updateUI();
+                        } else {
+                            beginLevel(idx);
+                        }
+                    });
+                });
+
+                document.getElementById('startGameBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    beginLevel(game.levelIdx);
+                });
+
+                document.getElementById('nextLevelBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    const nextIdx = game.levelIdx < LEVELS.length - 1 ? game.levelIdx + 1 : 0;
+                    beginLevel(nextIdx);
+                });
+
+                document.getElementById('replayClearedBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    beginLevel(game.levelIdx);
+                });
+
+                document.getElementById('retryLevelBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    beginLevel(game.levelIdx);
+                });
+
+                document.getElementById('audioToggleBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    SoundSystem.enabled = !SoundSystem.enabled;
+                    document.getElementById('audioToggleBtn').textContent = SoundSystem.enabled ? '🔊' : '🔇';
+                });
+
+                document.getElementById('articleToggleBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    game.includeArticle = !game.includeArticle;
+                    const btn = document.getElementById('articleToggleBtn');
+                    btn.textContent = game.includeArticle ? 'Article: ON' : 'Article: OFF';
+                    btn.setAttribute('aria-pressed', String(game.includeArticle));
+                    updateUI();
+                    if (game.targetWord) speakTarget(game.targetWord);
+                });
+
+                const pronounceHandler = (e) => {
+                    e.preventDefault();
+                    if (game.targetWord) speakTarget(game.targetWord);
+                };
+                document.getElementById('replayVoiceBtn').addEventListener('pointerdown', pronounceHandler);
+                document.getElementById('wordCardCenter').addEventListener('pointerdown', pronounceHandler);
+
+                // Bottom buttons
+                document.getElementById('leftBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    moveColumnBy(-1);
+                });
+                document.getElementById('rightBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    moveColumnBy(1);
+                });
+                document.getElementById('fastDropBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    activateFastDrop();
+                });
+
+                // Mouse steering with 18% hysteresis & immediate click snap-and-fast-drop
+                canvas.addEventListener('mousemove', (e) => {
+                    if (game.dropColumnLocked) return;
+                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    const targetCol = resolveColumnFromX(e.clientX, true);
+                    if (targetCol !== game.activeCol) {
+                        game.activeCol = targetCol;
+                    }
+                });
+
+                canvas.addEventListener('mousedown', (e) => {
+                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    e.preventDefault();
+                    game.activeCol = resolveColumnFromX(e.clientX, false);
+                    activateFastDrop();
+                });
+
+                // Touch steering & tap snap-and-fast-drop
+                let dragged = false;
+                let touchOriginX = 0;
+
+                canvas.addEventListener('touchstart', (e) => {
+                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    e.preventDefault();
+                    if (!e.touches || e.touches.length === 0) return;
+                    const t = e.touches[0];
+                    touchOriginX = t.clientX;
+                    dragged = false;
+                    game.activeCol = resolveColumnFromX(t.clientX, false);
+                }, { passive: false });
+
+                canvas.addEventListener('touchmove', (e) => {
+                    if (game.dropColumnLocked) return;
+                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    e.preventDefault();
+                    if (!e.touches || e.touches.length === 0) return;
+                    const t = e.touches[0];
+                    if (Math.abs(t.clientX - touchOriginX) > 10) {
+                        dragged = true;
+                    }
+                    const nextCol = resolveColumnFromX(t.clientX, true);
+                    if (nextCol !== game.activeCol) {
+                        game.activeCol = nextCol;
+                        SoundSystem.steerTick();
+                    }
+                }, { passive: false });
+
+                canvas.addEventListener('touchend', (e) => {
+                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    e.preventDefault();
+                    if (!dragged) {
+                        activateFastDrop();
+                    }
+                }, { passive: false });
+
+                // Keyboard controls
+                window.addEventListener('keydown', (e) => {
+                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        moveColumnBy(-1);
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        moveColumnBy(1);
+                    } else if (e.key === 'ArrowDown' || e.key === ' ') {
+                        e.preventDefault();
+                        activateFastDrop();
+                    }
+                });
+            }
+
+            SpriteCache.preload();
+            wireControls();
+            resizePlayfield();
+            updateUI();
+            requestAnimationFrame(stepAnimation);
+        })();
+    </script>
+</body>
+</html>
