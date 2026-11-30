@@ -529,49 +529,6 @@
             const ctx = canvas.getContext('2d');
             const boardHost = document.getElementById('boardHost');
 
-            const REVIEW_STORAGE_KEY = 'gameMandriaReviewV1';
-
-            function loadReviewHistory() {
-                try {
-                    const saved = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || '{}');
-                    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-                } catch (error) {
-                    return {};
-                }
-            }
-
-            function getReviewRecord(wordId) {
-                if (!game.reviewHistory[wordId]) {
-                    game.reviewHistory[wordId] = {
-                        lastShownTurn: -100,
-                        dueTurn: 0,
-                        correctStreak: 0
-                    };
-                }
-                return game.reviewHistory[wordId];
-            }
-
-            function saveReviewHistory() {
-                try {
-                    localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(game.reviewHistory));
-                } catch (error) {
-                    // The game remains playable when browser storage is unavailable.
-                }
-            }
-
-            function recordWordOutcome(wordId, wasCorrect) {
-                const record = getReviewRecord(wordId);
-                if (wasCorrect) {
-                    record.correctStreak = Math.min(5, (record.correctStreak || 0) + 1);
-                    const intervals = [12, 20, 32, 48, 70];
-                    record.dueTurn = game.reviewTurn + intervals[record.correctStreak - 1];
-                } else {
-                    record.correctStreak = 0;
-                    record.dueTurn = game.reviewTurn + 9;
-                }
-                saveReviewHistory();
-            }
-
             const game = {
                 mode: 'start', // 'start' | 'playing' | 'landed' | 'cleared' | 'failed'
                 levelIdx: 0,
@@ -587,8 +544,6 @@
                 ripples: [],
                 sparks: [],
                 missWeights: {},
-                reviewHistory: loadReviewHistory(),
-                reviewTurn: 0,
 
                 activeCol: 2,
                 visualCol: 2,
@@ -766,24 +721,13 @@
 
                 const levelWords = currentLevel().words;
                 for (const w of levelWords) {
-                    const record = getReviewRecord(w.id);
                     weightedPool.push(w);
                     if ((game.missWeights[w.id] || 0) > 0) {
                         weightedPool.push(w);
                     }
-                    // Gently favor words whose review interval has arrived.
-                    if (record.dueTurn <= game.reviewTurn) {
-                        weightedPool.push(w, w);
-                    }
                 }
 
-                // Keep a word out of rotation for at least 9 other drops whenever
-                // there are alternatives, so adaptive review never sounds repetitive.
-                const freshPool = weightedPool.filter(w =>
-                    game.reviewTurn - getReviewRecord(w.id).lastShownTurn >= 9
-                );
-                const selectionPool = freshPool.length > 0 ? freshPool : weightedPool;
-                let chosen = selectionPool[Math.floor(Math.random() * selectionPool.length)];
+                let chosen = weightedPool[Math.floor(Math.random() * weightedPool.length)];
                 if (game.targetWord && chosen && chosen.id === game.targetWord.id && topAnimalWords.length > 1) {
                     const alt = topAnimalWords.filter(w => w.id !== game.targetWord.id);
                     if (alt.length > 0) {
@@ -801,12 +745,7 @@
             }
 
             function spawnNextOrb() {
-                game.reviewTurn += 1;
                 game.targetWord = selectWeightedTargetWord();
-                if (game.targetWord) {
-                    getReviewRecord(game.targetWord.id).lastShownTurn = game.reviewTurn;
-                    saveReviewHistory();
-                }
                 game.dropY = game.rowHeight * 0.5;
                 game.dropSpeed = getFallPxPerSec();
                 game.dropVelocityY = game.dropSpeed * 0.35;
@@ -986,7 +925,6 @@
                     if (game.missWeights[activeWord.id] > 0) {
                         game.missWeights[activeWord.id] -= 1;
                     }
-                    recordWordOutcome(activeWord.id, true);
 
                     // The falling orb and the matching orb disappear together.
                     // Do not respawn a starter orb in an emptied column: the clear should be visible.
@@ -1013,7 +951,6 @@
                     col.push(landedOrb);
 
                     game.missWeights[activeWord.id] = (game.missWeights[activeWord.id] || 0) + 1;
-                    recordWordOutcome(activeWord.id, false);
 
                     const chainCount = resolveConnectedChains();
                     if (chainCount > 0) {
