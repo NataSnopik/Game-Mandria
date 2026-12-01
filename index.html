@@ -991,8 +991,11 @@
             }
 
             function selectTargetWord() {
-                const words = currentLevel().words.filter(word => word.id !== game.lastWordId);
                 const topIds = topWordIds();
+                const hasEmptyColumn = game.grid.some(col => col.length === 0);
+                const eligibleWords = currentLevel().words.filter(word => hasEmptyColumn || topIds.has(word.id));
+                const alternatives = eligibleWords.filter(word => word.id !== game.lastWordId);
+                const words = alternatives.length ? alternatives : eligibleWords;
                 const matchable = words.filter(word => topIds.has(word.id));
                 const other = words.filter(word => !topIds.has(word.id));
                 const pool = matchable.length && (!other.length || Math.random() < 0.8) ? matchable : other;
