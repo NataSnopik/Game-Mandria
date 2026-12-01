@@ -839,8 +839,7 @@
             const ctx = canvas.getContext('2d');
             const boardHost = document.getElementById('boardHost');
             const dropButtons = ['leftBtn', 'rightBtn', 'fastDropBtn'].map(id => document.getElementById(id));
-            const REVIEW_STORAGE_KEY = 'mandria-word-reviews';
-            const reviewProgress = loadReviews();
+            const reviewProgress = { turn: 0, words: {} };
 
             const game = {
                 mode: 'start', // 'start' | 'playing' | 'spawning' | 'cleared' | 'failed'
@@ -886,24 +885,6 @@
 
             function currentLevel() {
                 return LEVELS[game.levelIdx] || LEVELS[0];
-            }
-
-            function loadReviews() {
-                try {
-                    const saved = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY));
-                    if (saved && Number.isSafeInteger(saved.turn) && saved.words && typeof saved.words === 'object') return saved;
-                } catch (err) {
-                    // Keep playing with in-memory progress when storage is unavailable.
-                }
-                return { turn: 0, words: {} };
-            }
-
-            function saveReviews() {
-                try {
-                    localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviewProgress));
-                } catch (err) {
-                    // In-memory progress still applies for this session.
-                }
             }
 
             function shuffleArray(items) {
@@ -1038,7 +1019,6 @@
                 reviewProgress.turn += 1;
                 const interval = previousReview?.interval || 3;
                 reviewProgress.words[game.lastWordId] = { interval, due: reviewProgress.turn + interval };
-                saveReviews();
 
                 const movingRadius = Math.min(game.colWidth, game.rowHeight) * ORB_RADIUS_RATIO;
                 game.dropY = Math.max(movingRadius + 4, game.rowHeight * 0.5);
@@ -1215,7 +1195,6 @@
                     const review = reviewProgress.words[activeWord.id];
                     review.interval = matched ? Math.min(12, review.interval + 2) : 2;
                     review.due = reviewProgress.turn + review.interval;
-                    saveReviews();
                 }
 
                 if (matched) {
