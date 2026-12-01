@@ -186,6 +186,10 @@
             border-bottom-width: 2px;
             background-color: #CDEBFF;
         }
+
+        footer button:disabled {
+            opacity: 0.55;
+        }
     </style>
 </head>
 <body>
@@ -834,6 +838,9 @@
             const canvas = document.getElementById('gameCanvas');
             const ctx = canvas.getContext('2d');
             const boardHost = document.getElementById('boardHost');
+            const dropButtons = ['leftBtn', 'rightBtn', 'fastDropBtn'].map(id => document.getElementById(id));
+            const REVIEW_STORAGE_KEY = 'mandria-word-reviews';
+            const reviewProgress = loadReviews();
 
             const game = {
                 mode: 'start', // 'start' | 'playing' | 'spawning' | 'cleared' | 'failed'
@@ -847,8 +854,7 @@
                 grid: [[], [], [], [], []],
                 ripples: [],
                 sparks: [],
-                missWeights: {},
-                recentWordIds: [],
+                lastWordId: null,
 
                 activeCol: 2,
                 visualCol: 2,
@@ -860,8 +866,8 @@
                 wasFastDrop: false,
                 dropSquash: 0,
                 lastImpactSpeed: 0,
-                fastDropActive: false,
                 targetWord: null,
+                revealTarget: false,
                 spawnTimer: 0,
 
                 padX: BOARD_PAD_X,
@@ -880,6 +886,24 @@
 
             function currentLevel() {
                 return LEVELS[game.levelIdx] || LEVELS[0];
+            }
+
+            function loadReviews() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY));
+                    if (saved && Number.isSafeInteger(saved.turn) && saved.words && typeof saved.words === 'object') return saved;
+                } catch (err) {
+                    // Keep playing with in-memory progress when storage is unavailable.
+                }
+                return { turn: 0, words: {} };
+            }
+
+            function saveReviews() {
+                try {
+                    localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviewProgress));
+                } catch (err) {
+                    // In-memory progress still applies for this session.
+                }
             }
 
             function shuffleArray(items) {
@@ -966,14 +990,6 @@
                 } catch (err) {}
             }
 
-            function setupSingleBottomRow() {
-                const picked = shuffleArray(currentLevel().words).slice(0, COLS);
-                game.grid = [[], [], [], [], []];
-                for (let c = 0; c < COLS; c++) {
-                    game.grid[c].push(makeAnimalOrb(picked[c], 0, 0.5));
-                }
-            }
-
             function pushBottomWaveRow() {
                 const rowWords = shuffleArray(currentLevel().words).slice(0, COLS);
                 let hitCeiling = false;
@@ -989,101 +1005,24 @@
                 return hitCeiling || isBoardFull();
             }
 
-            // Favor top-of-stack animals (~80%) while avoiding immediate repetition
-            function selectWeightedTargetWord() {
-                const levelWords = currentLevel().words;
-                const recentThree = game.recentWordIds.slice(-3);
-                const lastWordId = game.targetWord
-                    ? game.targetWord.id
-                    : (recentThree[recentThree.length - 1] || null);
+            function topWordIds() {
+                return new Set(game.grid.map(col => col[col.length - 1]?.wordId));
+            }
 
-                const recentCounts = {};
-                for (const id of game.recentWordIds) {
-                    recentCounts[id] = (recentCounts[id] || 0) + 1;
-                }
+            function selectTargetWord() {
+                const words = currentLevel().words.filter(word => word.id !== game.lastWordId);
+                const topIds = topWordIds();
+                const matchable = words.filter(word => topIds.has(word.id));
+                const other = words.filter(word => !topIds.has(word.id));
+                const pool = matchable.length && (!other.length || Math.random() < 0.8) ? matchable : other;
+                const due = pool.filter(word => reviewProgress.words[word.id]?.due <= reviewProgress.turn);
+                const unseen = pool.filter(word => !reviewProgress.words[word.id]);
 
-                const topAnimalMap = new Map();
-                const topColumnWords = [];
-                for (let c = 0; c < COLS; c++) {
-                    const col = game.grid[c];
-                    if (col && col.length > 0) {
-                        const topW = getOrbWord(col[col.length - 1]);
-                        if (topW) {
-                            topColumnWords.push(topW);
-                            if (!topAnimalMap.has(topW.id)) {
-                                topAnimalMap.set(topW.id, topW);
-                            }
-                        }
-                    }
-                }
-                const topAnimalWords = Array.from(topAnimalMap.values());
-
-                if (topAnimalWords.length > 0 && Math.random() < 0.80) {
-                    let eligibleTopWords = topAnimalWords;
-                    if (topAnimalWords.length > 2) {
-                        const nonOverusedTop = topAnimalWords.filter(
-                            w => !recentThree.includes(w.id) && (recentCounts[w.id] || 0) < 2
-                        );
-                        if (nonOverusedTop.length > 0) {
-                            eligibleTopWords = nonOverusedTop;
-                        } else {
-                            const nonLastTop = topAnimalWords.filter(w => w.id !== lastWordId);
-                            if (nonLastTop.length > 0) {
-                                eligibleTopWords = nonLastTop;
-                            }
-                        }
-                    } else if (topAnimalWords.length === 2) {
-                        const nonLastTop = topAnimalWords.filter(w => w.id !== lastWordId);
-                        if (nonLastTop.length > 0) {
-                            eligibleTopWords = nonLastTop;
-                        }
-                    }
-
-                    const eligibleTopIds = new Set(eligibleTopWords.map(w => w.id));
-                    const topWeightedPool = [];
-
-                    for (const w of eligibleTopWords) {
-                        const missBoost = Math.min(4, game.missWeights[w.id] || 0);
-                        const tickets = 14 + missBoost * 3;
-                        for (let k = 0; k < tickets; k++) {
-                            topWeightedPool.push(w);
-                        }
-                    }
-
-                    for (const colTopWord of topColumnWords) {
-                        if (eligibleTopIds.has(colTopWord.id)) {
-                            for (let k = 0; k < 4; k++) {
-                                topWeightedPool.push(colTopWord);
-                            }
-                        }
-                    }
-
-                    return sanitizeAnimalWord(topWeightedPool[Math.floor(Math.random() * topWeightedPool.length)]);
-                }
-
-                const topIds = new Set(topAnimalWords.map(w => w.id));
-                let otherWords = levelWords.filter(
-                    w => !topIds.has(w.id) && !recentThree.includes(w.id) && (recentCounts[w.id] || 0) < 2
+                // Prefer due reviews, then introductions, and use the earliest review when we need a fallback.
+                if (!due.length && unseen.length) return unseen[Math.floor(Math.random() * unseen.length)];
+                return (due.length ? due : pool).reduce((earliest, word) =>
+                    reviewProgress.words[word.id].due < reviewProgress.words[earliest.id].due ? word : earliest
                 );
-                if (otherWords.length === 0) {
-                    otherWords = levelWords.filter(w => !recentThree.includes(w.id));
-                }
-                if (otherWords.length === 0) {
-                    otherWords = levelWords.filter(w => w.id !== lastWordId);
-                }
-                if (otherWords.length === 0) {
-                    otherWords = levelWords.slice();
-                }
-
-                const buildPool = [];
-                for (const w of otherWords) {
-                    const weight = 1 + Math.min(3, game.missWeights[w.id] || 0);
-                    for (let k = 0; k < weight; k++) {
-                        buildPool.push(w);
-                    }
-                }
-
-                return sanitizeAnimalWord(buildPool[Math.floor(Math.random() * buildPool.length)]);
             }
 
             function speakTarget(word) {
@@ -1092,11 +1031,14 @@
             }
 
             function spawnNextOrb() {
-                game.targetWord = selectWeightedTargetWord();
-                game.recentWordIds.push(game.targetWord.id);
-                if (game.recentWordIds.length > 5) {
-                    game.recentWordIds.shift();
-                }
+                game.targetWord = selectTargetWord();
+                game.lastWordId = game.targetWord.id;
+                const previousReview = reviewProgress.words[game.lastWordId];
+                game.revealTarget = !previousReview;
+                reviewProgress.turn += 1;
+                const interval = previousReview?.interval || 3;
+                reviewProgress.words[game.lastWordId] = { interval, due: reviewProgress.turn + interval };
+                saveReviews();
 
                 const movingRadius = Math.min(game.colWidth, game.rowHeight) * ORB_RADIUS_RATIO;
                 game.dropY = Math.max(movingRadius + 4, game.rowHeight * 0.5);
@@ -1107,7 +1049,6 @@
                 game.wasFastDrop = false;
                 game.dropSquash = 0;
                 game.lastImpactSpeed = 0;
-                game.fastDropActive = false;
                 game.mode = 'playing';
 
                 updateUI();
@@ -1264,18 +1205,23 @@
                     game.catImpactResolved = true;
                     game.catImpactStarted = performance.now();
                     game.catImpactPauseUntil = game.catImpactStarted + 1850;
+                    updateDropControls();
                     return;
                 }
                 game.dropsCounter += 1;
 
-                if (topWord && topWord.id === activeWord.id) {
+                const matched = topWord?.id === activeWord.id;
+                if (!game.revealTarget && topWordIds().has(activeWord.id)) {
+                    const review = reviewProgress.words[activeWord.id];
+                    review.interval = matched ? Math.min(12, review.interval + 2) : 2;
+                    review.due = reviewProgress.turn + review.interval;
+                    saveReviews();
+                }
+
+                if (matched) {
                     if (activeWord.id !== 'cat') game.catAnimation = null;
                     const poppedRow = col.length - 1;
                     const removedCount = removeCellAtCollision(colIdx, poppedRow);
-
-                    if (game.missWeights[activeWord.id] > 0) {
-                        game.missWeights[activeWord.id] -= 1;
-                    }
 
                     // Correct-word hits do not trigger unrelated group popping.
                     // The direct match and same-word orbs immediately below it were removed above.
@@ -1299,8 +1245,6 @@
                     landedOrb.rowVelocity = -Math.min(0.20, (game.lastImpactSpeed / Math.max(1, game.rowHeight)) * 0.016);
                     landedOrb.squash = 0.26;
                     col.push(landedOrb);
-
-                    game.missWeights[activeWord.id] = (game.missWeights[activeWord.id] || 0) + 1;
 
                     const chainCount = resolveConnectedChains(colIdx, landedRow);
                     if (chainCount > 0) {
@@ -1342,6 +1286,7 @@
                 game.targetWord = null;
                 game.mode = 'spawning';
                 game.spawnTimer = 0.35;
+                updateDropControls();
             }
 
             function hideAllModals() {
@@ -1357,16 +1302,17 @@
                 game.combo = 0;
                 game.dropsCounter = 0;
                 game.missStreak = 0;
-                game.missWeights = {};
-                game.recentWordIds = [];
+                game.lastWordId = null;
+                game.grid = [[], [], [], [], []];
                 game.ripples = [];
                 game.sparks = [];
                 game.activeCol = 2;
                 game.visualCol = 2;
+                game.catImpactResolved = false;
+                game.catImpactPauseUntil = 0;
+                game.catImpactStarted = 0;
 
                 hideAllModals();
-                setupSingleBottomRow();
-                updateUI();
                 spawnNextOrb();
             }
 
@@ -1469,6 +1415,7 @@
             }
 
             function updateUI() {
+                updateDropControls();
                 const pills = document.querySelectorAll('.level-pill');
                 pills.forEach((pill) => {
                     const idx = parseInt(pill.dataset.level, 10);
@@ -1500,7 +1447,7 @@
                 const validWord = sanitizeAnimalWord(game.targetWord);
                 artEl.textContent = game.includeArticle ? validWord.art : '';
                 wordEl.textContent = validWord.gr;
-                subEl.textContent = validWord.en + ' · ' + validWord.ph;
+                subEl.textContent = game.revealTarget ? validWord.en + ' · ' + validWord.ph : 'Tap to listen';
             }
 
             function drawDuoOrb(cx, cy, radius, highlighted, isDropper) {
@@ -1702,6 +1649,7 @@
                         const isMatchHint =
                             game.mode === 'playing' &&
                             game.targetWord &&
+                            (game.revealTarget || !canControlOrb()) &&
                             c === game.activeCol &&
                             r === col.length - 1 &&
                             orb.kind === 'animal' &&
@@ -1744,11 +1692,15 @@
                         ctx.drawImage(collisionCat, -cw / 2, -ch / 2 - lift, cw, ch);
                     } else {
                         drawDuoOrb(0, 0, fr, false, true);
-                        ctx.fillStyle = '#1899D6';
-                        ctx.font = '900 ' + Math.max(18, fr * 1.24) + 'px Nunito, system-ui, sans-serif';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText('?', 0, -fr * 0.015);
+                        if (game.revealTarget) {
+                            drawAnimalOrbContent(game.targetWord, 0, 0, fr);
+                        } else {
+                            ctx.fillStyle = '#1899D6';
+                            ctx.font = '900 ' + Math.max(18, fr * 1.24) + 'px Nunito, system-ui, sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('?', 0, -fr * 0.015);
+                        }
                     }
                     ctx.restore();
                 }
@@ -1829,15 +1781,6 @@
                         const movingRadius = Math.min(game.colWidth, game.rowHeight) * ORB_RADIUS_RATIO;
                         const minBoardY = movingRadius + 2;
 
-                        if (game.fastDropActive) {
-                            game.wasFastDrop = true;
-                            if (game.isRebounding) {
-                                game.isRebounding = false;
-                            }
-                            game.dropVelocityY = Math.max(game.dropVelocityY, FAST_DROP_SPEED);
-                            game.fastDropActive = false;
-                        }
-
                         if (game.isRebounding) {
                             game.dropVelocityY += REBOUND_GRAVITY * dt;
                             game.dropY += game.dropVelocityY * dt;
@@ -1873,6 +1816,7 @@
                                 game.dropVelocityY = -Math.sqrt(2 * REBOUND_GRAVITY * hopPx);
                                 game.dropBounceCount = 1;
                                 game.isRebounding = true;
+                                updateDropControls();
                                 game.dropSquash = 0.36;
                                 game.lastImpactSpeed = impactSpeed;
                                 applyStackImpact(game.activeCol, 130);
@@ -1915,8 +1859,18 @@
                 return game.activeCol;
             }
 
+            function canControlOrb() {
+                return game.mode === 'playing' && !!game.targetWord &&
+                    !game.wasFastDrop && !game.dropBounceCount && !game.catImpactResolved;
+            }
+
+            function updateDropControls() {
+                const disabled = !canControlOrb();
+                dropButtons.forEach(button => { button.disabled = disabled; });
+            }
+
             function moveColumnBy(delta) {
-                if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                if (!canControlOrb()) return;
                 const nextCol = Math.max(0, Math.min(COLS - 1, game.activeCol + delta));
                 if (nextCol !== game.activeCol) {
                     game.activeCol = nextCol;
@@ -1925,9 +1879,10 @@
             }
 
             function activateFastDrop() {
-                if (game.mode === 'playing' && game.targetWord) {
-                    game.fastDropActive = true;
-                }
+                if (!canControlOrb()) return;
+                game.wasFastDrop = true;
+                game.visualCol = game.activeCol;
+                updateDropControls();
             }
 
             function wireControls() {
@@ -2008,7 +1963,7 @@
                 });
 
                 canvas.addEventListener('mousemove', (e) => {
-                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    if (!canControlOrb()) return;
                     const targetCol = resolveColumnFromX(e.clientX, true);
                     if (targetCol !== game.activeCol) {
                         game.activeCol = targetCol;
@@ -2016,7 +1971,7 @@
                 });
 
                 canvas.addEventListener('mousedown', (e) => {
-                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    if (!canControlOrb()) return;
                     e.preventDefault();
                     game.activeCol = resolveColumnFromX(e.clientX, false);
                     activateFastDrop();
@@ -2024,19 +1979,21 @@
 
                 let dragged = false;
                 let touchOriginX = 0;
+                let touchTurn = -1;
 
                 canvas.addEventListener('touchstart', (e) => {
-                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    if (!canControlOrb()) return;
                     e.preventDefault();
                     if (!e.touches || e.touches.length === 0) return;
                     const t = e.touches[0];
+                    touchTurn = reviewProgress.turn;
                     touchOriginX = t.clientX;
                     dragged = false;
                     game.activeCol = resolveColumnFromX(t.clientX, false);
                 }, { passive: false });
 
                 canvas.addEventListener('touchmove', (e) => {
-                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    if (!canControlOrb() || touchTurn !== reviewProgress.turn) return;
                     e.preventDefault();
                     if (!e.touches || e.touches.length === 0) return;
                     const t = e.touches[0];
@@ -2051,8 +2008,9 @@
                 }, { passive: false });
 
                 canvas.addEventListener('touchend', (e) => {
-                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    if (!canControlOrb() || touchTurn !== reviewProgress.turn) return;
                     e.preventDefault();
+                    touchTurn = -1;
                     if (!dragged) {
                         activateFastDrop();
                     }
@@ -2068,7 +2026,7 @@
                         moveColumnBy(1);
                     } else if (e.key === 'ArrowDown' || e.key === ' ') {
                         e.preventDefault();
-                        activateFastDrop();
+                        if (!e.repeat) activateFastDrop();
                     }
                 });
             }
