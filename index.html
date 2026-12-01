@@ -50,7 +50,7 @@
 
         .app-shell {
             width: 100%;
-            max-width: 28rem;
+            max-width: min(28rem, var(--game-max-width, 28rem));
             height: 100%;
             margin: 0 auto;
             padding: 0.6rem 0.75rem 0.7rem;
@@ -86,6 +86,7 @@
 
         #gameCanvas {
             display: block;
+            width: 100%;
             background-color: var(--surface-board);
             border: 2px solid var(--border-crisp);
             border-bottom: 4px solid var(--border-lip);
@@ -97,7 +98,7 @@
         .modal-sheet {
             position: absolute;
             inset: 0;
-            background-color: rgba(255, 255, 255, 0.98);
+            background-color: var(--surface-card);
             border: 2px solid var(--border-crisp);
             border-bottom: 4px solid var(--border-lip);
             border-radius: 1rem;
@@ -112,6 +113,10 @@
 
         .modal-sheet.is-hidden {
             display: none;
+        }
+
+        .board-host:has(> .modal-sheet:not(.is-hidden)) > #gameCanvas {
+            visibility: hidden;
         }
 
         .duo-btn-neutral {
@@ -195,7 +200,7 @@
 <body>
     <div class="app-shell">
         <!-- Top Bar: Level selector pills (1-4), matches counter, progress bar, speed multiplier & sound toggle -->
-        <header class="duo-card p-2.5 flex flex-col gap-2 shrink-0">
+        <header class="duo-card px-2.5 py-1 flex flex-col gap-0.5 shrink-0">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0 flex-1">
                     <div class="duo-chip px-2 py-1 flex flex-col justify-center shrink-0">
@@ -222,7 +227,7 @@
                 <button
                     id="audioToggleBtn"
                     type="button"
-                    class="duo-btn-neutral w-10 h-10 flex items-center justify-center text-base shrink-0"
+                    class="duo-btn-neutral w-9 h-8 flex items-center justify-center text-base shrink-0"
                     aria-label="Toggle Audio"
                     title="Mute / Unmute"
                 >
@@ -231,7 +236,7 @@
             </div>
 
             <!-- Lesson Progress Bar -->
-            <div class="w-full h-3 rounded-full bg-[#E3EAF2] border border-[var(--border-crisp)] overflow-hidden relative">
+            <div class="w-full h-1.5 rounded-full bg-[#E3EAF2] border border-[var(--border-crisp)] overflow-hidden relative">
                 <div
                     id="matchProgressBar"
                     class="h-full rounded-full bg-[var(--duo-green)] transition-all duration-200"
@@ -241,11 +246,11 @@
         </header>
 
         <!-- Active Greek Target Word Card -->
-        <section class="duo-card px-3 py-2 flex items-center justify-between gap-2 shrink-0" aria-label="Target Greek Word">
+        <section class="duo-card px-3 py-0.5 flex items-center justify-between gap-2 shrink-0" aria-label="Target Greek Word">
             <button
                 id="replayVoiceBtn"
                 type="button"
-                class="duo-btn-blue w-10 h-10 flex items-center justify-center text-base font-black shrink-0"
+                class="duo-btn-blue w-9 h-8 flex items-center justify-center text-base font-black shrink-0"
                 aria-label="Pronounce Target Word"
                 title="Pronounce"
             >
@@ -254,12 +259,12 @@
 
             <div class="flex-1 min-w-0 text-center cursor-pointer" id="wordCardCenter">
                 <div class="flex items-center justify-center gap-1.5">
-                    <span id="articleReadout" class="text-xl sm:text-2xl font-black text-[var(--duo-amber)] leading-tight"></span>
-                    <div id="targetGreekDisplay" class="text-2xl sm:text-[26px] font-black text-[var(--ink-primary)] leading-tight truncate">
+                    <span id="articleReadout" class="text-xl font-black text-[var(--duo-amber)] leading-none"></span>
+                    <div id="targetGreekDisplay" class="text-xl font-black text-[var(--ink-primary)] leading-tight truncate">
                         Greek Pop
                     </div>
                 </div>
-                <div id="targetGreekUppercaseDisplay" lang="el" class="text-sm font-bold text-[var(--ink-primary)] leading-tight truncate"></div>
+                <div id="targetGreekUppercaseDisplay" lang="el" class="text-xs font-bold text-[var(--ink-primary)] leading-tight truncate"></div>
                 <div id="targetTranslationDisplay" lang="en" class="text-[11px] font-bold text-[var(--ink-secondary)] leading-tight mt-0.5 truncate">
                     40 Greek Animals · 4 Levels
                 </div>
@@ -341,13 +346,13 @@
 
         <!-- Bottom Tactile Controls -->
         <footer class="grid grid-cols-3 gap-2.5 shrink-0">
-            <button id="leftBtn" type="button" class="duo-btn-neutral h-12 text-lg font-black flex items-center justify-center" aria-label="Move Left">
+            <button id="leftBtn" type="button" class="duo-btn-neutral h-9 text-lg font-black flex items-center justify-center" aria-label="Move Left">
                 ◄
             </button>
-            <button id="fastDropBtn" type="button" class="duo-btn-drop h-12 text-lg font-black flex items-center justify-center" aria-label="Fast Drop">
+            <button id="fastDropBtn" type="button" class="duo-btn-drop h-9 text-lg font-black flex items-center justify-center" aria-label="Fast Drop">
                 ▼
             </button>
-            <button id="rightBtn" type="button" class="duo-btn-neutral h-12 text-lg font-black flex items-center justify-center" aria-label="Move Right">
+            <button id="rightBtn" type="button" class="duo-btn-neutral h-9 text-lg font-black flex items-center justify-center" aria-label="Move Right">
                 ►
             </button>
         </footer>
@@ -834,8 +839,6 @@
             const REBOUND_GRAVITY = 780.0;
             const STACK_SPRING_STIFFNESS = 125.0;
             const STACK_SPRING_DAMPING = 14.5;
-            const BOARD_PAD_X = 7;
-            const ORB_RADIUS_RATIO = 0.435;
 
             const canvas = document.getElementById('gameCanvas');
             const ctx = canvas.getContext('2d');
@@ -866,13 +869,11 @@
                 dropBounceCount: 0,
                 isRebounding: false,
                 wasFastDrop: false,
-                dropSquash: 0,
                 lastImpactSpeed: 0,
                 targetWord: null,
                 revealTarget: false,
                 spawnTimer: 0,
 
-                padX: BOARD_PAD_X,
                 colWidth: 64,
                 rowHeight: 64,
                 boardWidth: 320,
@@ -919,7 +920,6 @@
                     wordId: validWord.id,
                     visualRow: typeof rowIndex === 'number' ? rowIndex : 0,
                     rowVelocity: 0,
-                    squash: 0,
                     scale: typeof initialScale === 'number' ? initialScale : 0.5
                 };
             }
@@ -941,35 +941,41 @@
             }
 
             function getColCenterX(colFloat) {
-                return game.padX + (colFloat + 0.5) * game.colWidth;
+                return (colFloat + 0.5) * game.colWidth;
+            }
+
+            function getRowCenterY(rowIndex) {
+                return game.boardHeight - (rowIndex + 0.5) * game.rowHeight;
             }
 
             function resizePlayfield() {
                 try {
-                    const rect = boardHost.getBoundingClientRect();
+                    const shell = boardHost.parentElement;
+                    const shellStyle = getComputedStyle(shell);
+                    const horizontalPadding = parseFloat(shellStyle.paddingLeft) + parseFloat(shellStyle.paddingRight);
+                    const borderWidth = canvas.offsetWidth - canvas.clientWidth;
+                    const borderHeight = canvas.offsetHeight - canvas.clientHeight;
+                    const availableHeight = boardHost.getBoundingClientRect().height - borderHeight;
+                    const maxWidth = Math.floor(availableHeight * COLS / ROWS + borderWidth + horizontalPadding);
+                    shell.style.setProperty('--game-max-width', maxWidth + 'px');
+
+                    const totalW = canvas.getBoundingClientRect().width - borderWidth;
+                    const colWidth = totalW / COLS;
+                    const rowHeight = colWidth - Math.min(5, colWidth * 0.08);
+                    const totalH = colWidth * ROWS;
                     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-                    const availW = Math.max(rect.width || 300, 220);
-                    const availH = Math.max(rect.height || 420, 260);
-
-                    const innerAvailW = Math.max(180, availW - BOARD_PAD_X * 2);
-                    const cellSize = Math.max(36, Math.floor(Math.min(innerAvailW / COLS, availH / ROWS)));
-                    const totalW = cellSize * COLS + BOARD_PAD_X * 2;
-                    const totalH = cellSize * ROWS;
-
                     if (game.targetWord && game.rowHeight > 0) {
-                        game.dropY = (game.dropY / game.rowHeight) * cellSize;
+                        game.dropY = (game.dropY / game.rowHeight) * rowHeight;
                     }
 
-                    canvas.style.width = totalW + 'px';
-                    canvas.style.height = totalH + 'px';
+                    canvas.style.height = totalH + borderHeight + 'px';
                     canvas.width = Math.round(totalW * dpr);
                     canvas.height = Math.round(totalH * dpr);
 
-                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                    game.padX = BOARD_PAD_X;
-                    game.colWidth = cellSize;
-                    game.rowHeight = cellSize;
+                    ctx.setTransform(canvas.width / totalW, 0, 0, canvas.height / totalH, 0, 0);
+                    game.colWidth = colWidth;
+                    game.rowHeight = rowHeight;
                     game.boardWidth = totalW;
                     game.boardHeight = totalH;
                 } catch (err) {}
@@ -1036,14 +1042,12 @@
                 const interval = previousReview?.interval || 3;
                 reviewProgress.words[game.lastWordId] = { interval, due: reviewProgress.turn + interval };
 
-                const movingRadius = Math.min(game.colWidth, game.rowHeight) * ORB_RADIUS_RATIO;
-                game.dropY = Math.max(movingRadius + 4, game.rowHeight * 0.5);
+                game.dropY = game.rowHeight / 2;
                 game.dropSpeed = getFallPxPerSec();
                 game.dropVelocityY = game.dropSpeed;
                 game.dropBounceCount = 0;
                 game.isRebounding = false;
                 game.wasFastDrop = false;
-                game.dropSquash = 0;
                 game.lastImpactSpeed = 0;
                 game.mode = 'playing';
 
@@ -1053,7 +1057,7 @@
 
             function addPopEffect(colIndex, rowIndex) {
                 const cx = getColCenterX(colIndex);
-                const cy = (ROWS - 1 - rowIndex + 0.5) * game.rowHeight;
+                const cy = getRowCenterY(rowIndex);
 
                 game.ripples.push({
                     x: cx,
@@ -1238,7 +1242,6 @@
                     const landedRow = col.length;
                     const landedOrb = makeAnimalOrb(activeWord, landedRow, 1);
                     landedOrb.rowVelocity = -Math.min(0.20, (game.lastImpactSpeed / Math.max(1, game.rowHeight)) * 0.016);
-                    landedOrb.squash = 0.26;
                     col.push(landedOrb);
 
                     const chainCount = resolveConnectedChains(colIdx, landedRow);
@@ -1449,22 +1452,10 @@
                 translationEl.textContent = validWord.en;
             }
 
-            function drawDuoOrb(cx, cy, radius, isDropper) {
+            function drawDuoOrb(radius, isDropper) {
                 ctx.save();
 
-                ctx.fillStyle = isDropper ? '#1899D6' : '#C3D0E0';
-                ctx.beginPath();
-                ctx.arc(cx, cy + 2.5, radius, 0, Math.PI * 2);
-                ctx.fill();
-
-                const grad = ctx.createRadialGradient(
-                    cx - radius * 0.25,
-                    cy - radius * 0.3,
-                    radius * 0.1,
-                    cx,
-                    cy,
-                    radius
-                );
+                const grad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.3, radius * 0.1, 0, 0, radius);
                 if (isDropper) {
                     grad.addColorStop(0, '#FFFFFF');
                     grad.addColorStop(0.6, '#E6F6FF');
@@ -1476,7 +1467,7 @@
 
                 ctx.fillStyle = grad;
                 ctx.beginPath();
-                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.arc(0, 0, radius - 1, 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.strokeStyle = isDropper ? '#1CB0F6' : '#C3D0E0';
@@ -1576,33 +1567,35 @@
                 const rh = game.rowHeight;
                 const w = game.boardWidth;
                 const h = game.boardHeight;
-                const padX = game.padX;
 
                 ctx.clearRect(0, 0, w, h);
 
                 for (let c = 0; c < COLS; c++) {
-                    const x = padX + c * cw;
+                    const x = c * cw;
                     if ((game.mode === 'playing' || game.mode === 'spawning') && c === game.activeCol) {
                         ctx.fillStyle = 'rgba(28, 176, 246, 0.11)';
                         ctx.fillRect(x, 0, cw, h);
                     }
-                    if (c > 0) {
-                        ctx.strokeStyle = 'rgba(60, 60, 60, 0.08)';
-                        ctx.lineWidth = 1;
-                        ctx.beginPath();
-                        ctx.moveTo(x, 0);
-                        ctx.lineTo(x, h);
-                        ctx.stroke();
-                    }
                 }
+
+                ctx.strokeStyle = 'rgba(60, 60, 60, 0.08)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (let c = 1; c < COLS; c++) {
+                    const x = c * cw;
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, h);
+                }
+                ctx.stroke();
 
                 ctx.save();
                 ctx.strokeStyle = 'rgba(255, 75, 75, 0.28)';
                 ctx.lineWidth = 1.5;
                 ctx.setLineDash([4, 4]);
                 ctx.beginPath();
-                ctx.moveTo(padX, rh);
-                ctx.lineTo(w - padX, rh);
+                const overflowLineY = h - (ROWS - 1) * rh;
+                ctx.moveTo(0, overflowLineY);
+                ctx.lineTo(w, overflowLineY);
                 ctx.stroke();
                 ctx.restore();
 
@@ -1627,21 +1620,19 @@
                     ctx.restore();
                 }
 
-                const baseRadius = Math.min(cw, rh) * ORB_RADIUS_RATIO;
+                const radius = rh / 2;
 
                 for (let c = 0; c < COLS; c++) {
                     const col = game.grid[c];
                     for (let r = 0; r < col.length; r++) {
                         const orb = col[r];
                         const cx = getColCenterX(c);
-                        const cy = (ROWS - 1 - orb.visualRow + 0.5) * rh;
-                        const rad = baseRadius * orb.scale;
+                        const cy = getRowCenterY(orb.visualRow);
+                        const rad = radius * orb.scale;
 
-                        const squash = orb.squash || 0;
                         ctx.save();
                         ctx.translate(cx, cy);
-                        ctx.scale(1 + squash * 0.08, 1 - squash * 0.15);
-                        drawDuoOrb(0, 0, rad, false);
+                        drawDuoOrb(rad, false);
                         drawAnimalOrbContent(orb.wordId, 0, 0, rad);
                         ctx.restore();
                     }
@@ -1650,10 +1641,9 @@
                 if (game.mode === 'playing' && game.targetWord) {
                     const fx = getColCenterX(game.visualCol);
                     const fy = game.dropY;
-                    const fr = baseRadius;
+                    const fr = radius;
                     ctx.save();
                     ctx.translate(fx, fy);
-                    ctx.scale(1 + game.dropSquash * 0.08, 1 - game.dropSquash * 0.16);
                     if (game.catImpactPauseUntil > 0 && collisionCat.complete && collisionCat.naturalWidth) {
                         const iw = collisionCat.naturalWidth || 1792, ih = collisionCat.naturalHeight || 2388;
                         const elapsed = Math.max(0, performance.now() - game.catImpactStarted);
@@ -1673,7 +1663,7 @@
                         ctx.restore();
                         ctx.drawImage(collisionCat, -cw / 2, -ch / 2 - lift, cw, ch);
                     } else {
-                        drawDuoOrb(0, 0, fr, true);
+                        drawDuoOrb(fr, true);
                         if (game.revealTarget) {
                             drawAnimalOrbContent(game.targetWord, 0, 0, fr);
                         } else {
@@ -1696,7 +1686,6 @@
                 for (let r = col.length - 1; r >= 0 && impulse > 0.04; r--) {
                     const orb = col[r];
                     orb.rowVelocity = (orb.rowVelocity || 0) - impulse;
-                    orb.squash = Math.max(orb.squash || 0, Math.min(0.28, 0.12 + impulse * 0.06));
                     impulse *= 0.25;
                 }
             }
@@ -1718,10 +1707,6 @@
                             orb.rowVelocity = velocity + acceleration * dt;
                             orb.visualRow += orb.rowVelocity * dt;
 
-                            if (displacement !== 0 && displacement * (r - orb.visualRow) <= 0) {
-                                orb.squash = Math.max(orb.squash || 0, Math.min(0.35, Math.abs(orb.rowVelocity) * 0.09));
-                            }
-                            orb.squash = (orb.squash || 0) * Math.exp(-dt * 9.5);
 
                             if (Math.abs(r - orb.visualRow) < 0.0015 && Math.abs(orb.rowVelocity) < 0.02) {
                                 orb.visualRow = r;
@@ -1760,8 +1745,8 @@
                         } else {
                         game.visualCol += (game.activeCol - game.visualCol) * Math.min(1, dt * 32);
 
-                        const movingRadius = Math.min(game.colWidth, game.rowHeight) * ORB_RADIUS_RATIO;
-                        const minBoardY = movingRadius + 2;
+                        const movingRadius = game.rowHeight / 2;
+                        const minBoardY = movingRadius;
 
                         if (game.isRebounding) {
                             game.dropVelocityY += REBOUND_GRAVITY * dt;
@@ -1777,14 +1762,13 @@
                             game.dropVelocityY = Math.max(game.dropSpeed, game.dropVelocityY + GRAVITY_PX_PER_SEC2 * dt);
                             game.dropY = Math.max(minBoardY, game.dropY + game.dropVelocityY * dt);
                         }
-                        game.dropSquash *= Math.exp(-dt * 10.5);
 
                         const col = game.grid[game.activeCol];
-                        let contactY = game.boardHeight - movingRadius - 2;
+                        let contactY = game.boardHeight - movingRadius;
 
                         if (col.length > 0) {
                             const topOrb = col[col.length - 1];
-                            const topCenterY = (ROWS - 1 - topOrb.visualRow + 0.5) * game.rowHeight;
+                            const topCenterY = getRowCenterY(topOrb.visualRow);
                             const topRadius = movingRadius * (topOrb.scale || 1);
                             contactY = Math.max(minBoardY, topCenterY - movingRadius - topRadius);
                         }
@@ -1799,14 +1783,12 @@
                                 game.dropBounceCount = 1;
                                 game.isRebounding = true;
                                 updateDropControls();
-                                game.dropSquash = 0.36;
                                 game.lastImpactSpeed = impactSpeed;
                                 applyStackImpact(game.activeCol, 130);
                             } else {
                                 game.lastImpactSpeed = impactSpeed;
                                 game.isRebounding = false;
                                 game.dropVelocityY = 0;
-                                game.dropSquash = 0.28;
                                 onOrbLand();
                             }
                         }
@@ -1822,11 +1804,9 @@
                 const rect = canvas.getBoundingClientRect();
                 if (!rect || rect.width <= 0) return game.activeCol;
 
-                const scaleX = game.boardWidth / rect.width;
-                const canvasX = clientX - rect.left;
-                const paddedInnerWidth = Math.max(1, game.boardWidth - game.padX * 2);
-                const localX = Math.max(0, Math.min(paddedInnerWidth - 0.001, canvasX * scaleX - game.padX));
-                const colSpan = paddedInnerWidth / COLS;
+                const canvasX = clientX - rect.left - canvas.clientLeft;
+                const localX = Math.max(0, Math.min(game.boardWidth - 0.001, canvasX));
+                const colSpan = game.colWidth;
                 const rawCol = Math.max(0, Math.min(COLS - 1, Math.floor(localX / colSpan)));
 
                 if (!applyHysteresis || rawCol === game.activeCol) {
@@ -1869,6 +1849,7 @@
 
             function wireControls() {
                 window.addEventListener('resize', resizePlayfield);
+                new ResizeObserver(resizePlayfield).observe(boardHost);
 
                 document.querySelectorAll('.level-pill').forEach((pill) => {
                     pill.addEventListener('pointerdown', (e) => {
