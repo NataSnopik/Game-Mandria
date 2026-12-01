@@ -259,7 +259,8 @@
                         Greek Pop
                     </div>
                 </div>
-                <div id="targetTranslationDisplay" class="text-xs font-bold text-[var(--ink-secondary)] leading-tight mt-0.5 truncate">
+                <div id="targetGreekUppercaseDisplay" lang="el" class="text-sm font-bold text-[var(--ink-primary)] leading-tight truncate"></div>
+                <div id="targetTranslationDisplay" lang="en" class="text-[11px] font-bold text-[var(--ink-secondary)] leading-tight mt-0.5 truncate">
                     40 Greek Animals · 4 Levels
                 </div>
             </div>
@@ -367,10 +368,10 @@
                         { id: 'cow',     art: 'η',  gr: 'αγελάδα',  ph: 'ageláda',  en: 'Cow',     code: '1f42e', badge: 'COW' },
                         { id: 'pig',     art: 'το', gr: 'γουρούνι', ph: 'gouroúni', en: 'Pig',     code: '1f437', badge: 'PIG' },
                         { id: 'sheep',   art: 'το', gr: 'πρόβατο',  ph: 'próvato',  en: 'Sheep',   code: '1f411', badge: 'SHP' },
-                        { id: 'chicken', art: 'η',  gr: 'κότα',     ph: 'kóta',     en: 'Chicken', code: '1f414', badge: 'CHK' },
+                        { id: 'chicken', art: 'το', gr: 'κοτόπουλο', ph: 'kotópoulo', en: 'Chicken', code: '1f414', badge: 'CHK', sprite: 'assets/chicken.png' },
                         { id: 'rabbit',  art: 'το', gr: 'κουνέλι',  ph: 'kounéli',  en: 'Rabbit',  code: '1f430', badge: 'RBT' },
                         { id: 'duck',    art: 'η',  gr: 'πάπια',    ph: 'pápia',    en: 'Duck',    code: '1f986', badge: 'DCK' },
-                        { id: 'mouse',   art: 'το', gr: 'ποντίκι',  ph: 'pontíki',  en: 'Mouse',   code: '1f42d', badge: 'MOS' }
+                        { id: 'donkey',  art: 'ο',  gr: 'γάιδαρος', ph: 'gáidaros', en: 'Donkey',  code: '1facf', badge: 'DNK', sprite: 'assets/donkey.png' }
                     ]
                 },
                 {
@@ -430,12 +431,12 @@
             const TWEMOJI_PNG_BASE = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/';
             const TWEMOJI_SVG_BASE = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/';
 
-            // Rasterized Twemoji sprite cache with synchronous badge fallback
+            // Rasterized animal sprite cache with synchronous badge fallback
             const SpriteCache = {
                 map: new Map(),
 
-                getPngUrl(code) {
-                    return TWEMOJI_PNG_BASE + code + '.png';
+                getPngUrl(word) {
+                    return word.sprite || TWEMOJI_PNG_BASE + word.code + '.png';
                 },
 
                 getSvgUrl(code) {
@@ -465,7 +466,7 @@
                             this.map.set(word.code, off);
 
                             const pngImg = new Image();
-                            pngImg.crossOrigin = 'anonymous';
+                            if (!word.sprite) pngImg.crossOrigin = 'anonymous';
                             pngImg.onload = () => this.paintToCanvas(pngImg, off);
                             pngImg.onerror = () => {
                                 const svgImg = new Image();
@@ -473,7 +474,7 @@
                                 svgImg.onload = () => this.paintToCanvas(svgImg, off);
                                 svgImg.src = this.getSvgUrl(word.code);
                             };
-                            pngImg.src = this.getPngUrl(word.code);
+                            pngImg.src = this.getPngUrl(word);
                         }
                     } catch (err) {}
                 },
@@ -827,6 +828,7 @@
             const MATCHES_PER_LEVEL = 15;
             const MIN_FALL_SPEED = 32.0;
             const MAX_FALL_SPEED = 46.4;
+            const LATE_LEVEL_FALL_SPEED_BONUS = 4.0;
             const GRAVITY_PX_PER_SEC2 = 18.0;
             const FAST_DROP_SPEED = 940.0;
             const REBOUND_GRAVITY = 780.0;
@@ -854,6 +856,7 @@
                 ripples: [],
                 sparks: [],
                 lastWordId: null,
+                appearances: {},
 
                 activeCol: 2,
                 visualCol: 2,
@@ -927,13 +930,14 @@
             }
 
             function getSpeedFactor() {
-                const ratio = Math.min(1, game.matches / MATCHES_PER_LEVEL);
-                return 1.0 + ratio * 0.45;
+                return getFallPxPerSec() / MIN_FALL_SPEED;
             }
 
             function getFallPxPerSec() {
                 const ratio = Math.min(1, game.matches / MATCHES_PER_LEVEL);
-                return MIN_FALL_SPEED + ratio * (MAX_FALL_SPEED - MIN_FALL_SPEED);
+                const secondHalfProgress = Math.max(0, ratio * 2 - 1);
+                const baseSpeed = MIN_FALL_SPEED + ratio * (MAX_FALL_SPEED - MIN_FALL_SPEED);
+                return baseSpeed + secondHalfProgress * LATE_LEVEL_FALL_SPEED_BONUS;
             }
 
             function getColCenterX(colFloat) {
@@ -972,11 +976,15 @@
             }
 
             function pushBottomWaveRow() {
-                const rowWords = shuffleArray(currentLevel().words).slice(0, COLS);
+                const rowWords = shuffleArray(currentLevel().words)
+                    .sort((a, b) => game.appearances[a.id].total - game.appearances[b.id].total)
+                    .slice(0, COLS);
                 let hitCeiling = false;
 
                 for (let c = 0; c < COLS; c++) {
-                    game.grid[c].unshift(makeAnimalOrb(rowWords[c], -0.65, 0.8));
+                    const word = rowWords[c];
+                    game.appearances[word.id].total += 1;
+                    game.grid[c].unshift(makeAnimalOrb(word, -0.65, 0.8));
                     if (game.grid[c].length >= ROWS) {
                         hitCeiling = true;
                     }
@@ -996,8 +1004,10 @@
                 const eligibleWords = currentLevel().words.filter(word => hasEmptyColumn || topIds.has(word.id));
                 const alternatives = eligibleWords.filter(word => word.id !== game.lastWordId);
                 const words = alternatives.length ? alternatives : eligibleWords;
-                const matchable = words.filter(word => topIds.has(word.id));
-                const other = words.filter(word => !topIds.has(word.id));
+                const fewestDrops = Math.min(...words.map(word => game.appearances[word.id].drops));
+                const leastDropped = words.filter(word => game.appearances[word.id].drops === fewestDrops);
+                const matchable = leastDropped.filter(word => topIds.has(word.id));
+                const other = leastDropped.filter(word => !topIds.has(word.id));
                 const pool = matchable.length && (!other.length || Math.random() < 0.8) ? matchable : other;
                 const due = pool.filter(word => reviewProgress.words[word.id]?.due <= reviewProgress.turn);
                 const unseen = pool.filter(word => !reviewProgress.words[word.id]);
@@ -1017,6 +1027,9 @@
             function spawnNextOrb() {
                 game.targetWord = selectTargetWord();
                 game.lastWordId = game.targetWord.id;
+                const appearances = game.appearances[game.lastWordId];
+                appearances.drops += 1;
+                appearances.total += 1;
                 const previousReview = reviewProgress.words[game.lastWordId];
                 game.revealTarget = !previousReview;
                 reviewProgress.turn += 1;
@@ -1285,6 +1298,7 @@
                 game.dropsCounter = 0;
                 game.missStreak = 0;
                 game.lastWordId = null;
+                game.appearances = Object.fromEntries(currentLevel().words.map(word => [word.id, { drops: 0, total: 0 }]));
                 game.grid = [[], [], [], [], []];
                 game.ripples = [];
                 game.sparks = [];
@@ -1310,7 +1324,7 @@
                     left.className = 'flex items-center gap-2 min-w-0';
 
                     const img = document.createElement('img');
-                    img.src = SpriteCache.getPngUrl(w.code);
+                    img.src = SpriteCache.getPngUrl(w);
                     img.alt = w.en;
                     img.className = 'w-6 h-6 object-contain shrink-0';
                     img.onerror = function () {
@@ -1414,14 +1428,16 @@
                 document.getElementById('matchProgressBar').style.width = pct + '%';
 
                 const wordEl = document.getElementById('targetGreekDisplay');
-                const subEl = document.getElementById('targetTranslationDisplay');
+                const uppercaseEl = document.getElementById('targetGreekUppercaseDisplay');
+                const translationEl = document.getElementById('targetTranslationDisplay');
                 const artEl = document.getElementById('articleReadout');
 
                 if (!game.targetWord) {
                     if (game.mode === 'start') {
                         artEl.textContent = '';
                         wordEl.textContent = 'Greek Pop';
-                        subEl.textContent = currentLevel().title + ' · ' + MATCHES_PER_LEVEL + ' matches';
+                        uppercaseEl.textContent = '';
+                        translationEl.textContent = currentLevel().title + ' · ' + MATCHES_PER_LEVEL + ' matches';
                     }
                     return;
                 }
@@ -1429,19 +1445,12 @@
                 const validWord = sanitizeAnimalWord(game.targetWord);
                 artEl.textContent = game.includeArticle ? validWord.art : '';
                 wordEl.textContent = validWord.gr;
-                subEl.textContent = game.revealTarget ? validWord.en + ' · ' + validWord.ph : 'Tap to listen';
+                uppercaseEl.textContent = validWord.gr.toLocaleUpperCase('el-GR');
+                translationEl.textContent = validWord.en;
             }
 
-            function drawDuoOrb(cx, cy, radius, highlighted, isDropper) {
+            function drawDuoOrb(cx, cy, radius, isDropper) {
                 ctx.save();
-
-                if (highlighted) {
-                    ctx.strokeStyle = '#58CC02';
-                    ctx.lineWidth = 3;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
 
                 ctx.fillStyle = isDropper ? '#1899D6' : '#C3D0E0';
                 ctx.beginPath();
@@ -1539,7 +1548,7 @@
                 ctx.globalAlpha = 1.0;
 
                 if (sprite) {
-                    const iconSize = radius * 1.48;
+                    const iconSize = radius * (validWord.sprite ? 1.68 : 1.48);
                     ctx.drawImage(sprite, cx - iconSize / 2, cy - iconSize / 2, iconSize, iconSize);
                 } else {
                     const pillW = radius * 1.24;
@@ -1628,20 +1637,11 @@
                         const cy = (ROWS - 1 - orb.visualRow + 0.5) * rh;
                         const rad = baseRadius * orb.scale;
 
-                        const isMatchHint =
-                            game.mode === 'playing' &&
-                            game.targetWord &&
-                            (game.revealTarget || !canControlOrb()) &&
-                            c === game.activeCol &&
-                            r === col.length - 1 &&
-                            orb.kind === 'animal' &&
-                            orb.wordId === game.targetWord.id;
-
                         const squash = orb.squash || 0;
                         ctx.save();
                         ctx.translate(cx, cy);
                         ctx.scale(1 + squash * 0.08, 1 - squash * 0.15);
-                        drawDuoOrb(0, 0, rad, isMatchHint, false);
+                        drawDuoOrb(0, 0, rad, false);
                         drawAnimalOrbContent(orb.wordId, 0, 0, rad);
                         ctx.restore();
                     }
@@ -1673,7 +1673,7 @@
                         ctx.restore();
                         ctx.drawImage(collisionCat, -cw / 2, -ch / 2 - lift, cw, ch);
                     } else {
-                        drawDuoOrb(0, 0, fr, false, true);
+                        drawDuoOrb(0, 0, fr, true);
                         if (game.revealTarget) {
                             drawAnimalOrbContent(game.targetWord, 0, 0, fr);
                         } else {
