@@ -1582,17 +1582,6 @@
                 }
                 ctx.stroke();
 
-                ctx.save();
-                ctx.strokeStyle = 'rgba(255, 75, 75, 0.28)';
-                ctx.lineWidth = 1.5;
-                ctx.setLineDash([4, 4]);
-                ctx.beginPath();
-                const overflowLineY = h - (ROWS - 1) * rh;
-                ctx.moveTo(0, overflowLineY);
-                ctx.lineTo(w, overflowLineY);
-                ctx.stroke();
-                ctx.restore();
-
                 for (const rip of game.ripples) {
                     ctx.save();
                     ctx.strokeStyle = '#58CC02';
