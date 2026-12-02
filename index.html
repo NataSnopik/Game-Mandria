@@ -644,12 +644,13 @@
                 },
 
                 stopActiveSpeech() {
+                    ++this.pronounceSeq;
                     try {
                         if (this.activeAudioEl) {
                             this.activeAudioEl.pause();
-                            this.activeAudioEl.currentTime = 0;
                         }
                     } catch (err) {}
+                    this.activeAudioEl = null;
                     try {
                         if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
                             window.speechSynthesis.cancel();
@@ -745,7 +746,7 @@
 
                     this.unlock();
                     this.stopActiveSpeech();
-                    const seq = ++this.pronounceSeq;
+                    const seq = this.pronounceSeq;
 
                     const rankedVoices = await this.waitForVoices(280);
                     if (seq !== this.pronounceSeq || !this.enabled) return;
@@ -803,7 +804,8 @@
                 },
 
                 landChime() {
-                    this.playTone(165, 82, 0.1, 0.055, 'sine', 0);
+                    this.playTone(480, 405, 0.095, 0.028, 'sine', 0);
+                    this.playTone(960, 810, 0.055, 0.006, 'sine', 0);
                 },
 
                 steerTick() {
@@ -902,22 +904,10 @@
                 return arr;
             }
 
-            function sanitizeAnimalWord(wordOrId) {
-                if (wordOrId && typeof wordOrId === 'object' && wordOrId.id && WORD_BY_ID.has(wordOrId.id)) {
-                    return WORD_BY_ID.get(wordOrId.id);
-                }
-                if (typeof wordOrId === 'string' && WORD_BY_ID.has(wordOrId)) {
-                    return WORD_BY_ID.get(wordOrId);
-                }
-                const pool = currentLevel().words;
-                return pool[Math.floor(Math.random() * pool.length)];
-            }
-
-            function makeAnimalOrb(wordOrId, rowIndex, initialScale) {
-                const validWord = sanitizeAnimalWord(wordOrId);
+            function makeAnimalOrb(word, rowIndex, initialScale) {
                 return {
                     kind: 'animal',
-                    wordId: validWord.id,
+                    wordId: word.id,
                     visualRow: typeof rowIndex === 'number' ? rowIndex : 0,
                     rowVelocity: 0,
                     scale: typeof initialScale === 'number' ? initialScale : 0.5
@@ -926,7 +916,7 @@
 
             function getOrbWord(orb) {
                 if (!orb || orb.kind !== 'animal') return null;
-                return sanitizeAnimalWord(orb.wordId);
+                return WORD_BY_ID.get(orb.wordId) ?? null;
             }
 
             function getSpeedFactor() {
@@ -1025,9 +1015,13 @@
                 );
             }
 
-            function speakTarget(word) {
-                const valid = sanitizeAnimalWord(word);
-                SoundSystem.speakWord(valid, game.includeArticle);
+            function speakTarget() {
+                return SoundSystem.speakWord(game.targetWord, game.includeArticle);
+            }
+
+            function clearTargetWord() {
+                game.targetWord = null;
+                SoundSystem.stopActiveSpeech();
             }
 
             function spawnNextOrb() {
@@ -1052,7 +1046,7 @@
                 game.mode = 'playing';
 
                 updateUI();
-                speakTarget(game.targetWord);
+                speakTarget();
             }
 
             function addPopEffect(colIndex, rowIndex) {
@@ -1194,7 +1188,7 @@
             }
 
             function onOrbLand() {
-                const activeWord = sanitizeAnimalWord(game.targetWord);
+                const activeWord = game.targetWord;
                 const colIdx = game.activeCol;
                 const col = game.grid[colIdx];
                 const topOrb = col.length > 0 ? col[col.length - 1] : null;
@@ -1281,10 +1275,10 @@
                 game.catImpactResolved = false;
                 game.catImpactPauseUntil = 0;
                 game.catImpactStarted = 0;
-                game.targetWord = null;
                 game.mode = 'spawning';
                 game.spawnTimer = 0.35;
-                updateDropControls();
+                clearTargetWord();
+                updateUI();
             }
 
             function hideAllModals() {
@@ -1380,7 +1374,7 @@
 
             function openLevelCleared() {
                 game.mode = 'cleared';
-                game.targetWord = null;
+                clearTargetWord();
                 updateUI();
                 SoundSystem.clearFanfare();
 
@@ -1402,7 +1396,7 @@
 
             function openStackFull() {
                 game.mode = 'failed';
-                game.targetWord = null;
+                clearTargetWord();
                 updateUI();
                 SoundSystem.overflowTone();
 
@@ -1434,8 +1428,11 @@
                 const uppercaseEl = document.getElementById('targetGreekUppercaseDisplay');
                 const translationEl = document.getElementById('targetTranslationDisplay');
                 const artEl = document.getElementById('articleReadout');
+                const targetWord = game.targetWord;
+                document.getElementById('wordCardCenter').style.visibility = targetWord || game.mode === 'start' ? 'visible' : 'hidden';
+                document.getElementById('replayVoiceBtn').disabled = !targetWord;
 
-                if (!game.targetWord) {
+                if (!targetWord) {
                     if (game.mode === 'start') {
                         artEl.textContent = '';
                         wordEl.textContent = 'Greek Pop';
@@ -1445,11 +1442,10 @@
                     return;
                 }
 
-                const validWord = sanitizeAnimalWord(game.targetWord);
-                artEl.textContent = game.includeArticle ? validWord.art : '';
-                wordEl.textContent = validWord.gr;
-                uppercaseEl.textContent = validWord.gr.toLocaleUpperCase('el-GR');
-                translationEl.textContent = validWord.en;
+                artEl.textContent = game.includeArticle ? targetWord.art : '';
+                wordEl.textContent = targetWord.gr;
+                uppercaseEl.textContent = targetWord.gr.toLocaleUpperCase('el-GR');
+                translationEl.textContent = targetWord.en;
             }
 
             function drawDuoOrb(radius, isDropper) {
@@ -1527,17 +1523,17 @@
             }
 
             function drawAnimalOrbContent(word, cx, cy, radius) {
-                const validWord = sanitizeAnimalWord(word);
-                const sprite = SpriteCache.getReadySprite(validWord.code);
+                if (!word) return;
+                const sprite = SpriteCache.getReadySprite(word.code);
 
-                if (validWord.id === 'cat') { drawAnimatedCatFace(cx, cy, radius); return; }
+                if (word.id === 'cat') { drawAnimatedCatFace(cx, cy, radius); return; }
 
                 ctx.save();
                 ctx.globalCompositeOperation = 'source-over';
                 ctx.globalAlpha = 1.0;
 
                 if (sprite) {
-                    const iconSize = radius * (validWord.sprite ? 1.68 : 1.48);
+                    const iconSize = radius * (word.sprite ? 1.68 : 1.48);
                     ctx.drawImage(sprite, cx - iconSize / 2, cy - iconSize / 2, iconSize, iconSize);
                 } else {
                     const pillW = radius * 1.24;
@@ -1554,7 +1550,7 @@
                     ctx.font = '900 ' + Math.max(9, Math.floor(radius * 0.34)) + 'px Nunito, sans-serif';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(validWord.badge, cx, cy + 0.5);
+                    ctx.fillText(word.badge, cx, cy + 0.5);
                 }
 
                 ctx.restore();
@@ -1631,7 +1627,7 @@
                         ctx.save();
                         ctx.translate(cx, cy);
                         drawDuoOrb(rad, false);
-                        drawAnimalOrbContent(orb.wordId, 0, 0, rad);
+                        drawAnimalOrbContent(getOrbWord(orb), 0, 0, rad);
                         ctx.restore();
                     }
                 }
@@ -1900,12 +1896,12 @@
                     btn.textContent = game.includeArticle ? 'Article: ON' : 'Article: OFF';
                     btn.setAttribute('aria-pressed', String(game.includeArticle));
                     updateUI();
-                    if (game.targetWord) speakTarget(game.targetWord);
+                    speakTarget();
                 });
 
                 const pronounceHandler = (e) => {
                     e.preventDefault();
-                    if (game.targetWord) speakTarget(game.targetWord);
+                    speakTarget();
                 };
                 document.getElementById('replayVoiceBtn').addEventListener('pointerdown', pronounceHandler);
                 document.getElementById('wordCardCenter').addEventListener('pointerdown', pronounceHandler);
