@@ -828,8 +828,8 @@
             const REBOUND_GRAVITY = 780.0;
             const STACK_SPRING_STIFFNESS = 125.0;
             const STACK_SPRING_DAMPING = 14.5;
-            const CAT_MATCH_DURATION_MS = 1200;
-            const CAT_JUMP_DURATION_MS = 680;
+            const MATCH_DURATION_MS = 1200;
+            const MATCH_JUMP_DURATION_MS = 680;
 
             const canvas = document.getElementById('gameCanvas');
             const ctx = canvas.getContext('2d');
@@ -868,9 +868,7 @@
                 boardWidth: 320,
                 boardHeight: 512,
                 lastTime: 0,
-                catImpactPauseUntil: 0,
-                catImpactStarted: 0,
-                catImpactResolved: false
+                matchImpactStarted: null
             };
 
             function currentLevel() {
@@ -1140,10 +1138,6 @@
                 return false;
             }
 
-            function isCatMatch(word, topWord) {
-                return word.id === 'cat' && topWord?.id === 'cat';
-            }
-
             function onOrbLand() {
                 const activeWord = game.targetWord;
                 const colIdx = game.activeCol;
@@ -1151,14 +1145,7 @@
                 const topOrb = col.length > 0 ? col[col.length - 1] : null;
                 const topWord = getOrbWord(topOrb);
 
-                if (isCatMatch(activeWord, topWord) && !game.catImpactResolved) {
-                    game.catImpactResolved = true;
-                    game.catImpactStarted = performance.now();
-                    game.catImpactPauseUntil = game.catImpactStarted + CAT_MATCH_DURATION_MS;
-                    SoundSystem.playMatchSuccess();
-                    updateDropControls();
-                    return;
-                }
+                game.matchImpactStarted = null;
                 game.dropsCounter += 1;
 
                 const matched = topWord?.id === activeWord.id;
@@ -1176,7 +1163,6 @@
                     game.missStreak = 0;
                     game.matches = Math.min(MATCHES_PER_LEVEL, game.matches + 1);
 
-                    if (!game.catImpactResolved && game.dropBounceCount === 0) SoundSystem.playMatchSuccess();
                     updateUI();
 
                     if (game.matches >= MATCHES_PER_LEVEL) {
@@ -1223,9 +1209,6 @@
                     }
                 }
 
-                game.catImpactResolved = false;
-                game.catImpactPauseUntil = 0;
-                game.catImpactStarted = 0;
                 game.mode = 'spawning';
                 game.spawnTimer = 0.35;
                 clearTargetWord();
@@ -1250,9 +1233,8 @@
                 game.grid = [[], [], [], [], []];
                 game.activeCol = 2;
                 game.visualCol = 2;
-                game.catImpactResolved = false;
-                game.catImpactPauseUntil = 0;
-                game.catImpactStarted = 0;
+                game.matchImpactStarted = null;
+                preloadLevelMatchEffects();
 
                 hideAllModals();
                 spawnNextOrb();
@@ -1393,22 +1375,70 @@
                 translationEl.textContent = targetWord.en;
             }
 
-            const catJumpImage = new Image();
-            catJumpImage.src = 'assets/match-effects/cat-jump.png';
-            const brokenCatToken = new Image();
-            brokenCatToken.src = 'assets/match-effects/cat-token-broken.png';
+            const plateColorByAnimal = new Map(Object.entries({
+                berry: ['donkey', 'squirrel', 'zebra', 'butterfly'],
+                blueberry: ['sheep', 'deer', 'hippo', 'bee'],
+                gold: ['chicken', 'bear', 'lion', 'fish'],
+                ivory: ['pig', 'turtle', 'parrot', 'penguin'],
+                lavender: ['duck', 'hedgehog', 'snake', 'whale'],
+                rose: ['horse', 'wolf', 'monkey', 'shark'],
+                sage: ['rabbit', 'frog', 'crocodile', 'ladybug'],
+                'sea-teal': ['cow', 'fox', 'giraffe', 'octopus'],
+                sky: ['dog', 'owl', 'elephant', 'dolphin'],
+                terracotta: ['cat', 'bat', 'tiger', 'crab']
+            }).flatMap(([color, animals]) => animals.map(id => [id, color])));
+            const matchJumps = new Map();
+            const matchPlates = new Map();
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-            // Centers in the 384 × 373 source PNG, followed by each piece's spin in radians.
-            const catPlatePieces = [
+            const plateWidth = 384;
+            const plateHeight = 373;
+            const brokenTerracottaPlate = loadMatchImage('cat-token-broken.png');
+            // Centers in the original terracotta PNG and each shard's spin in radians.
+            const terracottaPieces = [
                 [132, 52, -1.35], [329.5, 85, 1.9], [258, 55.5, -4.4],
                 [76, 101, 3.8], [237, 141, 2.8], [44.5, 168, -1.05],
                 [298, 180.5, 5.3], [329.5, 241, -1.6], [67, 292.5, 1.25],
                 [225.5, 325, -0.85], [144, 289.5, -4.8]
             ].map(([x, y, spin], index) => {
-                const image = new Image();
-                image.src = 'assets/match-effects/cat-plate/' + (index + 1) + '.png';
-                return { image, x: x - 192, y: y - 186.5, spin };
+                const image = loadMatchImage('cat-plate/' + (index + 1) + '.png');
+                return { image, x: x - plateWidth / 2, y: y - plateHeight / 2, spin };
             });
+            matchPlates.set('terracotta', terracottaPieces);
+
+            // Shard bounds on the broken plate. Each atlas packs them in 160 × 132 cells.
+            const plateShardBounds = [
+                [57, 0, 205, 104], [283, 31, 377, 139], [240, 42, 268, 66],
+                [65, 91, 88, 110], [188, 91, 287, 189], [0, 101, 92, 232],
+                [287, 169, 309, 190], [274, 182, 384, 302], [19, 241, 113, 345],
+                [146, 275, 305, 373], [125, 278, 156, 300]
+            ];
+
+            function loadMatchImage(path) {
+                const image = new Image();
+                image.src = 'assets/match-effects/' + path;
+                return image;
+            }
+
+            function preloadLevelMatchEffects() {
+                for (const { id } of currentLevel().words) {
+                    if (!matchJumps.has(id)) {
+                        matchJumps.set(id, loadMatchImage(id === 'cat' ? 'cat-jump.png' : 'jumps/' + id + '.webp'));
+                    }
+
+                    const color = plateColorByAnimal.get(id);
+                    if (!matchPlates.has(color)) {
+                        const image = loadMatchImage('plates/' + color + '.webp');
+                        const pieces = plateShardBounds.map(([left, top, right, bottom], index) => ({
+                            image,
+                            source: [index % 4 * 160, Math.floor(index / 4) * 132, right - left, bottom - top],
+                            x: (left + right - plateWidth) / 2,
+                            y: (top + bottom - plateHeight) / 2,
+                            spin: terracottaPieces[index].spin
+                        }));
+                        matchPlates.set(color, pieces);
+                    }
+                }
+            }
 
             function drawCeramicToken(radius, word) {
                 const image = ceramicTokens.get(word?.id ?? 'question');
@@ -1448,28 +1478,41 @@
                 ctx.fillText(word?.badge ?? '?', 0, 0);
             }
 
-            function drawCatPlateBurst(cx, cy, radius, elapsed) {
-                if (elapsed >= CAT_MATCH_DURATION_MS) return;
+            function drawPlateBurst(word, cx, cy, radius, elapsed) {
+                if (elapsed >= MATCH_DURATION_MS) return;
 
-                const scale = radius / 192;
+                const color = plateColorByAnimal.get(word.id);
+                const pieces = matchPlates.get(color);
+                const ready = pieces?.every(({ image }) => image.naturalWidth > 0);
+                const stationary = reduceMotion.matches;
+                const scale = radius * 2 / plateWidth;
                 const time = Math.max(0, elapsed / 1000);
-                const alpha = Math.min(1, (CAT_MATCH_DURATION_MS - elapsed) / 230);
+                const alpha = Math.min(1, (MATCH_DURATION_MS - elapsed) / 230);
                 ctx.save();
                 ctx.globalAlpha = alpha;
-                if (reduceMotion.matches || catPlatePieces.some(({ image }) => !image.naturalWidth)) {
-                    if (brokenCatToken.naturalWidth) {
-                        const height = brokenCatToken.naturalHeight * scale;
-                        ctx.drawImage(brokenCatToken, cx - radius, cy - height / 2, radius * 2, height);
+                if (!ready || (stationary && color === 'terracotta')) {
+                    if (color === 'terracotta' && brokenTerracottaPlate.naturalWidth) {
+                        const height = plateHeight * scale;
+                        ctx.drawImage(brokenTerracottaPlate, cx - radius, cy - height / 2, radius * 2, height);
+                    } else {
+                        ctx.translate(cx, cy);
+                        drawCeramicToken(radius, word);
                     }
                     ctx.restore();
                     return;
                 }
 
                 const spread = 1 - Math.exp(-3.2 * time);
-                for (const { image, x, y, spin } of catPlatePieces) {
-                    const width = image.naturalWidth * scale;
-                    const height = image.naturalHeight * scale;
-                    const chip = image.naturalWidth < 24;
+                for (const { image, source, x, y, spin } of pieces) {
+                    const sourceWidth = source ? source[2] : image.naturalWidth;
+                    const width = sourceWidth * scale;
+                    const height = (source ? source[3] : image.naturalHeight) * scale;
+                    if (stationary && source) {
+                        ctx.drawImage(image, ...source, cx + x * scale - width / 2, cy + y * scale - height / 2, width, height);
+                        continue;
+                    }
+
+                    const chip = sourceWidth <= 31;
                     const travel = spread * (chip ? 2.8 : 1.7);
                     const clearance = Math.hypot(width, height) / 2 + 2;
                     const rawX = cx + x * scale * (0.78 + travel);
@@ -1491,23 +1534,32 @@
                     ctx.shadowColor = 'rgba(86, 33, 18, 0.34)';
                     ctx.shadowBlur = 2;
                     ctx.shadowOffsetY = 1;
-                    ctx.drawImage(image, -width / 2, -height / 2, width, height);
+                    if (source) {
+                        ctx.drawImage(image, ...source, -width / 2, -height / 2, width, height);
+                    } else {
+                        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+                    }
                     ctx.restore();
                 }
                 ctx.restore();
             }
 
-            function drawCatJump(radius, elapsed) {
-                if (elapsed < CAT_JUMP_DURATION_MS && catJumpImage.complete && catJumpImage.naturalWidth > 0) {
+            function drawMatchJump(word, radius, elapsed) {
+                if (elapsed < MATCH_JUMP_DURATION_MS) {
+                    const image = matchJumps.get(word.id);
+                    if (!image?.naturalWidth) {
+                        drawCeramicToken(radius, word);
+                        return;
+                    }
                     const flight = Math.min(1, elapsed / 575);
-                    const land = Math.max(0, (elapsed - 575) / (CAT_JUMP_DURATION_MS - 575));
+                    const land = Math.max(0, (elapsed - 575) / (MATCH_JUMP_DURATION_MS - 575));
                     const lift = 4 * flight * (1 - flight) * radius * 1.55;
                     const height = radius * 2.87;
-                    const width = height * catJumpImage.naturalWidth / catJumpImage.naturalHeight;
+                    const width = height * image.naturalWidth / image.naturalHeight;
                     const squash = 1 - 0.17 * Math.sin(land * Math.PI);
                     ctx.save();
                     ctx.globalAlpha = 1 - land;
-                    ctx.drawImage(catJumpImage, -width / 2, height / 2 - height * squash - lift, width, height * squash);
+                    ctx.drawImage(image, -width / 2, height / 2 - height * squash - lift, width, height * squash);
                     ctx.restore();
                 }
             }
@@ -1531,9 +1583,10 @@
                 }
 
                 const radius = rh / 2;
-                const catMatchInProgress = game.catImpactPauseUntil > 0;
-                const impactElapsed = catMatchInProgress ? performance.now() - game.catImpactStarted : 0;
+                const matchInProgress = game.matchImpactStarted !== null;
+                const impactElapsed = matchInProgress ? performance.now() - game.matchImpactStarted : 0;
                 let plateCenterY;
+                let plateRadius;
                 const fx = getColCenterX(game.visualCol);
                 let fy = Math.max(radius, Math.min(game.dropY, h - radius));
 
@@ -1550,12 +1603,13 @@
                         const cy = Math.max(spaceAbove + rad, Math.min(getRowCenterY(orb.visualRow), stackTop - rad));
                         stackTop = cy - rad;
 
-                        if (catMatchInProgress && c === game.activeCol && r === col.length - 1) {
+                        if (matchInProgress && c === game.activeCol && r === col.length - 1) {
                             plateCenterY = cy;
+                            plateRadius = rad;
                             continue;
                         }
 
-                        if (!catMatchInProgress && r === col.length - 1) {
+                        if (!matchInProgress && r === col.length - 1) {
                             const dx = Math.abs(fx - cx);
                             const clearance = radius + rad;
                             if (dx < clearance) {
@@ -1573,15 +1627,15 @@
                 if (game.mode === 'playing' && game.targetWord) {
                     ctx.save();
                     ctx.translate(fx, fy);
-                    if (catMatchInProgress) {
-                        drawCatJump(radius, impactElapsed);
+                    if (matchInProgress) {
+                        drawMatchJump(game.targetWord, radius, impactElapsed);
                     } else {
                         drawCeramicToken(radius, game.revealTarget ? game.targetWord : null);
                     }
                     ctx.restore();
                 }
                 if (plateCenterY !== undefined) {
-                    drawCatPlateBurst(getColCenterX(game.activeCol), plateCenterY, radius, impactElapsed);
+                    drawPlateBurst(game.targetWord, getColCenterX(game.activeCol), plateCenterY, plateRadius, impactElapsed);
                 }
             }
 
@@ -1629,9 +1683,8 @@
                             spawnNextOrb();
                         }
                     } else if (game.mode === 'playing' && game.targetWord) {
-                        if (game.catImpactPauseUntil > 0) {
-                            if (performance.now() >= game.catImpactPauseUntil) {
-                                game.catImpactPauseUntil = 0;
+                        if (game.matchImpactStarted !== null) {
+                            if (performance.now() - game.matchImpactStarted >= MATCH_DURATION_MS) {
                                 onOrbLand();
                             }
                         } else {
@@ -1670,9 +1723,14 @@
                             const impactSpeed = Math.max(0, game.dropVelocityY);
 
                             const topWord = getOrbWord(col[col.length - 1]);
-                            const catMatch = isCatMatch(game.targetWord, topWord);
-                            if (!catMatch && game.dropBounceCount === 0 && contactY > minBoardY + 18) {
-                                if (topWord?.id === game.targetWord.id) SoundSystem.playMatchSuccess();
+                            if (topWord?.id === game.targetWord.id) {
+                                game.lastImpactSpeed = impactSpeed;
+                                game.dropVelocityY = 0;
+                                game.isRebounding = false;
+                                game.matchImpactStarted = performance.now();
+                                SoundSystem.playMatchSuccess();
+                                updateDropControls();
+                            } else if (game.dropBounceCount === 0 && contactY > minBoardY + 18) {
                                 const hopPx = Math.min(17, Math.max(13, game.rowHeight * 0.22));
                                 game.dropVelocityY = -Math.sqrt(2 * REBOUND_GRAVITY * hopPx);
                                 game.dropBounceCount = 1;
@@ -1718,7 +1776,7 @@
 
             function canControlOrb() {
                 return game.mode === 'playing' && !!game.targetWord &&
-                    !game.wasFastDrop && !game.dropBounceCount && !game.catImpactResolved;
+                    !game.wasFastDrop && !game.dropBounceCount && game.matchImpactStarted === null;
             }
 
             function updateDropControls() {
@@ -1891,6 +1949,7 @@
             }
 
             preloadCeramicTokens();
+            preloadLevelMatchEffects();
             SoundSystem.refreshVoices();
             wireControls();
             resizePlayfield();
