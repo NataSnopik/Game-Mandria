@@ -456,6 +456,13 @@
             }
 
             const ceramicTokens = new Map();
+            // Rim dimensions in the 192 px sprites whose bases differ from the standard 186 px circle.
+            const animalTokenRimSizes = new Map([
+                ['bee', [188, 186]], ['deer', [188, 186]], ['hippo', [188, 186]], ['sheep', [188, 186]],
+                ['duck', [188, 184]], ['hedgehog', [188, 184]], ['snake', [188, 184]], ['whale', [188, 184]]
+            ]);
+            // Square frame centered on the circular face of the ivory master.
+            const questionTokenFrame = { offset: 96, size: 832 };
 
             function ceramicTokenUrl(id) {
                 return 'assets/ceramic-tokens/' + id + '.png';
@@ -1409,8 +1416,20 @@
                 const diameter = radius * 2;
 
                 if (ready) {
-                    ctx.drawImage(image, -radius, -radius, diameter, diameter);
-                    if (word) return;
+                    if (word) {
+                        const rimSize = animalTokenRimSizes.get(word.id);
+                        const width = rimSize ? diameter * 186 / rimSize[0] : diameter;
+                        const height = rimSize ? diameter * 186 / rimSize[1] : diameter;
+                        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+                        return;
+                    }
+                    const { offset, size } = questionTokenFrame;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.drawImage(image, offset, offset, size, size, -radius, -radius, diameter, diameter);
+                    ctx.restore();
                 } else {
                     ctx.fillStyle = '#F7E3BB';
                     ctx.strokeStyle = '#B1784B';
@@ -1515,19 +1534,34 @@
                 const catMatchInProgress = game.catImpactPauseUntil > 0;
                 const impactElapsed = catMatchInProgress ? performance.now() - game.catImpactStarted : 0;
                 let plateCenterY;
+                const fx = getColCenterX(game.visualCol);
+                let fy = Math.max(radius, Math.min(game.dropY, h - radius));
 
                 for (let c = 0; c < COLS; c++) {
                     const col = game.grid[c];
+                    const cx = getColCenterX(c);
+                    const dropSpace = col.length < ROWS ? rh : 0;
+                    let stackTop = h;
                     for (let r = 0; r < col.length; r++) {
                         const orb = col[r];
-                        const cx = getColCenterX(c);
                         const rad = radius * orb.scale;
-                        // Keep spring overshoot inside the canvas without changing collision positions.
-                        const cy = Math.min(getRowCenterY(orb.visualRow), h - rad);
+                        // Keep the drawn circles apart when the stack springs or a new row rises.
+                        const spaceAbove = (col.length - 1 - r) * rh + dropSpace;
+                        const cy = Math.max(spaceAbove + rad, Math.min(getRowCenterY(orb.visualRow), stackTop - rad));
+                        stackTop = cy - rad;
 
                         if (catMatchInProgress && c === game.activeCol && r === col.length - 1) {
                             plateCenterY = cy;
                             continue;
+                        }
+
+                        if (!catMatchInProgress && r === col.length - 1) {
+                            const dx = Math.abs(fx - cx);
+                            const clearance = radius + rad;
+                            if (dx < clearance) {
+                                const contactY = cy - Math.sqrt(clearance ** 2 - dx ** 2);
+                                fy = Math.max(radius, Math.min(fy, contactY));
+                            }
                         }
                         ctx.save();
                         ctx.translate(cx, cy);
@@ -1537,8 +1571,6 @@
                 }
 
                 if (game.mode === 'playing' && game.targetWord) {
-                    const fx = getColCenterX(game.visualCol);
-                    const fy = Math.min(game.dropY, h - radius);
                     ctx.save();
                     ctx.translate(fx, fy);
                     if (catMatchInProgress) {
