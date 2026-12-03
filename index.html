@@ -1554,8 +1554,10 @@
                     const flight = Math.min(1, elapsed / 575);
                     const land = Math.max(0, (elapsed - 575) / (MATCH_JUMP_DURATION_MS - 575));
                     const lift = 4 * flight * (1 - flight) * radius * 1.55;
-                    const height = radius * 2.87;
-                    const width = height * image.naturalWidth / image.naturalHeight;
+                    // The jump sprites share a frame size and align at the bottom.
+                    const aspectRatio = image.naturalWidth / image.naturalHeight;
+                    const width = Math.min(radius * 3 * aspectRatio, game.colWidth * 0.94);
+                    const height = width / aspectRatio;
                     const squash = 1 - 0.17 * Math.sin(land * Math.PI);
                     ctx.save();
                     ctx.globalAlpha = 1 - land;
@@ -1626,7 +1628,7 @@
 
                 if (game.mode === 'playing' && game.targetWord) {
                     ctx.save();
-                    ctx.translate(fx, fy);
+                    ctx.translate(matchInProgress ? getColCenterX(game.activeCol) : fx, fy);
                     if (matchInProgress) {
                         drawMatchJump(game.targetWord, radius, impactElapsed);
                     } else {
