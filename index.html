@@ -110,7 +110,6 @@
             width: 100%;
             border: 2px solid transparent;
             border-bottom-width: 4px;
-            border-radius: 10.35% / 6.47%;
             touch-action: none;
             cursor: pointer;
         }
@@ -1448,8 +1447,13 @@
                 ctx.clearRect(0, 0, w, h);
 
                 if (game.mode === 'playing' || game.mode === 'spawning') {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.roundRect(0, 0, w, h, [{ x: w * 0.1035, y: h * 0.0647 }]);
+                    ctx.clip();
                     ctx.fillStyle = 'rgba(255, 244, 218, 0.27)';
                     ctx.fillRect(game.activeCol * cw, 0, cw, h);
+                    ctx.restore();
                 }
 
                 const radius = rh / 2;
@@ -1460,8 +1464,9 @@
                     for (let r = 0; r < col.length; r++) {
                         const orb = col[r];
                         const cx = getColCenterX(c);
-                        const cy = getRowCenterY(orb.visualRow);
                         const rad = radius * orb.scale;
+                        // Keep spring overshoot inside the canvas without changing collision positions.
+                        const cy = Math.min(getRowCenterY(orb.visualRow), h - rad);
 
                         ctx.save();
                         ctx.translate(cx, cy);
@@ -1476,7 +1481,7 @@
 
                 if (game.mode === 'playing' && game.targetWord) {
                     const fx = getColCenterX(game.visualCol);
-                    const fy = game.dropY;
+                    const fy = Math.min(game.dropY, h - radius);
                     ctx.save();
                     ctx.translate(fx, fy);
                     if (catMatchInProgress) {
