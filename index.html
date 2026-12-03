@@ -469,6 +469,9 @@
                 }
             }
 
+            const matchSuccessAudio = new Audio('assets/match-effects/02-wooden-taps.wav');
+            matchSuccessAudio.preload = 'auto';
+
             // Browser speechSynthesis (el-GR) + gentle Web Audio API sound effects
             // Speaks ONLY `word.gr` when Article is OFF, or `word.art + ' ' + word.gr` when Article is ON
             const SoundSystem = {
@@ -773,13 +776,11 @@
                     } catch (err) {}
                 },
 
-                popChime(combo, isChain) {
-                    const step = Math.min(6, Math.max(0, (combo || 1) - 1));
-                    const base = 360 + step * 48;
-                    this.playTone(base * 0.85, base * 1.55, 0.11, 0.065, 'sine', 0);
-                    if (isChain || (combo || 1) >= 2) {
-                        this.playTone(base * 1.35, base * 1.8, 0.16, 0.045, 'triangle', 0.045);
-                    }
+                playMatchSuccess() {
+                    if (!this.enabled) return;
+                    this.stopActiveSpeech();
+                    matchSuccessAudio.currentTime = 0;
+                    matchSuccessAudio.play().catch(() => {});
                 },
 
                 landChime() {
@@ -820,8 +821,8 @@
             const REBOUND_GRAVITY = 780.0;
             const STACK_SPRING_STIFFNESS = 125.0;
             const STACK_SPRING_DAMPING = 14.5;
-            const CAT_MATCH_DURATION_MS = 2400;
-            const CAT_JUMP_DURATION_MS = 1850;
+            const CAT_MATCH_DURATION_MS = 1200;
+            const CAT_JUMP_DURATION_MS = 680;
 
             const canvas = document.getElementById('gameCanvas');
             const ctx = canvas.getContext('2d');
@@ -1147,6 +1148,7 @@
                     game.catImpactResolved = true;
                     game.catImpactStarted = performance.now();
                     game.catImpactPauseUntil = game.catImpactStarted + CAT_MATCH_DURATION_MS;
+                    SoundSystem.playMatchSuccess();
                     updateDropControls();
                     return;
                 }
@@ -1160,18 +1162,14 @@
                 }
 
                 if (matched) {
-                    const poppedRow = col.length - 1;
-                    const removedCount = removeCellAtCollision(colIdx, poppedRow);
-
                     // Correct-word hits do not trigger unrelated group popping.
-                    // The direct match and same-word orbs immediately below it were removed above.
-                    const chainCount = Math.max(0, removedCount - 1);
+                    removeCellAtCollision(colIdx, col.length - 1);
 
                     game.combo += 1;
                     game.missStreak = 0;
                     game.matches = Math.min(MATCHES_PER_LEVEL, game.matches + 1);
 
-                    SoundSystem.popChime(game.combo, chainCount > 0);
+                    if (!game.catImpactResolved && game.dropBounceCount === 0) SoundSystem.playMatchSuccess();
                     updateUI();
 
                     if (game.matches >= MATCHES_PER_LEVEL) {
@@ -1189,7 +1187,7 @@
                         game.combo += 1;
                         game.missStreak = 0;
                         game.matches = Math.min(MATCHES_PER_LEVEL, game.matches + 1);
-                        SoundSystem.popChime(game.combo, true);
+                        SoundSystem.playMatchSuccess();
                         updateUI();
 
                         if (game.matches >= MATCHES_PER_LEVEL) {
@@ -1392,6 +1390,18 @@
             catJumpImage.src = 'assets/match-effects/cat-jump.png';
             const brokenCatToken = new Image();
             brokenCatToken.src = 'assets/match-effects/cat-token-broken.png';
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            // Centers in the 384 × 373 source PNG, followed by each piece's spin in radians.
+            const catPlatePieces = [
+                [132, 52, -1.35], [329.5, 85, 1.9], [258, 55.5, -4.4],
+                [76, 101, 3.8], [237, 141, 2.8], [44.5, 168, -1.05],
+                [298, 180.5, 5.3], [329.5, 241, -1.6], [67, 292.5, 1.25],
+                [225.5, 325, -0.85], [144, 289.5, -4.8]
+            ].map(([x, y, spin], index) => {
+                const image = new Image();
+                image.src = 'assets/match-effects/cat-plate/' + (index + 1) + '.png';
+                return { image, x: x - 192, y: y - 186.5, spin };
+            });
 
             function drawCeramicToken(radius, word) {
                 const image = ceramicTokens.get(word?.id ?? 'question');
@@ -1419,22 +1429,67 @@
                 ctx.fillText(word?.badge ?? '?', 0, 0);
             }
 
-            function drawBrokenCatToken(radius) {
-                if (brokenCatToken.complete && brokenCatToken.naturalWidth > 0) {
-                    const width = radius * 2;
-                    const height = width * brokenCatToken.naturalHeight / brokenCatToken.naturalWidth;
-                    ctx.drawImage(brokenCatToken, -width / 2, -height / 2, width, height);
+            function drawCatPlateBurst(cx, cy, radius, elapsed) {
+                if (elapsed >= CAT_MATCH_DURATION_MS) return;
+
+                const scale = radius / 192;
+                const time = Math.max(0, elapsed / 1000);
+                const alpha = Math.min(1, (CAT_MATCH_DURATION_MS - elapsed) / 230);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                if (reduceMotion.matches || catPlatePieces.some(({ image }) => !image.naturalWidth)) {
+                    if (brokenCatToken.naturalWidth) {
+                        const height = brokenCatToken.naturalHeight * scale;
+                        ctx.drawImage(brokenCatToken, cx - radius, cy - height / 2, radius * 2, height);
+                    }
+                    ctx.restore();
+                    return;
                 }
+
+                const spread = 1 - Math.exp(-3.2 * time);
+                for (const { image, x, y, spin } of catPlatePieces) {
+                    const width = image.naturalWidth * scale;
+                    const height = image.naturalHeight * scale;
+                    const chip = image.naturalWidth < 24;
+                    const travel = spread * (chip ? 2.8 : 1.7);
+                    const clearance = Math.hypot(width, height) / 2 + 2;
+                    const rawX = cx + x * scale * (0.78 + travel);
+                    const left = clearance;
+                    const right = game.boardWidth - clearance;
+                    // Rebound inward when the break happens beside a wall.
+                    const px = rawX + 1.35 * (Math.max(0, left - rawX) - Math.max(0, rawX - right));
+                    const floor = game.boardHeight - clearance;
+                    const rawY = cy + y * scale * (0.78 + travel * 0.58)
+                        + radius * (-2.05 * spread + 3.8 * time * time);
+                    // A soft floor rebound settles into a short slide as the shard fades.
+                    const floorOvershoot = Math.max(0, rawY - floor) / radius;
+                    const py = Math.max(clearance, Math.min(floor, rawY)
+                        - radius * 0.55 * floorOvershoot * Math.exp(-floorOvershoot));
+
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(spin * spread);
+                    ctx.shadowColor = 'rgba(86, 33, 18, 0.34)';
+                    ctx.shadowBlur = 2;
+                    ctx.shadowOffsetY = 1;
+                    ctx.drawImage(image, -width / 2, -height / 2, width, height);
+                    ctx.restore();
+                }
+                ctx.restore();
             }
 
             function drawCatJump(radius, elapsed) {
                 if (elapsed < CAT_JUMP_DURATION_MS && catJumpImage.complete && catJumpImage.naturalWidth > 0) {
-                    const progress = elapsed / CAT_JUMP_DURATION_MS;
-                    const squash = progress < 0.12 ? 0.9 + (progress / 0.12) * 0.1 : 1;
-                    const height = radius * 2.24 * 1.28 * squash;
+                    const flight = Math.min(1, elapsed / 575);
+                    const land = Math.max(0, (elapsed - 575) / (CAT_JUMP_DURATION_MS - 575));
+                    const lift = 4 * flight * (1 - flight) * radius * 1.55;
+                    const height = radius * 2.87;
                     const width = height * catJumpImage.naturalWidth / catJumpImage.naturalHeight;
-                    const lift = Math.sin(progress * Math.PI) * radius * 2 * 0.72;
-                    ctx.drawImage(catJumpImage, -width / 2, -height / 2 - lift, width, height);
+                    const squash = 1 - 0.17 * Math.sin(land * Math.PI);
+                    ctx.save();
+                    ctx.globalAlpha = 1 - land;
+                    ctx.drawImage(catJumpImage, -width / 2, height / 2 - height * squash - lift, width, height * squash);
+                    ctx.restore();
                 }
             }
 
@@ -1458,6 +1513,8 @@
 
                 const radius = rh / 2;
                 const catMatchInProgress = game.catImpactPauseUntil > 0;
+                const impactElapsed = catMatchInProgress ? performance.now() - game.catImpactStarted : 0;
+                let plateCenterY;
 
                 for (let c = 0; c < COLS; c++) {
                     const col = game.grid[c];
@@ -1468,13 +1525,13 @@
                         // Keep spring overshoot inside the canvas without changing collision positions.
                         const cy = Math.min(getRowCenterY(orb.visualRow), h - rad);
 
+                        if (catMatchInProgress && c === game.activeCol && r === col.length - 1) {
+                            plateCenterY = cy;
+                            continue;
+                        }
                         ctx.save();
                         ctx.translate(cx, cy);
-                        if (catMatchInProgress && c === game.activeCol && r === col.length - 1) {
-                            drawBrokenCatToken(rad);
-                        } else {
-                            drawCeramicToken(rad, getOrbWord(orb));
-                        }
+                        drawCeramicToken(rad, getOrbWord(orb));
                         ctx.restore();
                     }
                 }
@@ -1485,11 +1542,14 @@
                     ctx.save();
                     ctx.translate(fx, fy);
                     if (catMatchInProgress) {
-                        drawCatJump(radius, performance.now() - game.catImpactStarted);
+                        drawCatJump(radius, impactElapsed);
                     } else {
                         drawCeramicToken(radius, game.revealTarget ? game.targetWord : null);
                     }
                     ctx.restore();
+                }
+                if (plateCenterY !== undefined) {
+                    drawCatPlateBurst(getColCenterX(game.activeCol), plateCenterY, radius, impactElapsed);
                 }
             }
 
@@ -1577,8 +1637,10 @@
                             game.dropY = contactY;
                             const impactSpeed = Math.max(0, game.dropVelocityY);
 
-                            const catMatch = isCatMatch(game.targetWord, getOrbWord(col[col.length - 1]));
+                            const topWord = getOrbWord(col[col.length - 1]);
+                            const catMatch = isCatMatch(game.targetWord, topWord);
                             if (!catMatch && game.dropBounceCount === 0 && contactY > minBoardY + 18) {
+                                if (topWord?.id === game.targetWord.id) SoundSystem.playMatchSuccess();
                                 const hopPx = Math.min(17, Math.max(13, game.rowHeight * 0.22));
                                 game.dropVelocityY = -Math.sqrt(2 * REBOUND_GRAVITY * hopPx);
                                 game.dropBounceCount = 1;
@@ -1692,6 +1754,7 @@
                     SoundSystem.enabled = !SoundSystem.enabled;
                     document.getElementById('audioToggleBtn').textContent = SoundSystem.enabled ? '🔊' : '🔇';
                     if (!SoundSystem.enabled) {
+                        matchSuccessAudio.pause();
                         SoundSystem.stopActiveSpeech();
                     }
                 });
