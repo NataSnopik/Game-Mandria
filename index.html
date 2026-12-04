@@ -2,12 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Greek Pop: Animals</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -22,7 +21,7 @@
             --bg-canvas: #f7eee2;
             --surface-card: #FFFFFF;
             --surface-chip: #F2F6FB;
-            --ink-primary: #3C3C3C;
+            --ink-primary: var(--ceramic-ink);
             --ink-secondary: #6F7A8A;
             --border-crisp: #DCE4EE;
             --border-lip: #C3D0E0;
@@ -34,7 +33,7 @@
             --duo-amber-lip: #D97E00;
             --duo-red: #FF4B4B;
             --duo-red-lip: #D33131;
-            --ceramic-ink: #292e1b;
+            --ceramic-ink: #17356f;
             --ceramic-muted: #64503b;
             --ceramic-ivory: linear-gradient(155deg, #fff8ee, #f1e0cc);
         }
@@ -46,15 +45,19 @@
             width: 100%;
             height: 100vh;
             height: 100dvh;
-            overflow: hidden;
+            overflow-x: clip;
         }
 
         .app-shell {
+            --tap-size: 2.75rem;
             width: 100%;
             max-width: min(28rem, var(--game-max-width, 28rem));
             height: 100%;
             margin: 0 auto;
-            padding: 0.85rem 0.75rem 1.65rem;
+            padding: max(0.85rem, env(safe-area-inset-top))
+                max(0.75rem, env(safe-area-inset-right))
+                max(1.65rem, env(safe-area-inset-bottom))
+                max(0.75rem, env(safe-area-inset-left));
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -78,7 +81,7 @@
         .level-panel-row {
             --level-pill-size: clamp(1.125rem, 6vw, 1.625rem);
             display: grid;
-            grid-template-columns: auto 1fr auto auto;
+            grid-template-columns: auto repeat(2, minmax(max-content, 1fr)) auto;
             align-items: center;
         }
 
@@ -142,9 +145,9 @@
         }
 
         .level-pill[aria-pressed="true"] {
-            border-color: #344c70;
-            background: radial-gradient(ellipse at 30% 18%, #526c92, #2d456d 76%);
-            box-shadow: inset 0 1px #bfcee25c, 0 1px 2px #43332630;
+            border-color: #17356f;
+            background: radial-gradient(ellipse at 34% 20%, #457bd0, #254f99 50%, #17356f 86%);
+            box-shadow: inset 0 1px 1px #e6ecfa85, inset 0 -2px 3px #11295e80, 0 1px 2px #26384a4d;
             color: #fffaf3;
         }
 
@@ -180,12 +183,18 @@
         }
 
         .word-panel {
+            --word-size: clamp(1.375rem, 8vw, 2.125rem);
+            --word-detail-size: clamp(0.625rem, 2.75vw, 0.75rem);
+            --replay-size: clamp(2.375rem, 11vw, 3rem);
             display: grid;
-            grid-template-columns: minmax(0, 1fr) auto auto;
-            grid-template-areas: "word article replay";
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas: "word replay";
             align-items: center;
             gap: clamp(0.35rem, 2.5cqi, 0.75rem);
             padding: 0.25rem 0.35rem;
+            /* Reserve both text lines so new words cannot resize the tray. */
+            block-size: calc(0.5rem + max(var(--replay-size),
+                1.18 * var(--word-size) + 1.25 * var(--word-detail-size) + 0.15rem));
             transform: translateY(var(--word-offset, 0px));
         }
 
@@ -249,16 +258,16 @@
 
         #replayVoiceBtn {
             grid-area: replay;
-            width: clamp(2.375rem, 11vw, 3rem);
-            border-color: #ae7353;
-            background: radial-gradient(circle at 35% 24%, #fff8ed 48%, #f3ddc6 73%);
-            box-shadow: inset 0 0 0 2px #d4a080, inset 0 0 0 3px #f1d0b4, 0 2px 3px #69412829;
-            color: #33486b;
+            width: var(--replay-size);
+            border-color: #b97959;
+            background: linear-gradient(165deg, #f1c1a0, #e6a581);
+            box-shadow: inset 0 1px 1px #fff1db9e, 0 1px 3px #7f492126;
+            color: #693b26;
         }
 
         #replayVoiceBtn svg {
-            width: 50%;
-            height: 50%;
+            width: 56%;
+            height: 56%;
         }
 
         #wordCardCenter {
@@ -271,7 +280,7 @@
             display: flex;
             align-items: baseline;
             gap: 0.22em;
-            font-size: clamp(1.375rem, 8vw, 2.125rem);
+            font-size: var(--word-size);
             font-weight: 900;
             line-height: 1.06em;
         }
@@ -306,7 +315,7 @@
 
         #targetGreekUppercaseDisplay,
         #levelDescription {
-            font-size: clamp(0.625rem, 2.75vw, 0.75rem);
+            font-size: var(--word-detail-size);
             font-weight: 800;
             line-height: 1.25;
         }
@@ -317,20 +326,53 @@
         }
 
         #articleToggleBtn {
-            grid-area: article;
-            padding: 0.28rem clamp(0.2rem, 1.4cqi, 0.55rem);
-            border-color: #d4b69c;
-            border-radius: 999px;
-            background: #f5e8da;
-            box-shadow: inset 0 1px #fff6ec;
-            color: #654d38;
-            font-size: 0.6875rem;
-            white-space: nowrap;
+            border: 0;
+            border-radius: 0.375rem;
+            background: transparent;
+            box-shadow: none;
+            font: inherit;
+            cursor: pointer;
         }
 
-        #articleToggleBtn[aria-pressed="false"] {
-            background: #f7eee2;
-            color: var(--ceramic-muted);
+        #articleToggleBtn:hover .article-control-status {
+            filter: brightness(1.15);
+        }
+
+        #articleToggleBtn:focus-visible {
+            outline: 2px solid #88502f;
+            outline-offset: 2px;
+        }
+
+        .article-control-status {
+            display: grid;
+            align-items: center;
+            width: 1.5rem;
+            height: 0.875rem;
+            padding: 2px;
+            border-radius: 999px;
+            background: var(--ceramic-ink);
+        }
+
+        .article-control-status::before {
+            content: "";
+            justify-self: end;
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 50%;
+            background: #fff8ee;
+        }
+
+        #articleToggleBtn[aria-checked="false"] .article-control-status {
+            background: #8a7260;
+        }
+
+        #articleToggleBtn[aria-checked="false"] .article-control-status::before {
+            justify-self: start;
+        }
+
+        .level-panel button,
+        .word-slot button {
+            touch-action: manipulation;
         }
 
         .controls-panel {
@@ -342,6 +384,7 @@
 
         .controls-panel button {
             min-height: 2.5rem;
+            touch-action: auto;
             border-color: #cb9678;
             border-radius: 0.75rem;
             background: linear-gradient(165deg, #f9e6d3, #efd0b6);
@@ -366,12 +409,6 @@
             stroke-linejoin: round;
         }
 
-        @container (min-width: 20rem) {
-            .level-panel-row {
-                grid-template-columns: auto 1fr 1fr auto;
-            }
-        }
-
         @container (max-width: 18rem) {
             .level-panel,
             .word-panel,
@@ -381,7 +418,6 @@
 
             .level-panel-row {
                 --level-pill-size: 1.125rem;
-                grid-template-columns: auto minmax(max-content, 1fr) auto auto;
             }
 
             .level-stat {
@@ -403,28 +439,69 @@
             }
 
             .word-panel {
-                grid-template-columns: minmax(0, 1fr) auto;
-                grid-template-areas: "word replay" "word article";
-                gap: 0.2rem 0.4rem;
-            }
-
-            #replayVoiceBtn,
-            #articleToggleBtn {
-                justify-self: end;
-            }
-
-            #replayVoiceBtn {
-                width: 2rem;
-            }
-
-            .target-word {
-                font-size: clamp(1.0625rem, 5.3vw, 1.375rem);
+                --word-size: clamp(1.0625rem, 5.3vw, 1.375rem);
+                --replay-size: 2rem;
+                block-size: 4.32rem;
             }
 
             #targetGreekUppercaseDisplay,
             #levelDescription {
                 white-space: normal;
                 overflow-wrap: anywhere;
+            }
+        }
+
+        @container (max-width: 12rem) {
+            .level-panel-row {
+                grid-template-columns: minmax(max-content, 1fr) auto;
+                grid-template-rows: repeat(2, 1.25rem);
+                grid-template-areas: "levels audio" "matches article";
+                row-gap: 1px;
+            }
+
+            .level-panel-row > .level-stat {
+                display: flex;
+                align-items: center;
+                gap: 0.375rem;
+                height: 100%;
+            }
+
+            .level-selector {
+                grid-area: levels;
+            }
+
+            .level-selector > .level-label {
+                display: none;
+            }
+
+            .match-stat {
+                grid-area: matches;
+                padding-inline-start: 0;
+            }
+
+            .match-stat > .level-label {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+            }
+
+            #articleToggleBtn {
+                grid-area: article;
+                justify-content: flex-end;
+                padding-inline: 0 0.25rem;
+            }
+
+            .article-control-status {
+                flex: none;
+            }
+
+            .level-actions {
+                grid-area: audio;
+                justify-content: flex-end;
+                flex-direction: row;
+                gap: 0.125rem;
             }
         }
 
@@ -439,7 +516,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            touch-action: none;
         }
 
         .board-frame {
@@ -485,9 +561,151 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: safe center;
             padding: 1rem;
             text-align: center;
+            overflow-y: auto;
+        }
+
+        .modal-sheet button {
+            min-height: var(--tap-size);
+            font-family: inherit;
+        }
+
+        .modal-sheet h1 {
+            font-size: 1.25rem;
+        }
+
+        .modal-sheet h2 {
+            font-size: 1.125rem;
+        }
+
+        #clearHeading {
+            color: var(--duo-green-lip);
+        }
+
+        #failModal h2 {
+            color: var(--duo-red-lip);
+        }
+
+        .modal-copy {
+            max-width: 20rem;
+            margin: 0.25rem 0 0.5rem;
+            color: var(--ink-secondary);
+            font-size: 0.75rem;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        #startModal .modal-copy {
+            margin-bottom: 1rem;
+        }
+
+        .start-icon {
+            display: grid;
+            flex: none;
+            place-items: center;
+            width: 4rem;
+            height: 4rem;
+            margin-bottom: 0.625rem;
+            border: 2px solid var(--border-crisp);
+            border-bottom-width: 4px;
+            border-radius: 1rem;
+            background: var(--surface-chip);
+        }
+
+        .start-icon img {
+            width: 2.75rem;
+            height: 2.75rem;
+            object-fit: contain;
+        }
+
+        .modal-actions {
+            display: grid;
+            flex: none;
+            gap: 0.5rem;
+            width: 100%;
+            max-width: 21rem;
+        }
+
+        #startModal .modal-actions {
+            max-width: 18.5rem;
+        }
+
+        .modal-actions button {
+            padding: 0.5rem;
+            cursor: pointer;
+        }
+
+        .vocab-list {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 0.375rem;
+            width: 100%;
+            max-width: 21rem;
+            min-height: 5.5rem;
+            max-height: 14rem;
+            margin-bottom: 0.75rem;
+            padding: 2px;
+            overflow-y: auto;
+            overscroll-behavior-y: contain;
+        }
+
+        .vocab-row {
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.375rem 0.625rem;
+            border: 2px solid var(--border-crisp);
+            border-radius: 0.75rem;
+            background: #f7f9fc;
+            color: var(--ink-primary);
+            text-align: start;
+            cursor: pointer;
+        }
+
+        .vocab-row:hover {
+            background: white;
+        }
+
+        .vocab-term, .vocab-meaning {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .vocab-term img {
+            flex: none;
+            width: 1.5rem;
+            height: 1.5rem;
+            object-fit: contain;
+        }
+
+        .vocab-greek, .vocab-phonetic {
+            display: block;
+        }
+
+        .vocab-greek {
+            font-size: 0.75rem;
+            font-weight: 900;
+        }
+
+        .vocab-article {
+            color: #88502f;
+        }
+
+        .vocab-phonetic {
+            color: var(--ink-secondary);
+            font-size: 0.6875rem;
+        }
+
+        .vocab-meaning {
+            color: #3e7619;
+            font-size: 0.6875rem;
+            font-weight: 900;
         }
 
         .modal-sheet.is-hidden {
@@ -537,7 +755,7 @@
             border: 2px solid var(--duo-green);
             border-bottom: 4px solid var(--duo-green-lip);
             border-radius: 1rem;
-            color: #FFFFFF;
+            color: #17330c;
             font-weight: 900;
             transition: transform 0.06s ease, filter 0.08s ease;
         }
@@ -556,7 +774,7 @@
             border: 2px solid var(--duo-blue);
             border-bottom: 4px solid var(--duo-blue-lip);
             border-radius: 1rem;
-            color: #FFFFFF;
+            color: #14324a;
             font-weight: 900;
             transition: transform 0.06s ease, filter 0.08s ease;
         }
@@ -578,10 +796,10 @@
 </head>
 <body>
     <div class="app-shell">
-        <!-- Top Bar: Level selector pills (1-4), matches counter, progress bar, speed multiplier & sound toggle -->
+        <!-- Levels, match progress and audio controls -->
         <header class="level-panel">
             <div class="level-panel-row">
-                <div class="level-stat">
+                <div class="level-stat level-selector">
                     <span class="level-label">Level</span>
                     <div id="levelPills" role="group" aria-label="Select Level">
                         <button type="button" data-level="0" class="level-pill" aria-pressed="true">1</button>
@@ -591,15 +809,22 @@
                     </div>
                 </div>
 
-                <div class="level-stat">
+                <div class="level-stat match-stat">
                     <span class="level-label">Matches</span>
                     <span id="matchesCounter" class="level-value">0/15</span>
                 </div>
 
-                <div class="level-stat">
-                    <span class="level-label">Speed</span>
-                    <span id="speedReadout" class="level-value">1.00x</span>
-                </div>
+                <button
+                    id="articleToggleBtn"
+                    type="button"
+                    class="level-stat"
+                    role="switch"
+                    aria-checked="true"
+                    title="Include the Greek article in text and speech"
+                >
+                    <span class="level-label">Article</span>
+                    <span class="article-control-status" aria-hidden="true"></span>
+                </button>
 
                 <div class="level-actions">
                     <button
@@ -658,16 +883,6 @@
                         40 Greek Animals · 4 Levels
                     </div>
                 </div>
-
-                <button
-                    id="articleToggleBtn"
-                    type="button"
-                    class="ceramic-button"
-                    aria-pressed="true"
-                    title="Toggle Article Display & Pronunciation"
-                >
-                    Article: ON
-                </button>
             </div>
         </section>
 
@@ -681,22 +896,21 @@
 
             <!-- Start Overlay -->
             <div id="startModal" class="modal-sheet">
-                <div class="w-16 h-16 rounded-2xl bg-[#F2F6FB] border-2 border-[var(--border-crisp)] border-b-4 flex items-center justify-center mb-2.5">
+                <div class="start-icon">
                     <img
                         id="startOwlIcon"
                         src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f989.png"
                         alt="Greek Owl"
-                        class="w-11 h-11 object-contain"
                         onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f989.svg';"
                     />
                 </div>
-                <h1 class="text-xl font-black text-[var(--ink-primary)]">Greek Pop: Animals</h1>
-                <p id="startLevelSubtitle" class="text-xs font-bold text-[var(--ink-secondary)] mt-1 mb-4 max-w-[20rem] leading-relaxed">
+                <h1>Greek Pop: Animals</h1>
+                <p id="startLevelSubtitle" class="modal-copy">
                     Match <strong>15</strong> Greek animal words per level and pop chains of <strong>3+</strong>!
                 </p>
 
-                <div class="w-full max-w-[18.5rem] flex flex-col gap-2.5">
-                    <button id="startGameBtn" type="button" class="duo-btn-green w-full py-3 text-sm tracking-wide">
+                <div class="modal-actions">
+                    <button id="startGameBtn" type="button" class="duo-btn-green">
                         Play Level 1
                     </button>
                 </div>
@@ -704,18 +918,18 @@
 
             <!-- Level Cleared & Vocabulary Recap Overlay -->
             <div id="clearModal" class="modal-sheet is-hidden">
-                <h2 id="clearHeading" class="text-lg font-black text-[var(--duo-green-lip)]">Level 1 Cleared!</h2>
-                <p id="clearSummary" class="text-xs font-bold text-[var(--ink-secondary)] mt-0.5 mb-2">
+                <h2 id="clearHeading">Level 1 Cleared!</h2>
+                <p id="clearSummary" class="modal-copy">
                     15/15 matches completed. Tap any word to listen.
                 </p>
 
-                <div id="clearVocabList" class="w-full max-w-[21rem] flex-1 min-h-[7rem] max-h-[14rem] overflow-y-auto flex flex-col gap-1.5 mb-3 pr-0.5 text-left"></div>
+                <div id="clearVocabList" class="vocab-list"></div>
 
-                <div class="w-full max-w-[21rem] flex flex-col gap-2 shrink-0">
-                    <button id="nextLevelBtn" type="button" class="duo-btn-green w-full py-2.5 text-sm">
+                <div class="modal-actions">
+                    <button id="nextLevelBtn" type="button" class="duo-btn-green">
                         Next Level
                     </button>
-                    <button id="replayClearedBtn" type="button" class="duo-btn-neutral w-full py-2 text-xs font-black">
+                    <button id="replayClearedBtn" type="button" class="duo-btn-neutral">
                         Replay Level
                     </button>
                 </div>
@@ -723,15 +937,15 @@
 
             <!-- Stack Overflow Retry & Vocabulary Recap Overlay -->
             <div id="failModal" class="modal-sheet is-hidden">
-                <h2 class="text-lg font-black text-[var(--duo-red)]">Stack Full!</h2>
-                <p id="failSummary" class="text-xs font-bold text-[var(--ink-secondary)] mt-0.5 mb-2">
+                <h2>Stack Full!</h2>
+                <p id="failSummary" class="modal-copy">
                     Reached 0/15 matches before stack overflow. Review level words and try again!
                 </p>
 
-                <div id="failVocabList" class="w-full max-w-[21rem] flex-1 min-h-[6.5rem] max-h-[12.5rem] overflow-y-auto flex flex-col gap-1.5 mb-3 pr-0.5 text-left"></div>
+                <div id="failVocabList" class="vocab-list"></div>
 
-                <div class="w-full max-w-[21rem] flex flex-col gap-2 shrink-0">
-                    <button id="retryLevelBtn" type="button" class="duo-btn-blue w-full py-2.5 text-sm">
+                <div class="modal-actions">
+                    <button id="retryLevelBtn" type="button" class="duo-btn-blue">
                         Retry Level
                     </button>
                 </div>
@@ -1280,10 +1494,6 @@
                 return WORD_BY_ID.get(orb.wordId) ?? null;
             }
 
-            function getSpeedFactor() {
-                return getFallPxPerSec() / MIN_FALL_SPEED;
-            }
-
             function getFallPxPerSec() {
                 const ratio = Math.min(1, game.matches / MATCHES_PER_LEVEL);
                 const secondHalfProgress = Math.max(0, ratio * 2 - 1);
@@ -1348,20 +1558,27 @@
                     const totalH = colWidth * ROWS;
                     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-                    if (game.targetWord && game.rowHeight > 0) {
+                    if (game.targetWord && game.rowHeight > 0 && game.rowHeight !== rowHeight) {
                         game.dropY = (game.dropY / game.rowHeight) * rowHeight;
                     }
 
-                    canvas.style.height = totalH + borderHeight + 'px';
-                    canvas.width = Math.round(totalW * dpr);
-                    canvas.height = Math.round(totalH * dpr);
+                    const height = totalH + borderHeight + 'px';
+                    if (canvas.style.height !== height) canvas.style.height = height;
 
+                    // Assigning either canvas dimension clears its backing store.
+                    const pixelWidth = Math.round(totalW * dpr);
+                    const pixelHeight = Math.round(totalH * dpr);
+                    const needsRedraw = canvas.width !== pixelWidth || canvas.height !== pixelHeight ||
+                        game.boardWidth !== totalW || game.boardHeight !== totalH;
+                    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+                    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
                     ctx.setTransform(canvas.width / totalW, 0, 0, canvas.height / totalH, 0, 0);
                     game.colWidth = colWidth;
                     game.rowHeight = rowHeight;
                     game.boardWidth = totalW;
                     game.boardHeight = totalH;
                     alignWordAndTray();
+                    if (needsRedraw) renderFrame();
                 } catch (err) {}
             }
 
@@ -1658,26 +1875,29 @@
                 const words = currentLevel().words;
 
                 for (const w of words) {
-                    const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#F7F9FC] border-2 border-[var(--border-crisp)] cursor-pointer hover:bg-white transition';
+                    const row = document.createElement('button');
+                    row.type = 'button';
+                    row.className = 'vocab-row';
 
-                    const left = document.createElement('div');
-                    left.className = 'flex items-center gap-2 min-w-0';
+                    const left = document.createElement('span');
+                    left.className = 'vocab-term';
 
                     const img = document.createElement('img');
                     img.src = ceramicTokenUrl(w.id);
-                    img.alt = w.en;
-                    img.className = 'w-6 h-6 object-contain shrink-0';
+                    img.alt = '';
 
-                    const textWrap = document.createElement('div');
-                    textWrap.className = 'min-w-0';
+                    const textWrap = document.createElement('span');
 
-                    const grLine = document.createElement('div');
-                    grLine.className = 'text-xs font-black text-[var(--ink-primary)] truncate';
-                    grLine.innerHTML = '<span class="text-[var(--duo-amber)] font-black">' + w.art + '</span> ' + w.gr;
+                    const grLine = document.createElement('span');
+                    grLine.lang = 'el';
+                    grLine.className = 'vocab-greek';
+                    const article = document.createElement('span');
+                    article.className = 'vocab-article';
+                    article.textContent = w.art;
+                    grLine.append(article, ' ' + w.gr);
 
-                    const subLine = document.createElement('div');
-                    subLine.className = 'text-[10px] font-bold text-[var(--ink-secondary)] truncate';
+                    const subLine = document.createElement('span');
+                    subLine.className = 'vocab-phonetic';
                     subLine.textContent = w.ph;
 
                     textWrap.appendChild(grLine);
@@ -1686,15 +1906,14 @@
                     left.appendChild(img);
                     left.appendChild(textWrap);
 
-                    const right = document.createElement('div');
-                    right.className = 'flex items-center gap-1.5 shrink-0';
+                    const right = document.createElement('span');
+                    right.className = 'vocab-meaning';
 
                     const enTag = document.createElement('span');
-                    enTag.className = 'text-[11px] font-black text-[var(--duo-green-lip)]';
                     enTag.textContent = w.en;
 
                     const speaker = document.createElement('span');
-                    speaker.className = 'text-xs text-[var(--duo-blue-lip)]';
+                    speaker.setAttribute('aria-hidden', 'true');
                     speaker.textContent = '🔊';
 
                     right.appendChild(enTag);
@@ -1703,8 +1922,7 @@
                     row.appendChild(left);
                     row.appendChild(right);
 
-                    row.addEventListener('pointerdown', (ev) => {
-                        ev.stopPropagation();
+                    row.addEventListener('click', () => {
                         SoundSystem.speakWord(w, game.includeArticle);
                     });
 
@@ -1759,7 +1977,6 @@
                 });
 
                 document.getElementById('matchesCounter').textContent = game.matches + '/' + MATCHES_PER_LEVEL;
-                document.getElementById('speedReadout').textContent = getSpeedFactor().toFixed(2) + 'x';
                 const pct = Math.max(0, Math.min(100, (game.matches / MATCHES_PER_LEVEL) * 100));
                 document.getElementById('matchProgressBar').style.width = pct + '%';
 
@@ -1769,6 +1986,7 @@
                 const targetWord = game.targetWord;
                 document.getElementById('wordCardCenter').style.visibility = targetWord || game.mode === 'start' ? 'visible' : 'hidden';
                 document.getElementById('replayVoiceBtn').disabled = paused || !targetWord;
+                greekTitle.lang = targetWord ? 'el' : 'en';
                 levelDescription.hidden = game.mode !== 'start';
 
                 if (!targetWord) {
@@ -2249,8 +2467,7 @@
                 new ResizeObserver(resizePlayfield).observe(boardHost);
 
                 document.querySelectorAll('.level-pill').forEach((pill) => {
-                    pill.addEventListener('pointerdown', (e) => {
-                        e.preventDefault();
+                    pill.addEventListener('click', () => {
                         const idx = parseInt(pill.dataset.level, 10) || 0;
                         if (game.mode === 'start') {
                             game.levelIdx = idx;
@@ -2262,30 +2479,25 @@
                     });
                 });
 
-                document.getElementById('startGameBtn').addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
+                document.getElementById('startGameBtn').addEventListener('click', () => {
                     beginLevel(game.levelIdx);
                 });
 
-                document.getElementById('nextLevelBtn').addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
+                document.getElementById('nextLevelBtn').addEventListener('click', () => {
                     const nextIdx = game.levelIdx < LEVELS.length - 1 ? game.levelIdx + 1 : 0;
                     beginLevel(nextIdx);
                 });
 
-                document.getElementById('replayClearedBtn').addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
+                document.getElementById('replayClearedBtn').addEventListener('click', () => {
                     beginLevel(game.levelIdx);
                 });
 
-                document.getElementById('retryLevelBtn').addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
+                document.getElementById('retryLevelBtn').addEventListener('click', () => {
                     beginLevel(game.levelIdx);
                 });
 
                 const audioToggle = document.getElementById('audioToggleBtn');
-                audioToggle.addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
+                audioToggle.addEventListener('click', () => {
                     SoundSystem.enabled = !SoundSystem.enabled;
                     audioToggle.setAttribute('aria-pressed', String(SoundSystem.enabled));
                     if (!SoundSystem.enabled) {
@@ -2294,22 +2506,15 @@
                     }
                 });
 
-                document.getElementById('articleToggleBtn').addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
+                document.getElementById('articleToggleBtn').addEventListener('click', (e) => {
                     game.includeArticle = !game.includeArticle;
-                    const btn = document.getElementById('articleToggleBtn');
-                    btn.textContent = game.includeArticle ? 'Article: ON' : 'Article: OFF';
-                    btn.setAttribute('aria-pressed', String(game.includeArticle));
+                    e.currentTarget.setAttribute('aria-checked', String(game.includeArticle));
                     updateUI();
                     speakTarget();
                 });
 
-                const pronounceHandler = (e) => {
-                    e.preventDefault();
-                    speakTarget();
-                };
-                document.getElementById('replayVoiceBtn').addEventListener('pointerdown', pronounceHandler);
-                document.getElementById('wordCardCenter').addEventListener('pointerdown', pronounceHandler);
+                document.getElementById('replayVoiceBtn').addEventListener('click', speakTarget);
+                document.getElementById('wordCardCenter').addEventListener('click', speakTarget);
 
                 document.getElementById('leftBtn').addEventListener('pointerdown', (e) => {
                     e.preventDefault();
@@ -2379,8 +2584,9 @@
                 }, { passive: false });
 
                 window.addEventListener('keydown', (e) => {
-                    if (game.pausedAt !== null || e.target === pauseToggle) return;
+                    if (game.pausedAt !== null) return;
                     if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    if (e.key === ' ' && e.target.closest?.('button') && !controlsPanel.contains(e.target)) return;
                     if (e.key === 'ArrowLeft') {
                         e.preventDefault();
                         moveColumnBy(-1);
