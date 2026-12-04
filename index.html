@@ -74,30 +74,42 @@
 
         .level-panel {
             display: grid;
+            grid-template-columns: minmax(0, 1fr);
             gap: 0.55rem;
             padding: 0.2rem 0.35rem 0.15rem;
         }
 
         .level-panel-row {
-            --level-pill-size: clamp(1.125rem, 6vw, 1.625rem);
+            --level-track-size: clamp(1.125rem, 6vw, 1.625rem);
+            --level-pill-size: calc(var(--level-track-size) + 0.375rem);
+            --header-action-size: var(--level-pill-size);
             display: grid;
             grid-template-columns: auto repeat(2, minmax(max-content, 1fr)) auto;
+            /* Keep the header's layout height so the tray retains its position. */
+            grid-template-rows: 0.6875rem var(--level-track-size);
+            row-gap: 0.2rem;
             align-items: center;
         }
 
         .level-stat {
             display: grid;
-            grid-template-rows: auto var(--level-pill-size);
+            grid-row: 1 / -1;
+            grid-template-rows: subgrid;
+            align-self: stretch;
             justify-items: start;
             align-items: center;
-            gap: 0.2rem;
             min-width: 0;
             padding-inline: clamp(0.3rem, 2.8cqi, 0.85rem);
             font-variant-numeric: tabular-nums;
         }
 
         .level-stat:first-child {
+            grid-column: 1;
             padding-inline-start: 0;
+        }
+
+        .match-stat {
+            grid-column: 2;
         }
 
         .level-label {
@@ -137,7 +149,7 @@
             width: var(--level-pill-size);
             aspect-ratio: 1;
             border-radius: 50%;
-            font-size: 0.75rem;
+            font-size: 0.875rem;
             border-color: #d3b49a;
             background: radial-gradient(ellipse at 32% 20%, #fff8ee, #efddc9 80%);
             color: #724934;
@@ -183,15 +195,20 @@
         }
 
         .word-panel {
-            --word-size: clamp(1.375rem, 8vw, 2.125rem);
             --word-detail-size: clamp(0.625rem, 2.75vw, 0.75rem);
             --replay-size: clamp(2.375rem, 11vw, 3rem);
+            --word-gap: clamp(0.35rem, 2.5cqi, 0.75rem);
+            --word-padding: 0.35rem;
+            --word-width: calc(100cqi - var(--replay-size) - var(--word-gap) - 2 * var(--word-padding));
+            /* Allow for the widest Greek word and its article at the same size as the rest. */
+            --word-size: min(2.125rem, var(--word-width) / 9.5);
             display: grid;
             grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-rows: minmax(0, 1fr);
             grid-template-areas: "word replay";
             align-items: center;
-            gap: clamp(0.35rem, 2.5cqi, 0.75rem);
-            padding: 0.25rem 0.35rem;
+            gap: var(--word-gap);
+            padding: 0.25rem var(--word-padding);
             /* Reserve both text lines so new words cannot resize the tray. */
             block-size: calc(0.5rem + max(var(--replay-size),
                 1.18 * var(--word-size) + 1.25 * var(--word-detail-size) + 0.15rem));
@@ -215,16 +232,23 @@
         }
 
         .level-actions {
+            grid-column: 4;
+            grid-row: 2;
             display: flex;
             align-items: center;
         }
 
         .level-actions button {
-            width: clamp(1.625rem, 8vw, 2rem);
+            width: var(--header-action-size);
             border-color: transparent;
             background: transparent;
             box-shadow: none;
             color: #554334;
+        }
+
+        .level-actions svg {
+            width: 76%;
+            height: 76%;
         }
 
         #pauseToggleBtn.is-paused {
@@ -270,10 +294,28 @@
             height: 56%;
         }
 
+        #replayVoiceBtn:disabled {
+            cursor: default;
+        }
+
         #wordCardCenter {
             grid-area: word;
             min-width: 0;
+            transition: opacity 160ms ease;
+        }
+
+        #wordCardCenter[data-word] {
             cursor: pointer;
+        }
+
+        #wordCardCenter.is-between-words {
+            opacity: 0.68;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #wordCardCenter {
+                transition: none;
+            }
         }
 
         .target-word {
@@ -326,6 +368,7 @@
         }
 
         #articleToggleBtn {
+            grid-column: 3;
             border: 0;
             border-radius: 0.375rem;
             background: transparent;
@@ -411,13 +454,15 @@
 
         @container (max-width: 18rem) {
             .level-panel,
-            .word-panel,
             .controls-panel {
                 padding-inline: 0.25rem;
             }
 
             .level-panel-row {
-                --level-pill-size: 1.125rem;
+                --level-track-size: 1.25rem;
+                --level-pill-size: 1.625rem;
+                grid-template-rows: repeat(2, var(--level-track-size));
+                row-gap: 1px;
             }
 
             .level-stat {
@@ -428,18 +473,8 @@
                 font-size: 0.625rem;
             }
 
-            .level-actions {
-                flex-direction: column;
-                gap: 1px;
-            }
-
-            .level-actions button {
-                width: 1.5rem;
-                height: 1.25rem;
-            }
-
             .word-panel {
-                --word-size: clamp(1.0625rem, 5.3vw, 1.375rem);
+                --word-padding: 0.25rem;
                 --replay-size: 2rem;
                 block-size: 4.32rem;
             }
@@ -451,19 +486,19 @@
             }
         }
 
-        @container (max-width: 12rem) {
+        @container (max-width: 16rem) {
             .level-panel-row {
+                --level-pill-size: clamp(1.25rem, 11cqi, 1.625rem);
+                --header-action-size: clamp(1.375rem, 11cqi, 1.625rem);
                 grid-template-columns: minmax(max-content, 1fr) auto;
-                grid-template-rows: repeat(2, 1.25rem);
                 grid-template-areas: "levels audio" "matches article";
-                row-gap: 1px;
             }
 
             .level-panel-row > .level-stat {
                 display: flex;
                 align-items: center;
                 gap: 0.375rem;
-                height: 100%;
+                height: var(--level-track-size);
             }
 
             .level-selector {
@@ -472,6 +507,10 @@
 
             .level-selector > .level-label {
                 display: none;
+            }
+
+            #levelPills {
+                gap: 1.5px;
             }
 
             .match-stat {
@@ -500,8 +539,6 @@
             .level-actions {
                 grid-area: audio;
                 justify-content: flex-end;
-                flex-direction: row;
-                gap: 0.125rem;
             }
         }
 
@@ -865,6 +902,7 @@
                     class="ceramic-button ceramic-audio"
                     aria-label="Pronounce Target Word"
                     title="Pronounce"
+                    disabled
                 >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M3 9h4l5-4v14l-5-4H3zM15.5 9a4.5 4.5 0 0 1 0 6m2.8-8.5a8 8 0 0 1 0 11" />
@@ -1421,7 +1459,11 @@
             const ctx = canvas.getContext('2d');
             const boardHost = document.getElementById('boardHost');
             const wordSlot = document.querySelector('.word-slot');
+            const wordCard = document.getElementById('wordCardCenter');
             const greekTitle = document.getElementById('targetGreekDisplay');
+            const replayVoice = document.getElementById('replayVoiceBtn');
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let wordFade;
             const progressTrack = document.querySelector('.lesson-progress');
             const controlsPanel = document.querySelector('.controls-panel');
             const pauseToggle = document.getElementById('pauseToggleBtn');
@@ -1510,13 +1552,6 @@
             }
 
             function alignWordAndTray() {
-                greekTitle.style.fontSize = '';
-                const { clientWidth, scrollWidth } = greekTitle;
-                if (scrollWidth > clientWidth && clientWidth > 1) {
-                    const titleSize = parseFloat(getComputedStyle(greekTitle).fontSize);
-                    greekTitle.style.fontSize = titleSize * (clientWidth - 1) / scrollWidth + 'px';
-                }
-
                 const progressBottom = progressTrack.getBoundingClientRect().bottom;
                 const wordBounds = wordSlot.getBoundingClientRect();
                 const boardBounds = boardHost.getBoundingClientRect();
@@ -1980,30 +2015,49 @@
                 const pct = Math.max(0, Math.min(100, (game.matches / MATCHES_PER_LEVEL) * 100));
                 document.getElementById('matchProgressBar').style.width = pct + '%';
 
-                const uppercaseEl = document.getElementById('targetGreekUppercaseDisplay');
-                const levelDescription = document.getElementById('levelDescription');
-                const artEl = document.getElementById('articleReadout');
-                const targetWord = game.targetWord;
-                document.getElementById('wordCardCenter').style.visibility = targetWord || game.mode === 'start' ? 'visible' : 'hidden';
-                document.getElementById('replayVoiceBtn').disabled = paused || !targetWord;
-                greekTitle.lang = targetWord ? 'el' : 'en';
-                levelDescription.hidden = game.mode !== 'start';
+                updateWordCard(paused);
+                alignWordAndTray();
+            }
 
-                if (!targetWord) {
-                    if (game.mode === 'start') {
-                        artEl.textContent = '';
-                        greekTitle.textContent = 'Greek Pop';
-                        uppercaseEl.textContent = '';
-                        levelDescription.textContent = currentLevel().title + ' · ' + MATCHES_PER_LEVEL + ' matches';
-                    }
-                    alignWordAndTray();
+            function updateWordCard(paused) {
+                const targetWord = game.targetWord;
+                const showingIntro = game.mode === 'start';
+                const wordChanged = targetWord && wordCard.dataset.word !== targetWord.id;
+                const betweenWords = game.mode === 'spawning';
+                const wasBetweenWords = wordCard.classList.contains('is-between-words');
+                wordCard.classList.toggle('is-between-words', betweenWords);
+                wordCard.inert = !targetWord && !showingIntro;
+                wordCard.hidden = wordCard.inert && !betweenWords;
+                replayVoice.disabled = paused || !targetWord;
+                if (wordCard.inert) {
+                    wordFade?.cancel();
                     return;
                 }
 
-                artEl.textContent = game.includeArticle ? targetWord.art : '';
-                greekTitle.textContent = targetWord.gr;
-                uppercaseEl.textContent = targetWord.gr.toLocaleUpperCase('el-GR');
-                alignWordAndTray();
+                const levelDescription = document.getElementById('levelDescription');
+                levelDescription.hidden = !showingIntro;
+                document.getElementById('articleReadout').textContent = targetWord && game.includeArticle ? targetWord.art : '';
+                if (targetWord) {
+                    wordCard.dataset.word = targetWord.id;
+                    if (wordChanged) {
+                        greekTitle.lang = 'el';
+                        greekTitle.textContent = targetWord.gr;
+                        document.getElementById('targetGreekUppercaseDisplay').textContent = targetWord.gr.toLocaleUpperCase('el-GR');
+                        if (!wasBetweenWords && !reducedMotion.matches) {
+                            wordFade?.cancel();
+                            wordFade = wordCard.animate([{ opacity: 0.82 }, { opacity: 1 }], {
+                                duration: 160,
+                                easing: 'ease-out'
+                            });
+                        }
+                    }
+                } else {
+                    delete wordCard.dataset.word;
+                    greekTitle.lang = 'en';
+                    greekTitle.textContent = 'Greek Pop';
+                    document.getElementById('targetGreekUppercaseDisplay').textContent = '';
+                    levelDescription.textContent = currentLevel().title + ' · ' + MATCHES_PER_LEVEL + ' matches';
+                }
             }
 
             function togglePause() {
@@ -2513,8 +2567,8 @@
                     speakTarget();
                 });
 
-                document.getElementById('replayVoiceBtn').addEventListener('click', speakTarget);
-                document.getElementById('wordCardCenter').addEventListener('click', speakTarget);
+                replayVoice.addEventListener('click', speakTarget);
+                wordCard.addEventListener('click', speakTarget);
 
                 document.getElementById('leftBtn').addEventListener('pointerdown', (e) => {
                     e.preventDefault();
