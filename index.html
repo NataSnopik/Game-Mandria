@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Greek Pop: Animals</title>
+    <link rel="preload" href="assets/recap/cat-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="assets/recap/cat-blink.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -685,6 +687,7 @@
         }
 
         .recap {
+            --recap-word-highlight: #2664bd;
             --recap-list-inset: 3px;
             --recap-gloss-end-padding: 0.25rem;
             --recap-speaker-width: clamp(1.625rem, 8cqi, 2rem);
@@ -786,6 +789,12 @@
             animation: recap-victory-hop 560ms both;
         }
 
+        .recap-title img.recap-cat {
+            width: auto;
+            height: 5.25rem;
+            aspect-ratio: 196 / 249;
+        }
+
         @keyframes recap-victory-hop {
             0%, 100% { transform: none; }
             12% { transform: scale(1.03, 0.94); animation-timing-function: ease-out; }
@@ -815,6 +824,7 @@
             flex-direction: column;
             min-width: 0;
             padding: var(--recap-list-inset);
+            padding-block-start: 0.625rem;
             list-style: none;
             overflow-y: auto;
             overscroll-behavior-y: contain;
@@ -832,8 +842,10 @@
         .vocab-row {
             display: grid;
             grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-areas: "token greek gloss" "token detail .";
+            align-content: center;
             align-items: center;
-            gap: 0.3rem;
+            column-gap: 0.3rem;
             width: 100%;
             min-height: var(--recap-row-height);
             padding: 0 0 0 0.25rem;
@@ -853,7 +865,15 @@
             transform: none;
         }
 
-        .vocab-row:enabled:hover .vocab-gloss {
+        .vocab-row:enabled:hover .vocab-gloss::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0;
+            inset-block-start: 50%;
+            block-size: 2.25rem;
+            translate: 0 -50%;
+            z-index: -1;
+            border-radius: inherit;
             background: linear-gradient(180deg, #fff 48%, #fbf2e9);
             box-shadow: inset 0 1px 1px #fff, inset 0 -1px #cc9b771f, 0 1px 2px #7f49211c;
         }
@@ -863,10 +883,15 @@
         }
 
         .vocab-row img {
+            grid-area: token;
             width: var(--recap-token-size);
             aspect-ratio: 1;
             object-fit: contain;
             transition: transform 230ms ease-in-out;
+        }
+
+        .recap img.recap-face-right {
+            rotate: y 180deg;
         }
 
         @media (hover: hover) {
@@ -875,20 +900,28 @@
             }
         }
 
-        .vocab-term {
-            justify-self: stretch;
-            min-width: 0;
-            overflow-wrap: anywhere;
-        }
-
         .vocab-greek,
         .vocab-detail {
             display: block;
+            justify-self: stretch;
+            min-width: 0;
             line-height: 1.18;
+            overflow-wrap: anywhere;
         }
 
         .vocab-greek {
+            grid-area: greek;
             font-size: clamp(0.875rem, 4.2cqi, 1.0625rem);
+        }
+
+        @media (hover: hover) {
+            .recap:has(.recap-cat) .vocab-greek {
+                transition: color 140ms ease-out;
+            }
+
+            .recap:has(.recap-cat) .vocab-row:enabled .vocab-greek:hover {
+                color: var(--recap-word-highlight);
+            }
         }
 
         .vocab-article {
@@ -902,6 +935,7 @@
         }
 
         .vocab-detail {
+            grid-area: detail;
             margin-top: 0.12rem;
             color: var(--ceramic-muted);
             font-size: clamp(0.6875rem, 3.2cqi, 0.8125rem);
@@ -910,20 +944,7 @@
 
         .vocab-row:has(.vocab-paw-trail) {
             grid-template-columns: var(--recap-track-columns, auto minmax(0, max-content) minmax(0, 1fr) auto);
-            grid-template-areas: var(--recap-track-areas, "token term track gloss");
-            row-gap: 0;
-        }
-
-        .vocab-row:has(.vocab-paw-trail) > img {
-            grid-area: token;
-        }
-
-        .vocab-row:has(.vocab-paw-trail) > .vocab-term {
-            grid-area: term;
-        }
-
-        .vocab-row:has(.vocab-paw-trail) > .vocab-gloss {
-            grid-area: gloss;
+            grid-template-areas: var(--recap-track-areas, "token greek track gloss" "token detail track .");
         }
 
         .vocab-paw-trail {
@@ -934,7 +955,7 @@
             align-items: center;
             gap: 0.15rem;
             min-width: 0;
-            min-height: var(--recap-track-height, 1.625rem);
+            min-height: 1.625rem;
             max-width: var(--recap-track-width, none);
             padding-inline: 0.25rem;
             overflow: hidden;
@@ -946,10 +967,10 @@
             flex: 0 1 1em;
             min-width: 0;
             aspect-ratio: 1;
-            font-size: clamp(0.625rem, 4cqi, 0.9375rem);
+            font-size: clamp(0.6875rem, 4.5cqi, 1rem);
             opacity: 0;
-            translate: 0 -18%;
-            rotate: 69deg;
+            translate: 0 23%;
+            rotate: 98deg;
         }
 
         .vocab-paw-print > span,
@@ -998,14 +1019,40 @@
         }
 
         .vocab-paw-print:nth-child(odd) {
-            translate: 0 18%;
-            rotate: 108deg;
+            translate: 0 -23%;
+            rotate: 82deg;
+            transform: scaleX(-1);
+        }
+
+        .vocab-paw-trail[data-track="right-facing"] .vocab-paw-print {
+            rotate: none;
+        }
+
+        .vocab-paw-trail[data-track="right-facing"] .vocab-paw-print:nth-child(odd) {
+            transform: scaleY(-1);
+        }
+
+        .vocab-trail-line {
+            display: block;
+            width: 100%;
+            height: 1.25rem;
+            opacity: 0;
+            fill: none;
+            stroke: var(--ceramic-recess);
+            stroke-width: 2.25;
+            stroke-linecap: round;
+            stroke-dasharray: 100 101;
+            stroke-dashoffset: 100;
+            filter: drop-shadow(0 1px 0 var(--ceramic-recess-light));
         }
 
         .vocab-gloss {
+            grid-area: gloss;
+            position: relative;
+            isolation: isolate;
             display: flex;
             align-items: center;
-            align-self: stretch;
+            block-size: 1rem;
             gap: 0.45rem;
             padding-inline: 0.75rem var(--recap-gloss-end-padding);
             border-radius: var(--recap-pill-radius);
@@ -1147,8 +1194,17 @@
         }
 
         @container (max-width: 20.5rem) {
+            .recap {
+                --recap-speaker-width: 1.45rem;
+            }
+
             .recap-title img {
                 width: 3.125rem;
+            }
+
+            .vocab-gloss {
+                gap: 0.3rem;
+                padding-inline-start: 0.25rem;
             }
 
             .recap-actions {
@@ -1163,8 +1219,7 @@
         @container (max-width: 24rem) {
             .recap {
                 --recap-track-columns: auto minmax(0, 1fr) auto;
-                --recap-track-areas: "token term gloss" "token track gloss";
-                --recap-track-height: 1.5625rem;
+                --recap-track-areas: "token greek gloss" "token detail ." "token track .";
                 --recap-track-width: 7rem;
             }
         }
@@ -1178,8 +1233,7 @@
                 --recap-token-size: 2.125rem;
                 --recap-speaker-width: 1.55rem;
                 --recap-track-columns: auto minmax(0, 1fr) auto;
-                --recap-track-areas: "token term gloss" "token track gloss";
-                --recap-track-height: 1.5625rem;
+                --recap-track-areas: "token greek gloss" "token detail ." "token track .";
                 --recap-track-width: 7rem;
                 gap: 0.5rem;
             }
@@ -1209,12 +1263,21 @@
                 height: 4.125rem;
             }
 
+            .recap-title img.recap-cat {
+                height: 3.75rem;
+            }
+
             .vocab-list {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                grid-auto-rows: minmax(calc(var(--tap-size) + 1px), max-content);
+                grid-auto-rows: max-content;
                 align-content: start;
                 column-gap: 1.5rem;
+            }
+
+            .vocab-list li {
+                display: block;
+                min-height: max-content;
             }
 
             .vocab-greek {
@@ -1228,7 +1291,8 @@
             }
 
             .recap .ceramic-button,
-            .vocab-row img {
+            .vocab-row img,
+            .recap:has(.recap-cat) .vocab-greek {
                 transition: none;
             }
         }
@@ -1473,11 +1537,12 @@
                 <ellipse cx="96" cy="46" rx="10" ry="15" transform="rotate(25 96 46)"/>
                 <path d="M11 30C8 28 7 23 8 21C11 22 15 26 15 29C15 31 13 31 11 30ZM42 12C40 10 40 5 41 3C44 5 46 8 46 11C46 13 43 14 42 12ZM69 10C69 7 71 3 73 2C74 5 74 8 73 11C72 13 69 13 69 10ZM102 25C104 22 108 19 110 19C110 23 107 27 104 29C101 30 100 28 102 25Z"/>
             </symbol>
-            <symbol id="vocab-track-rabbit" viewBox="0 0 120 108">
-                <path d="M17 49C13 39 15 26 19 16C22 7 28 2 34 3C42 5 42 13 40 21C37 31 39 39 34 48C31 54 21 56 17 49Z"/>
-                <path d="M80 48C76 41 79 32 75 23C70 10 72 2 79 1C87 0 94 9 98 19C102 30 103 43 97 49C92 54 83 54 80 48Z"/>
-                <ellipse cx="52" cy="72" rx="10" ry="13" transform="rotate(-11 52 72)"/>
-                <ellipse cx="68" cy="92" rx="9" ry="11" transform="rotate(15 68 92)"/>
+            <symbol id="vocab-track-rabbit" viewBox="32 0 58 105">
+                <path d="M45 79C42 66 44 55 47 44C50 34 57 30 64 34C74 39 75 52 74 64C73 83 70 98 60 99C52 100 48 90 45 79Z"/>
+                <ellipse cx="44" cy="29" rx="5" ry="9" transform="rotate(-18 44 29)"/>
+                <ellipse cx="55" cy="17" rx="5.5" ry="10" transform="rotate(-12 55 17)"/>
+                <ellipse cx="69" cy="18" rx="5.5" ry="10" transform="rotate(9 69 18)"/>
+                <ellipse cx="81" cy="28" rx="5" ry="8" transform="rotate(16 81 28)"/>
             </symbol>
             <symbol id="vocab-track-chicken" viewBox="0 0 120 108">
                 <path d="M54 57C52 49 54 39 55 28C56 18 58 9 60 5C62 1 66 2 66 7C66 15 64 22 64 30C64 39 62 47 64 55C71 46 79 39 90 32C96 28 102 23 107 22C111 21 112 24 109 27C103 32 96 38 90 42C82 48 75 55 68 65C65 71 64 76 60 79C56 82 51 80 49 75C46 65 38 58 29 52C21 47 12 43 8 39C5 36 6 33 10 34C17 35 26 40 34 44C43 49 48 53 54 57Z"/>
@@ -1534,7 +1599,7 @@
                 <path d="M10 31Q4 27 5 21Q11 23 14 29ZM34 14Q29 8 33 3Q40 7 40 14ZM61 13Q63 6 69 3Q72 10 66 15ZM86 30Q90 23 96 22Q97 28 91 33Z"/>
             </symbol>
             <symbol id="vocab-track-owl" viewBox="0 0 108 100">
-                <path d="M50 46C41 37 34 26 29 13C27 8 21 5 17 9C20 11 20 17 22 22C26 35 34 46 42 53C34 57 25 62 18 70C13 76 12 83 17 88C18 82 22 78 27 75C37 69 43 64 50 61C54 70 60 77 69 85C75 91 82 93 86 88C81 88 77 82 73 78C66 70 61 64 59 56C65 47 73 40 82 34C89 29 93 23 90 17C86 22 81 24 76 27C65 33 57 40 50 46Z"/>
+                <path d="M43 52C34 45 26 33 19 18C17 12 19 7 24 6C25 12 28 16 31 22C37 33 43 40 51 46C58 41 65 34 70 24C73 18 76 13 83 13C84 20 81 26 77 31C71 42 63 50 60 55C62 63 70 66 78 71C83 74 87 79 83 84C79 80 74 78 68 76C60 73 54 68 51 63C45 64 40 69 35 75C31 79 26 82 22 79C25 73 30 68 35 63C38 59 41 56 43 52Z"/>
             </symbol>
             <symbol id="vocab-track-frog" viewBox="0 0 108 100">
                 <path d="M44 76C37 67 29 59 16 50C6 44 6 36 14 36C21 36 27 47 35 50C42 51 34 38 29 26C25 17 28 12 34 13C41 15 40 26 45 38C51 52 50 28 52 18C52 8 56 3 62 5C70 8 64 22 62 34C61 46 63 46 68 37L78 21C83 12 89 12 92 17C96 24 85 31 80 38C71 51 77 52 86 49C96 46 101 49 100 55C99 61 90 62 83 63C74 65 68 73 61 81C54 89 50 86 44 76Z"/>
@@ -1558,6 +1623,55 @@
                 <path d="M52 56C57 54 62 58 62 64C62 71 53 75 48 70C43 65 47 58 52 56Z"/>
                 <path d="M45 53C41 53 36 49 34 45C31 39 32 36 35 36C37 36 39 38 39 41C39 44 47 47 47 50C47 52 46 53 45 53ZM48 46C44 43 42 39 42 34C42 30 44 28 47 29C50 30 48 35 50 38C51 41 53 42 52 44C52 47 50 47 48 46ZM55 44C52 39 52 34 54 29C56 25 59 25 60 27C62 30 57 34 59 38C61 41 60 44 58 45C57 46 56 45 55 44ZM63 47C61 42 64 36 67 33C70 30 73 31 73 34C73 37 69 38 69 42C69 46 67 49 65 49C64 49 64 48 63 47ZM68 52C70 47 75 44 79 44C83 44 84 47 81 49C78 49 76 52 75 54C73 56 69 58 68 55C67 54 68 53 68 52Z"/>
                 <path d="M28 66C22 64 16 68 15 74C18 74 20 70 23 71C21 75 23 81 28 82C34 83 39 77 36 72C35 68 31 66 28 66Z"/>
+            </symbol>
+            <symbol id="vocab-track-lion" viewBox="0 0 120 104">
+                <path d="M29 70C34 62 43 62 48 53C54 44 66 44 72 53C77 62 86 62 91 70C98 81 90 91 81 88C75 86 72 83 68 87C63 92 57 92 52 87C48 83 44 86 39 88C30 91 23 81 29 70Z"/><ellipse cx="22" cy="48" rx="8" ry="12" transform="rotate(-29 22 48)"/><ellipse cx="47" cy="33" rx="9" ry="14" transform="rotate(-12 47 33)"/><ellipse cx="73" cy="33" rx="9" ry="14" transform="rotate(12 73 33)"/><ellipse cx="98" cy="48" rx="8" ry="12" transform="rotate(29 98 48)"/>
+            </symbol>
+            <symbol id="vocab-track-tiger" viewBox="0 0 120 104">
+                <path d="M29 66C36 61 47 60 51 49C54 43 64 42 70 49C75 58 86 61 93 66C101 73 100 85 91 89C83 94 75 84 69 88C63 93 57 94 51 89C45 85 37 93 30 88C21 83 21 73 29 66Z"/><ellipse cx="22" cy="42" rx="9" ry="11" transform="rotate(-32 22 42)"/><ellipse cx="47" cy="27" rx="10" ry="13" transform="rotate(-12 47 27)"/><ellipse cx="75" cy="27" rx="10" ry="13" transform="rotate(14 75 27)"/><ellipse cx="99" cy="43" rx="9" ry="11" transform="rotate(31 99 43)"/>
+            </symbol>
+            <symbol id="vocab-track-elephant" viewBox="0 0 120 104">
+                <path fill-rule="evenodd" d="M60 14C84 13 104 31 106 54C110 77 91 94 62 95C33 97 14 82 14 57C14 33 32 15 60 14ZM38 29C30 32 26 38 26 43C27 47 30 47 33 44L43 34C46 30 43 27 38 29ZM58 23C50 23 46 28 48 32C50 35 54 32 59 32C64 32 68 34 70 30C72 26 66 22 58 23ZM80 28C75 26 73 29 76 33L87 43C91 47 95 43 93 39C90 34 85 30 80 28Z"/>
+            </symbol>
+            <symbol id="vocab-track-monkey" viewBox="0 0 120 104">
+                <path d="M47 48C59 43 69 49 73 59C78 70 74 84 65 93C57 100 44 96 40 87C35 76 41 66 41 58C41 54 43 50 47 48Z"/><path d="M33 59C25 58 15 53 13 46C10 38 16 32 22 34C28 36 29 42 34 45C42 49 41 57 33 59ZM42 43C36 39 31 30 31 23C31 15 35 12 40 15C45 19 43 25 48 34C52 40 48 46 42 43ZM56 39C50 34 48 22 51 14C53 7 59 7 62 13C65 19 61 25 65 33C68 40 62 44 56 39ZM72 42C70 36 72 25 77 18C83 11 89 13 89 19C89 25 83 29 83 37C83 45 76 48 72 42ZM86 53C88 47 96 43 102 43C110 43 111 50 106 54C102 57 98 57 94 61C88 66 83 60 86 53Z"/>
+            </symbol>
+            <symbol id="vocab-track-giraffe" viewBox="0 0 120 104">
+                <path d="M49 10C37 10 24 22 22 41C19 60 24 79 32 87C40 95 53 91 55 80C57 70 52 60 53 49C54 37 58 28 57 19C56 13 54 10 49 10ZM70 10C65 10 63 13 62 19C61 28 65 38 66 50C67 61 62 71 64 80C67 91 80 95 88 87C97 79 102 60 99 41C96 22 82 10 70 10Z"/>
+            </symbol>
+            <symbol id="vocab-track-zebra" viewBox="0 0 120 104">
+                <path fill-rule="evenodd" d="M61 13C86 13 103 29 103 50C103 69 91 84 78 90C67 96 63 84 60 84C55 84 52 96 41 91C27 85 17 70 17 50C17 29 34 13 61 13ZM61 29C42 29 32 38 32 53C32 65 38 73 45 76C51 77 56 66 60 66C65 66 69 77 75 75C84 71 89 64 89 53C89 38 78 29 61 29Z"/>
+            </symbol>
+            <symbol id="vocab-track-crocodile" viewBox="10 6 100 86">
+                <path d="M56 77C46 72 38 59 28 54L16 47C12 44 14 39 19 40L42 49L28 21C26 16 32 12 35 17L53 42L49 13C48 7 55 6 57 12L65 42L74 17C76 11 82 13 81 19L77 46L94 32C99 28 104 33 100 37L84 57C77 65 76 76 68 81C64 84 60 81 56 77Z"/>
+            </symbol>
+            <symbol id="vocab-track-parrot" viewBox="0 0 120 104">
+                <path d="M51 46C45 38 41 29 38 17C36 10 31 8 28 13C25 18 29 31 33 39C36 45 41 51 42 55C35 59 31 63 28 69C25 76 27 81 32 80C36 79 35 74 38 70C42 65 47 63 52 63C57 69 60 73 66 78C71 83 78 84 80 80C81 76 75 75 71 72C65 67 62 61 61 56C70 49 79 40 85 29C90 19 90 12 85 10C80 8 79 15 77 20C71 31 63 41 57 46C55 48 53 48 51 46Z"/>
+            </symbol>
+            <symbol id="vocab-track-hippo" viewBox="0 0 120 104">
+                <path d="M23 66C23 56 36 51 49 51H72C89 51 98 59 98 69C97 81 88 91 72 93C50 97 28 88 23 75C22 72 22 69 23 66Z"/><ellipse cx="25" cy="44" rx="10" ry="13" transform="rotate(-24 25 44)"/><ellipse cx="47" cy="32" rx="11" ry="15" transform="rotate(-8 47 32)"/><ellipse cx="73" cy="32" rx="11" ry="15" transform="rotate(9 73 32)"/><ellipse cx="96" cy="44" rx="10" ry="13" transform="rotate(24 96 44)"/>
+            </symbol>
+            <symbol id="vocab-trail-wave" viewBox="0 0 120 20">
+                <path d="M2 10C12 10 14 4 25 4S39 16 50 16S64 4 75 4S89 16 100 16S110 10 118 10" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-trail-snake" viewBox="0 0 120 20">
+                <path d="M2 11C11 11 14 7.5 23 7.5S35 12.5 44 12.5S57 7.5 67 7.5S80 12.5 90 12.5S104 8 118 9" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-trail-bee" viewBox="0 0 120 22">
+                <path d="M2 16C13 16 18 10 24 7C30 4 35 6 35 10C35 15 27 17 24 13C21 9 27 7 32 10C43 16 50 14 58 7C64 2 72 3 72 8C72 13 64 16 60 12C56 8 63 5 69 8C80 13 89 17 97 11C102 7 109 7 110 11C111 15 104 18 101 15C98 12 109 13 118 9" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-trail-butterfly" viewBox="0 0 120 22">
+                <path d="M2 17C15 17 20 8 31 4C42 0 53 4 52 10C51 17 37 19 31 15C25 11 33 5 42 8C54 12 60 19 71 19C83 19 85 10 93 5C100 1 108 4 108 9C108 14 99 17 94 13C87 8 99 4 107 8C112 10 115 12 118 11" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-trail-ladybug" viewBox="0 0 120 22">
+                <path d="M2 14C12 14 15 9 25 9C34 9 38 15 47 15C55 15 58 9 64 7C70 5 77 9 76 13C75 17 67 19 62 15C58 12 63 8 69 10C81 14 88 17 96 14C104 11 108 8 118 10" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-track-crab" viewBox="9 23 103 59" data-track="right-facing">
+                <path d="M15 66C16 60 26 55 38 57C34 64 24 74 18 73C15 72 14 69 15 66Z M35 47C38 40 51 39 61 41C55 49 45 55 39 53C36 52 34 50 35 47Z M59 37C63 29 76 28 86 32C80 39 69 43 63 42C60 41 58 39 59 37Z M83 43C90 36 99 39 106 44C101 50 92 52 86 49C84 48 82 46 83 43Z"/>
+            </symbol>
+            <symbol id="vocab-track-penguin" viewBox="11 -3 103 98">
+                <path d="M43 86C38 83 36 77 35 69C32 54 25 43 22 33C20 27 25 24 30 28L44 40C49 46 53 34 56 22C58 14 64 12 68 19C72 26 72 34 75 39C82 38 91 26 97 24C102 22 105 27 102 34C95 49 87 60 81 68C75 79 70 88 62 89C56 90 48 90 43 86Z"/>
+                <path d="M22 24C19 23 17 18 18 16C22 17 25 19 26 22C27 24 24 26 22 24ZM60 11C58 8 59 4 62 2C65 4 66 8 64 11C63 12 61 12 60 11ZM99 19C100 15 105 11 108 11C109 15 106 20 103 21C101 22 98 21 99 19Z"/>
             </symbol>
         </defs>
     </svg>
@@ -2025,7 +2139,20 @@
             const greekTitle = document.getElementById('targetGreekDisplay');
             const replayVoice = document.getElementById('replayVoiceBtn');
             const levelRecap = document.getElementById('levelRecap');
+            const recapLevelToken = document.getElementById('recapLevelToken');
             const recapList = document.getElementById('recapVocabList');
+            const recapRightFacingTokens = new Set([
+                'dog', 'cat', 'cow', 'sheep', 'rabbit', 'duck', 'donkey',
+                'fox', 'owl', 'frog', 'deer', 'bat'
+            ]);
+            const recapLeftFacingTokens = new Set([
+                'turtle', 'hedgehog', 'shark', 'whale', 'ladybug'
+            ]);
+            const recapLineTrails = new Map([
+                ['snake', 'snake'],
+                ...['fish', 'dolphin', 'shark', 'octopus', 'whale'].map(id => [id, 'wave']),
+                ...['bee', 'butterfly', 'ladybug'].map(id => [id, id])
+            ]);
             const recapTools = document.getElementById('recapTools');
             const recapPrimary = document.getElementById('recapPrimaryBtn');
             const recapReplay = document.getElementById('recapReplayBtn');
@@ -2036,6 +2163,8 @@
             const levelPanelRow = articleToggle.parentElement;
             const levelActions = audioToggle.parentElement;
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const recapCatSurpriseDuration = 3400; // Duration of the one-shot WebP in milliseconds.
+            let recapCatTimer;
             let wordFade;
             const progressTrack = document.querySelector('.level-panel .lesson-progress');
             const controlsPanel = document.querySelector('.controls-panel');
@@ -2471,6 +2600,8 @@
 
                 document.getElementById('startModal').classList.add('is-hidden');
                 if (!levelRecap.hidden) {
+                    clearTimeout(recapCatTimer);
+                    recapLevelToken.removeAttribute('src');
                     levelPanelRow.insertBefore(articleToggle, levelActions);
                     levelActions.prepend(audioToggle);
                 }
@@ -2479,10 +2610,17 @@
                 spawnNextOrb();
             }
 
+            function recapTokenUrl(id) {
+                return recapRightFacingTokens.has(id)
+                    ? 'assets/recap/right-facing/' + id + '.webp' : ceramicTokenUrl(id);
+            }
+
             function buildVocabRows(list, words) {
                 const rows = document.createDocumentFragment();
                 const speakerIcon = replayVoice.querySelector('svg');
+                const pronunciationFeedbackDuration = 2800;
                 let activePronunciationFeedback;
+                let activeWordHighlight;
 
                 for (const w of words) {
                     const item = document.createElement('li');
@@ -2492,11 +2630,9 @@
                     row.setAttribute('aria-description', 'Play Greek pronunciation');
 
                     const img = document.createElement('img');
-                    img.src = ceramicTokenUrl(w.id);
+                    img.src = recapTokenUrl(w.id);
                     img.alt = '';
-
-                    const term = document.createElement('span');
-                    term.className = 'vocab-term';
+                    img.classList.toggle('recap-face-right', recapLeftFacingTokens.has(w.id));
 
                     const greek = document.createElement('span');
                     greek.lang = 'el';
@@ -2509,7 +2645,6 @@
                     const detail = document.createElement('span');
                     detail.className = 'vocab-detail';
                     detail.textContent = w.ph;
-                    term.append(greek, detail);
 
                     const meaning = document.createElement('span');
                     meaning.className = 'vocab-meaning';
@@ -2523,15 +2658,27 @@
                     gloss.className = 'vocab-gloss';
                     gloss.append(meaning, speaker);
 
-                    row.append(img, term, gloss);
-                    const track = document.getElementById('vocab-track-' + w.id);
+                    row.append(img, greek, detail, gloss);
+                    const lineStyle = recapLineTrails.get(w.id);
+                    const track = document.getElementById(lineStyle ? 'vocab-trail-' + lineStyle : 'vocab-track-' + w.id);
                     const pawPrints = [];
+                    let line;
                     if (track || w.id === 'cat') {
                         const trail = document.createElement('span');
                         trail.className = 'vocab-paw-trail';
                         trail.setAttribute('aria-hidden', 'true');
+                        if (lineStyle) {
+                            line = document.createElementNS(track.namespaceURI, 'svg');
+                            line.classList.add('vocab-trail-line');
+                            line.setAttribute('viewBox', track.getAttribute('viewBox'));
+                            line.setAttribute('preserveAspectRatio', 'none');
+                            line.append(track.firstElementChild.cloneNode(true));
+                            trail.append(line);
+                        } else if (track?.dataset.track) {
+                            trail.dataset.track = track.dataset.track;
+                        }
 
-                        for (let step = 0; step < 6; step++) {
+                        for (let step = 0; !line && step < 6; step++) {
                             const print = document.createElement('span');
                             print.className = 'vocab-paw-print';
                             if (track) {
@@ -2558,9 +2705,25 @@
                     }
 
                     let pawAnimations = [];
+                    let lineAnimation;
                     let pronunciationFeedback;
                     row.addEventListener('click', () => {
-                        if (pawPrints.length) {
+                        blinkRecapCat();
+                        if (recapLevelToken.classList.contains('recap-cat')) {
+                            activeWordHighlight?.cancel();
+                            const highlight = { color: 'var(--recap-word-highlight)' };
+                            activeWordHighlight = greek.animate([highlight, highlight], pronunciationFeedbackDuration);
+                        }
+                        if (line) {
+                            lineAnimation?.cancel();
+                            const drawn = { opacity: 1, strokeDashoffset: 0 };
+                            lineAnimation = line.animate(reducedMotion.matches ? [drawn, drawn] : [
+                                { opacity: 1, strokeDashoffset: 100 },
+                                { ...drawn, offset: 0.4 },
+                                { ...drawn, offset: 0.86 },
+                                { opacity: 0, strokeDashoffset: 0 }
+                            ], 2400);
+                        } else if (pawPrints.length) {
                             pawAnimations.forEach(animation => animation.cancel());
                             pawAnimations = pawPrints.map((print, step) => {
                                 if (reducedMotion.matches) {
@@ -2594,7 +2757,7 @@
                                 { scale: '1.16', offset: 0.125 },
                                 { scale: '1.16', offset: 0.875, easing: 'ease-in-out' },
                                 { scale: '1' }
-                            ], { duration: 2800 });
+                            ], { duration: pronunciationFeedbackDuration });
                             activePronunciationFeedback = pronunciationFeedback;
                         }
                         SoundSystem.speakWord(w, game.includeArticle);
@@ -2606,6 +2769,12 @@
                 list.replaceChildren(rows);
             }
 
+            function blinkRecapCat() {
+                if (levelRecap.hidden || !recapLevelToken.classList.contains('recap-cat') || reducedMotion.matches) return;
+                clearTimeout(recapCatTimer);
+                recapLevelToken.src = 'assets/recap/cat-blink.webp';
+            }
+
             function showLevelRecap(cleared) {
                 const level = currentLevel();
                 const heading = document.getElementById('recapHeading');
@@ -2614,8 +2783,19 @@
                 document.getElementById('recapStatus').textContent =
                     'Level ' + (game.levelIdx + 1) + (cleared ? ' complete!' : ' recap');
                 const jumpSprite = cleared ? matchJumps.get(level.recapToken) : null;
-                document.getElementById('recapLevelToken').src = jumpSprite?.naturalWidth
-                    ? jumpSprite.src : ceramicTokenUrl(level.recapToken);
+                const useJumpSprite = Boolean(jumpSprite?.naturalWidth);
+                const jumpSrc = level.recapToken === 'owl'
+                    ? 'assets/recap/right-facing/owl-jump.webp' : jumpSprite?.src;
+                const showCatReaction = !cleared && game.levelIdx === 0;
+                recapLevelToken.classList.toggle('recap-cat', showCatReaction);
+                recapLevelToken.classList.toggle('recap-face-right', useJumpSprite
+                    ? level.recapToken === 'dolphin' : recapLeftFacingTokens.has(level.recapToken));
+                if (showCatReaction) {
+                    recapLevelToken.src = reducedMotion.matches
+                        ? 'assets/recap/cat-calm.webp' : 'assets/recap/cat-surprised.webp';
+                } else {
+                    recapLevelToken.src = useJumpSprite ? jumpSrc : recapTokenUrl(level.recapToken);
+                }
                 document.getElementById('recapMatches').textContent = game.matches + '/' + MATCHES_PER_LEVEL + ' matches';
                 recapReplay.classList.toggle('recap-retry', !cleared);
                 document.getElementById('recapReplayLabel').textContent = cleared ? 'Replay Level' : 'Play Again';
@@ -2638,6 +2818,11 @@
                 buildVocabRows(recapList, level.words);
                 recapTools.append(articleToggle, audioToggle);
                 levelRecap.hidden = false;
+                if (showCatReaction && !reducedMotion.matches) {
+                    recapCatTimer = setTimeout(() => {
+                        recapLevelToken.src = 'assets/recap/cat-calm.webp';
+                    }, recapCatSurpriseDuration);
+                }
                 recapList.scrollTop = 0;
                 heading.focus({ preventScroll: true });
             }
@@ -3210,6 +3395,7 @@
                 });
 
                 audioToggle.addEventListener('click', () => {
+                    blinkRecapCat();
                     SoundSystem.enabled = !SoundSystem.enabled;
                     audioToggle.setAttribute('aria-pressed', String(SoundSystem.enabled));
                     if (!SoundSystem.enabled) {
