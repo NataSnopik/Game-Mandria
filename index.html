@@ -771,6 +771,11 @@
             display: none;
         }
 
+        .recap-large-mascot {
+            --recap-token-size: clamp(3.125rem, 13.5cqi, 3.375rem);
+            --recap-row-height: max(var(--tap-size), calc(var(--recap-token-size) + 0.4rem));
+        }
+
         .app-shell:has(> .recap:not([hidden])) {
             max-width: 28rem;
         }
@@ -3055,7 +3060,8 @@
                 const tapHeight = parseFloat(getComputedStyle(audioToggle).minHeight);
                 const rows = recapList.childElementCount;
                 const availableHeight = recapList.getBoundingClientRect().height - padding;
-                recapList.classList.toggle('fits-rows', rows > 0 && availableHeight >= rows * tapHeight);
+                const keepLargeTokens = levelRecap.classList.contains('recap-large-mascot');
+                recapList.classList.toggle('fits-rows', !keepLargeTokens && rows > 0 && availableHeight >= rows * tapHeight);
                 updateVocabScrollEdges();
             }
 
