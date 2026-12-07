@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Greek Pop: Animals</title>
     <link rel="preload" href="assets/recap/cat-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
-    <link rel="preload" href="assets/recap/cat-blink.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="assets/recap/cat-calm.webp" as="image" />
+    <link rel="preload" href="assets/recap/cat-eyes-half.webp" as="image" />
+    <link rel="preload" href="assets/recap/cat-eyes-closed.webp" as="image" />
     <link rel="preload" href="assets/recap/owl-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
     <link rel="preload" href="assets/recap/owl-calm.webp" as="image" />
     <link rel="preload" href="assets/recap/owl-eyes-half.webp" as="image" />
@@ -3044,25 +3046,18 @@
             function blinkRecapMascot() {
                 if (levelRecap.hidden || levelRecap.classList.contains('recap-win')) return;
                 const mascot = currentLevel().recapToken;
-                if (!animatedRecapMascots.has(mascot) || (mascot === 'cat' && reducedMotion.matches)) return;
+                if (!animatedRecapMascots.has(mascot)) return;
                 clearTimeout(recapReactionTimer);
-                if (mascot === 'owl') {
-                    blinkRecapOwl();
-                } else {
-                    recapLevelToken.src = 'assets/recap/cat-blink.webp';
-                }
-            }
-
-            function blinkRecapOwl() {
                 // Static poses let each tap restart the blink, even if the browser reuses decoded images.
-                const halfClosed = 'assets/recap/owl-eyes-half.webp';
+                const mascotAsset = 'assets/recap/' + mascot;
+                const halfClosed = mascotAsset + '-eyes-half.webp';
                 recapLevelToken.src = halfClosed;
                 recapReactionTimer = setTimeout(() => {
-                    recapLevelToken.src = 'assets/recap/owl-eyes-closed.webp';
+                    recapLevelToken.src = mascotAsset + '-eyes-closed.webp';
                     recapReactionTimer = setTimeout(() => {
                         recapLevelToken.src = halfClosed;
                         recapReactionTimer = setTimeout(() => {
-                            recapLevelToken.src = 'assets/recap/owl-calm.webp';
+                            recapLevelToken.src = mascotAsset + '-calm.webp';
                         }, 65);
                     }, 180);
                 }, 65);
