@@ -7,7 +7,9 @@
     <link rel="preload" href="assets/recap/cat-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
     <link rel="preload" href="assets/recap/cat-blink.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
     <link rel="preload" href="assets/recap/owl-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
-    <link rel="preload" href="assets/recap/owl-blink.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="assets/recap/owl-calm.webp" as="image" />
+    <link rel="preload" href="assets/recap/owl-eyes-half.webp" as="image" />
+    <link rel="preload" href="assets/recap/owl-eyes-closed.webp" as="image" />
     <link rel="preload" href="assets/recap/owl-flight.webp" as="image" />
     <link rel="preload" href="assets/fonts/nunito-latin-900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/sofia-sans-greek-900.woff2" as="font" type="font/woff2" crossorigin />
@@ -3040,11 +3042,30 @@
             }
 
             function blinkRecapMascot() {
-                if (levelRecap.hidden || levelRecap.classList.contains('recap-win') || reducedMotion.matches) return;
+                if (levelRecap.hidden || levelRecap.classList.contains('recap-win')) return;
                 const mascot = currentLevel().recapToken;
-                if (!animatedRecapMascots.has(mascot)) return;
+                if (!animatedRecapMascots.has(mascot) || (mascot === 'cat' && reducedMotion.matches)) return;
                 clearTimeout(recapReactionTimer);
-                recapLevelToken.src = 'assets/recap/' + mascot + '-blink.webp';
+                if (mascot === 'owl') {
+                    blinkRecapOwl();
+                } else {
+                    recapLevelToken.src = 'assets/recap/cat-blink.webp';
+                }
+            }
+
+            function blinkRecapOwl() {
+                // Static poses let each tap restart the blink, even if the browser reuses decoded images.
+                const halfClosed = 'assets/recap/owl-eyes-half.webp';
+                recapLevelToken.src = halfClosed;
+                recapReactionTimer = setTimeout(() => {
+                    recapLevelToken.src = 'assets/recap/owl-eyes-closed.webp';
+                    recapReactionTimer = setTimeout(() => {
+                        recapLevelToken.src = halfClosed;
+                        recapReactionTimer = setTimeout(() => {
+                            recapLevelToken.src = 'assets/recap/owl-calm.webp';
+                        }, 65);
+                    }, 180);
+                }, 65);
             }
 
             function updateVocabScrollEdges() {
@@ -3702,6 +3723,7 @@
                 });
 
                 articleToggle.addEventListener('click', (e) => {
+                    if (currentLevel().recapToken === 'owl') blinkRecapMascot();
                     game.includeArticle = !game.includeArticle;
                     e.currentTarget.setAttribute('aria-checked', String(game.includeArticle));
                     updateUI();
