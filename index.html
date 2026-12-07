@@ -1,0 +1,3795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Greek Pop: Animals</title>
+    <link rel="preload" href="assets/recap/cat-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="assets/recap/cat-blink.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="assets/fonts/nunito-latin-900.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/sofia-sans-greek-900.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+        @font-face {
+            font-family: "Nunito";
+            src: url("assets/fonts/nunito-latin-400.woff2") format("woff2");
+            font-weight: 400;
+            font-display: block;
+        }
+
+        @font-face {
+            font-family: "Nunito";
+            src: url("assets/fonts/nunito-latin-700.woff2") format("woff2");
+            font-weight: 700;
+            font-display: block;
+        }
+
+        @font-face {
+            font-family: "Nunito";
+            src: url("assets/fonts/nunito-latin-800.woff2") format("woff2");
+            font-weight: 800;
+            font-display: block;
+        }
+
+        @font-face {
+            font-family: "Nunito";
+            src: url("assets/fonts/nunito-latin-900.woff2") format("woff2");
+            font-weight: 900;
+            font-display: block;
+        }
+
+        @font-face {
+            font-family: "Sofia Sans";
+            src: url("assets/fonts/sofia-sans-greek-800.woff2") format("woff2");
+            font-weight: 800;
+            font-display: block;
+            unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+        }
+
+        @font-face {
+            font-family: "Sofia Sans";
+            src: url("assets/fonts/sofia-sans-greek-900.woff2") format("woff2");
+            font-weight: 900;
+            font-display: block;
+            unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+        }
+
+        @font-face {
+            font-family: "Sofia Sans";
+            src: url("assets/fonts/sofia-sans-latin-900.woff2") format("woff2");
+            font-weight: 900;
+            font-display: block;
+            unicode-range: U+0000-00FF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-canvas: #f7eee2;
+            --surface-card: #FFFFFF;
+            --surface-chip: #F2F6FB;
+            --ink-primary: var(--ceramic-ink);
+            --ink-secondary: #6F7A8A;
+            --border-crisp: #DCE4EE;
+            --border-lip: #C3D0E0;
+            --duo-green: #58CC02;
+            --duo-green-lip: #46A302;
+            --ceramic-ink: #17356f;
+            --ceramic-muted: #64503b;
+            --ceramic-ivory: linear-gradient(155deg, #fff8ee, #f1e0cc);
+            --ceramic-recess: #e8cfb9;
+            --ceramic-recess-shadow: #82523547;
+            --ceramic-recess-light: #fff8f1;
+            --ceramic-key-radius: 0.75rem;
+            --playfield-clay: #fa9861;
+        }
+
+        html, body {
+            font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--ink-primary);
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow-x: clip;
+        }
+
+        :lang(el) {
+            font-family: "Sofia Sans", "Nunito", sans-serif;
+        }
+
+        .app-shell {
+            --tap-size: 2.75rem;
+            width: 100%;
+            max-width: min(28rem, var(--game-max-width, 28rem));
+            height: 100%;
+            margin: 0 auto;
+            padding: max(0.85rem, env(safe-area-inset-top))
+                max(0.75rem, env(safe-area-inset-right))
+                max(1.65rem, env(safe-area-inset-bottom))
+                max(0.75rem, env(safe-area-inset-left));
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.5rem;
+            container-type: inline-size;
+        }
+
+        .level-panel,
+        .word-slot,
+        .controls-panel {
+            flex: none;
+            color: var(--ceramic-ink);
+        }
+
+        .level-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.55rem;
+            padding: 0.2rem 0.35rem 0.15rem;
+        }
+
+        .level-panel-row {
+            --level-track-size: clamp(1.125rem, 6vw, 1.625rem);
+            --level-pill-size: calc(var(--level-track-size) + 0.375rem);
+            --header-action-size: var(--level-pill-size);
+            display: grid;
+            grid-template-columns: auto repeat(2, minmax(max-content, 1fr)) auto;
+            /* Keep the header's layout height so the tray retains its position. */
+            grid-template-rows: 0.6875rem var(--level-track-size);
+            row-gap: 0.2rem;
+            align-items: center;
+        }
+
+        .level-stat {
+            display: grid;
+            grid-row: 1 / -1;
+            grid-template-rows: subgrid;
+            align-self: stretch;
+            justify-items: start;
+            align-items: center;
+            min-width: 0;
+            padding-inline: clamp(0.3rem, 2.8cqi, 0.85rem);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .level-stat:first-child {
+            grid-column: 1;
+            padding-inline-start: 0;
+        }
+
+        .match-stat {
+            grid-column: 2;
+        }
+
+        .level-label {
+            color: var(--ceramic-muted);
+            font-size: 0.6875rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .level-value {
+            font-size: 0.9375rem;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        #levelPills {
+            display: flex;
+            gap: clamp(2px, 1cqi, 5px);
+        }
+
+        .level-pill,
+        .ceramic-button {
+            display: grid;
+            place-items: center;
+            padding: 0;
+            border: 1px solid #c39b7e;
+            background: var(--ceramic-ivory);
+            box-shadow: inset 0 1px #fff9, inset 0 -2px #ad765324, 0 2px 3px #55311b25;
+            color: var(--ceramic-ink);
+            font: inherit;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 80ms ease, filter 120ms ease;
+        }
+
+        .level-pill {
+            width: var(--level-pill-size);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            font-size: 0.875rem;
+            border-color: #d3b49a;
+            background: radial-gradient(ellipse at 32% 20%, #fff8ee, #efddc9 80%);
+            color: #724934;
+            box-shadow: inset 0 1px #fff9, 0 1px 2px #7f49211c;
+        }
+
+        .level-pill[aria-pressed="true"] {
+            border-color: #17356f;
+            background: radial-gradient(ellipse at 34% 20%, #457bd0, #254f99 50%, #17356f 86%);
+            box-shadow: inset 0 1px 1px #e6ecfa85, inset 0 -2px 3px #11295e80, 0 1px 2px #26384a4d;
+            color: #fffaf3;
+        }
+
+        .ceramic-button:enabled:hover,
+        .level-pill:enabled:hover {
+            filter: brightness(1.08);
+        }
+
+        .ceramic-button:enabled:active,
+        .level-pill:enabled:active {
+            transform: translateY(2px);
+        }
+
+        .ceramic-button:focus-visible,
+        .level-pill:focus-visible {
+            outline: 2px solid #88502f;
+            outline-offset: 2px;
+        }
+
+        .lesson-progress {
+            height: 0.3125rem;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--ceramic-recess);
+            box-shadow: inset 0 1px 2px var(--ceramic-recess-shadow), 0 1px var(--ceramic-recess-light);
+        }
+
+        .level-panel .lesson-progress {
+            height: 0.4375rem;
+            /* Keep the header height used to size the playfield. */
+            margin: 0.1875rem -0.125rem -0.3125rem;
+        }
+
+        .lesson-progress-fill {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            transition: width 200ms ease;
+        }
+
+        .lesson-progress-fill,
+        .recap-progress [data-result="passed"] {
+            background: linear-gradient(#9ca46a, #7d8751 48%, #677143);
+            box-shadow: inset 0 1px #ede9b85c, inset 0 -1px #41492b55;
+        }
+
+        .word-panel {
+            --word-detail-size: clamp(0.625rem, 2.75vw, 0.75rem);
+            --replay-size: clamp(2.375rem, 11vw, 3rem);
+            --word-gap: clamp(0.35rem, 2.5cqi, 0.75rem);
+            --word-padding: 0.35rem;
+            --word-width: calc(100cqi - var(--replay-size) - var(--word-gap) - 2 * var(--word-padding));
+            /* Allow for the widest Greek word and its article at the same size as the rest. */
+            --word-size: min(2.125rem, var(--word-width) / 9.5);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-rows: minmax(0, 1fr);
+            grid-template-areas: "word replay";
+            align-items: center;
+            gap: var(--word-gap);
+            padding: 0.25rem var(--word-padding);
+            /* Reserve both text lines so new words cannot resize the tray. */
+            block-size: calc(0.5rem + max(var(--replay-size),
+                1.18 * var(--word-size) + 1.25 * var(--word-detail-size) + 0.15rem));
+            transform: translateY(var(--word-offset, 0px));
+        }
+
+        .ceramic-audio {
+            width: clamp(1.875rem, 9.5vw, 2.625rem);
+            aspect-ratio: 1;
+            border-radius: 50%;
+        }
+
+        .ceramic-audio svg {
+            width: 58%;
+            height: 58%;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .level-actions {
+            grid-column: 4;
+            grid-row: 2;
+            display: flex;
+            align-items: center;
+        }
+
+        .level-actions button {
+            width: var(--header-action-size);
+            border-color: transparent;
+            background: transparent;
+            box-shadow: none;
+            color: #554334;
+        }
+
+        .level-actions svg {
+            width: 76%;
+            height: 76%;
+        }
+
+        #pauseToggleBtn.is-paused {
+            border-color: #c79d7d;
+            background: var(--ceramic-ivory);
+        }
+
+        .level-actions button:disabled,
+        .level-pill:disabled {
+            opacity: 0.55;
+            cursor: default;
+        }
+
+        #audioToggleBtn .speaker-mute,
+        #audioToggleBtn[aria-pressed="false"] .speaker-waves {
+            display: none;
+        }
+
+        #audioToggleBtn[aria-pressed="false"] .speaker-mute {
+            display: inline;
+        }
+
+        #pauseToggleBtn .resume-icon,
+        #pauseToggleBtn.is-paused .pause-icon {
+            display: none;
+        }
+
+        #pauseToggleBtn.is-paused .resume-icon {
+            display: inline;
+        }
+
+        .ceramic-audio-clay {
+            border-color: #b97959;
+            background: linear-gradient(165deg, #f1c1a0, #e6a581);
+            box-shadow: inset 0 1px 1px #fff1db9e, 0 1px 3px #7f492126;
+            color: #693b26;
+        }
+
+        #replayVoiceBtn {
+            grid-area: replay;
+            width: var(--replay-size);
+        }
+
+        #replayVoiceBtn svg {
+            width: 56%;
+            height: 56%;
+        }
+
+        #replayVoiceBtn:disabled {
+            cursor: default;
+        }
+
+        #wordCardCenter {
+            grid-area: word;
+            min-width: 0;
+            transition: opacity 160ms ease;
+        }
+
+        #wordCardCenter[data-word] {
+            cursor: pointer;
+        }
+
+        #wordCardCenter.is-between-words {
+            opacity: 0.68;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #wordCardCenter {
+                transition: none;
+            }
+        }
+
+        .target-word {
+            display: flex;
+            align-items: baseline;
+            gap: 0.22em;
+            font-size: var(--word-size);
+            font-weight: 900;
+            line-height: 1.06em;
+        }
+
+        #articleReadout:empty,
+        #targetGreekUppercaseDisplay:empty {
+            display: none;
+        }
+
+        #articleReadout,
+        #targetGreekUppercaseDisplay {
+            color: #775744;
+        }
+
+        #articleReadout {
+            font-size: 0.68em;
+            font-weight: 800;
+        }
+
+        #targetGreekDisplay,
+        #targetGreekUppercaseDisplay,
+        #levelDescription {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #targetGreekDisplay {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #targetGreekUppercaseDisplay,
+        #levelDescription {
+            font-size: var(--word-detail-size);
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        #targetGreekUppercaseDisplay {
+            margin-top: 0.15rem;
+            letter-spacing: 0.075em;
+        }
+
+        #articleToggleBtn {
+            grid-column: 3;
+            border: 0;
+            border-radius: 0.375rem;
+            background: transparent;
+            box-shadow: none;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        #articleToggleBtn:hover .article-control-status {
+            filter: brightness(1.15);
+        }
+
+        #articleToggleBtn:focus-visible {
+            outline: 2px solid #88502f;
+            outline-offset: 2px;
+        }
+
+        .article-control-status {
+            display: grid;
+            align-items: center;
+            width: 1.5rem;
+            height: 0.875rem;
+            padding: 2px;
+            border-radius: 999px;
+            background: var(--ceramic-ink);
+        }
+
+        .article-control-status::before {
+            content: "";
+            justify-self: end;
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 50%;
+            background: #fff8ee;
+        }
+
+        #articleToggleBtn[aria-checked="false"] .article-control-status {
+            background: #8a7260;
+        }
+
+        #articleToggleBtn[aria-checked="false"] .article-control-status::before {
+            justify-self: start;
+        }
+
+        .level-panel button,
+        .word-slot button {
+            touch-action: manipulation;
+        }
+
+        .controls-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: clamp(0.375rem, 2cqi, 0.625rem);
+            padding-inline: 0.35rem;
+        }
+
+        .controls-panel button {
+            border-color: #cb9678;
+            border-radius: var(--ceramic-key-radius);
+            background: linear-gradient(165deg, #f9e6d3, #efd0b6);
+            box-shadow: inset 0 1px 1px #fffaefad, 0 1px 3px #7f49211c;
+        }
+
+        .controls-panel button {
+            min-height: 2.5rem;
+            touch-action: auto;
+            color: #77462f;
+        }
+
+        .controls-panel .ceramic-action-key,
+        .recap-actions :is(.recap-primary, .recap-retry) {
+            min-height: 2.5rem;
+            border-color: #b97959;
+            border-radius: var(--ceramic-key-radius);
+            background: linear-gradient(165deg, #f1c1a0, #e6a581);
+            box-shadow: inset 0 1px 1px #fff1db9e, 0 1px 3px #7f492126;
+            color: #693b26;
+        }
+
+        .controls-panel svg,
+        .recap-primary svg,
+        .recap-retry .recap-replay-arrow {
+            width: 1.375rem;
+            height: 1.375rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        @container (max-width: 18rem) {
+            .level-panel,
+            .controls-panel {
+                padding-inline: 0.25rem;
+            }
+
+            .level-panel-row {
+                --level-track-size: 1.25rem;
+                --level-pill-size: 1.625rem;
+                grid-template-rows: repeat(2, var(--level-track-size));
+                row-gap: 1px;
+            }
+
+            .level-stat {
+                padding-inline: 3px;
+            }
+
+            .level-label {
+                font-size: 0.625rem;
+            }
+
+            .word-panel {
+                --word-padding: 0.25rem;
+                --replay-size: 2rem;
+                block-size: 4.32rem;
+            }
+
+            #targetGreekUppercaseDisplay,
+            #levelDescription {
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        @container (max-width: 16rem) {
+            .level-panel-row {
+                --level-pill-size: clamp(1.25rem, 11cqi, 1.625rem);
+                --header-action-size: clamp(1.375rem, 11cqi, 1.625rem);
+                grid-template-columns: minmax(max-content, 1fr) auto;
+                grid-template-areas: "levels audio" "matches article";
+            }
+
+            .level-panel-row > .level-stat {
+                display: flex;
+                align-items: center;
+                gap: 0.375rem;
+                height: var(--level-track-size);
+            }
+
+            .level-selector {
+                grid-area: levels;
+            }
+
+            .level-selector > .level-label {
+                display: none;
+            }
+
+            #levelPills {
+                gap: 1.5px;
+            }
+
+            .match-stat {
+                grid-area: matches;
+                padding-inline-start: 0;
+            }
+
+            .match-stat > .level-label {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+            }
+
+            #articleToggleBtn {
+                grid-area: article;
+                justify-content: flex-end;
+                padding-inline: 0 0.25rem;
+            }
+
+            .article-control-status {
+                flex: none;
+            }
+
+            .level-actions {
+                grid-area: audio;
+                justify-content: flex-end;
+            }
+        }
+
+        .board-host {
+            --tray-spacing: calc(clamp(0.53125rem, 2.5vw, 1.1875rem) + 2px);
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 14rem;
+            /* The clay tray casts a slightly deeper shadow below its rim. */
+            margin-block: calc(var(--tray-spacing) - 0.1875rem) calc(var(--tray-spacing) + 0.1875rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .board-frame {
+            position: relative;
+            width: 100%;
+            transform: translateY(var(--tray-offset, 0px));
+        }
+
+        .board-art {
+            position: absolute;
+            inset: 2px 2px 4px;
+            border-radius: 10.35% / 6.47%;
+            background: var(--playfield-clay);
+            pointer-events: none;
+        }
+
+        .board-art::before {
+            content: "";
+            position: absolute;
+            /* Extend the illustration from its inner well (812 × 1298) to its full viewBox. */
+            inset: -3.775% -6.281%;
+            background: url("assets/orange-playfield.svg") center / 100% 100% no-repeat;
+        }
+
+        #gameCanvas {
+            position: relative;
+            display: block;
+            width: 100%;
+            border: 2px solid transparent;
+            border-bottom-width: 4px;
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        .modal-sheet {
+            position: absolute;
+            inset: 0;
+            background-color: var(--surface-card);
+            border: 2px solid var(--border-crisp);
+            border-bottom: 4px solid var(--border-lip);
+            border-radius: 1rem;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: safe center;
+            padding: 1rem;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .modal-sheet button {
+            min-height: var(--tap-size);
+            font-family: inherit;
+        }
+
+        .modal-sheet h1 {
+            font-size: 1.25rem;
+        }
+
+        .modal-sheet h2 {
+            font-size: 1.125rem;
+        }
+
+        .modal-copy {
+            max-width: 20rem;
+            margin: 0.25rem 0 0.5rem;
+            color: var(--ink-secondary);
+            font-size: 0.75rem;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        #startModal .modal-copy {
+            margin-bottom: 1rem;
+        }
+
+        .start-icon {
+            display: grid;
+            flex: none;
+            place-items: center;
+            width: 4rem;
+            height: 4rem;
+            margin-bottom: 0.625rem;
+            border: 2px solid var(--border-crisp);
+            border-bottom-width: 4px;
+            border-radius: 1rem;
+            background: var(--surface-chip);
+        }
+
+        .start-icon img {
+            width: 2.75rem;
+            height: 2.75rem;
+            object-fit: contain;
+        }
+
+        .modal-actions {
+            display: grid;
+            flex: none;
+            gap: 0.5rem;
+            width: 100%;
+            max-width: 21rem;
+        }
+
+        #startModal .modal-actions {
+            max-width: 18.5rem;
+        }
+
+        .modal-actions button {
+            padding: 0.5rem;
+            cursor: pointer;
+        }
+
+        .recap {
+            --recap-list-inset: 3px;
+            --recap-gloss-end-padding: 0.25rem;
+            --recap-speaker-width: clamp(1.625rem, 8cqi, 2rem);
+            --recap-token-size: clamp(2.875rem, 13.5cqi, 3.375rem);
+            --recap-row-height: max(var(--tap-size), calc(var(--recap-token-size) + 0.5rem));
+            --recap-pill-radius: 999px;
+            --recap-inline-padding: clamp(0.5rem, 3.75cqi, 1rem);
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            gap: 0.6rem;
+            padding-inline: var(--recap-inline-padding);
+            color: var(--ceramic-ink);
+        }
+
+        .recap[hidden],
+        .recap button[hidden] {
+            display: none;
+        }
+
+        .app-shell:has(> .recap:not([hidden])) {
+            max-width: 28rem;
+        }
+
+        .app-shell:has(> .recap:not([hidden])) :is(
+            .level-panel, .word-slot, .board-host, .controls-panel
+        ) {
+            display: none;
+        }
+
+        .recap-header {
+            position: relative;
+            isolation: isolate;
+            container: recap-tray / inline-size;
+            justify-self: center;
+            width: calc(100% + 2 * var(--recap-inline-padding));
+        }
+
+        .recap-header::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            --tray-corner-size: 2.25rem;
+            /* Offset the transparent side margin within each 135-unit slice. */
+            inset: -0.375rem calc(-1 * var(--tray-corner-size) * 29 / 135);
+            border-image: url("assets/recap/terracotta-tray.svg") 135 fill / var(--tray-corner-size) stretch;
+            pointer-events: none;
+        }
+
+        .recap-header-content {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            grid-template-areas: "animal status" "animal title";
+            grid-template-rows: auto 1fr;
+            align-items: center;
+            column-gap: clamp(0.35rem, 3cqi, 0.75rem);
+            padding: 0.6rem clamp(0.85rem, 5cqi, 1.4rem);
+        }
+
+        .recap-has-cat .recap-header-content {
+            column-gap: clamp(0.85rem, 4.5cqi, 1.15rem);
+            padding-block: 0.85rem;
+        }
+
+        .recap-status {
+            display: flex;
+            grid-area: status;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            color: #512e1b;
+            font-size: clamp(0.8rem, 4cqi, 0.9rem);
+            font-weight: 900;
+            line-height: 1.15;
+        }
+
+        .recap-win #recapStatus {
+            color: var(--ceramic-ink);
+        }
+
+        .recap-tools {
+            display: flex;
+            flex: none;
+            align-items: center;
+        }
+
+        .recap-tools #articleToggleBtn {
+            display: grid;
+            grid-area: auto;
+            grid-template: none;
+            grid-auto-flow: column;
+            place-content: center;
+            place-items: center;
+            gap: 0.35rem;
+            min-width: var(--tap-size);
+            min-height: var(--tap-size);
+            padding: 0 0.2rem;
+        }
+
+        .recap-tools #audioToggleBtn {
+            width: var(--tap-size);
+            min-height: var(--tap-size);
+            border-color: transparent;
+            background: transparent;
+            box-shadow: none;
+            color: #512e1b;
+        }
+
+        .recap-tools #audioToggleBtn svg {
+            width: 52%;
+            height: 52%;
+        }
+
+        .recap-tools #articleToggleBtn .level-label {
+            color: #512e1b;
+        }
+
+        .recap-tools #articleToggleBtn .article-control-status {
+            background: #254f9c;
+            outline: 1px solid #264780;
+        }
+
+        .recap-tools #articleToggleBtn[aria-checked="false"] .article-control-status {
+            background: #ce6b40;
+            outline: none;
+            box-shadow: inset 0 1px 2px #893c237d, 0 1px 0 #ffc196;
+        }
+
+        .recap-tools #articleToggleBtn[aria-checked="false"] .article-control-status::before {
+            background: linear-gradient(155deg, #fff5e3, #f3d9b8);
+            box-shadow: 0 1px 2px #813a25a8;
+        }
+
+        .recap-title {
+            display: contents;
+        }
+
+        .recap-title > div {
+            grid-area: title;
+            min-width: 0;
+            margin-block-start: -0.3rem;
+            text-align: start;
+        }
+
+        .recap-title img {
+            grid-area: animal;
+            width: clamp(2.2rem, 23cqi, 5.25rem);
+            height: clamp(2.5rem, 24cqi, 5.25rem);
+            object-fit: contain;
+        }
+
+        .recap-has-cat .recap-title img {
+            width: calc(0.8 * clamp(4.75rem, 29cqi, 6.35rem));
+            height: clamp(4.75rem, 29cqi, 6.35rem);
+            scale: 1.1;
+        }
+
+        .recap-win .recap-title img {
+            transform-origin: center bottom;
+            animation: recap-victory-hop 560ms both;
+        }
+
+        .recap-win.recap-has-cat .recap-title img {
+            align-self: end;
+            scale: 1.24;
+            translate: 0 1.15rem;
+        }
+
+        .recap-win .recap-title img[src$="/cat-jump.png"] {
+            filter: saturate(1.7) contrast(1.14) hue-rotate(-9deg) brightness(0.91);
+        }
+
+        @keyframes recap-victory-hop {
+            0%, 100% { transform: none; }
+            12% { transform: scale(1.03, 0.94); animation-timing-function: ease-out; }
+            43% { transform: translateY(-0.7rem); animation-timing-function: ease-in; }
+            76% { transform: scale(1.03, 0.95); animation-timing-function: ease-out; }
+        }
+
+        .recap-title h2 {
+            font-family: "Sofia Sans", "Nunito", sans-serif;
+            font-size: clamp(1.05rem, 9.5cqi, 2rem);
+            font-weight: 900;
+            line-height: 1.1;
+            text-wrap: balance;
+            overflow-wrap: anywhere;
+        }
+
+        .recap-header h2:focus {
+            outline: none;
+        }
+
+        .recap-matches {
+            margin-top: 0.26rem;
+            color: #512e1b;
+            font-size: clamp(0.7rem, 4cqi, 0.8rem);
+            font-weight: 700;
+        }
+
+        @container recap-tray (max-width: 22rem) {
+            .recap-header-content {
+                padding-inline: clamp(0.75rem, 4.5cqi, 1.15rem);
+            }
+
+            .recap-status {
+                gap: 0.25rem;
+            }
+
+            .recap-title img {
+                width: 2.85rem;
+                height: 2.75rem;
+            }
+
+            .recap-title h2 {
+                font-size: clamp(1.15rem, 8.2cqi, 1.65rem);
+            }
+        }
+
+        @container recap-tray (max-width: 17rem) {
+            .recap-status #recapStatus {
+                font-size: 0.7rem;
+            }
+        }
+
+        @container recap-tray (max-width: 16rem) {
+            .recap-header-content,
+            .recap-has-cat .recap-header-content {
+                grid-template-columns: auto minmax(0, 1fr) var(--tap-size);
+                grid-template-rows: auto 1fr;
+                grid-template-areas:
+                    "animal status tools"
+                    "animal title tools";
+                align-items: center;
+                column-gap: 0.45rem;
+                padding-inline: 0.85rem;
+            }
+
+            .recap-status {
+                display: contents;
+            }
+
+            .recap-status #recapStatus {
+                grid-area: status;
+                font-size: clamp(0.7rem, 5cqi, 0.85rem);
+            }
+
+            .recap-title h2 {
+                font-size: clamp(1rem, 8cqi, 1.35rem);
+            }
+
+            .recap-title img {
+                width: 2rem;
+                height: 2.15rem;
+            }
+
+            .recap-has-cat .recap-title img {
+                width: clamp(2.4rem, 25cqi, 3.8rem);
+                height: clamp(2.6rem, 26cqi, 4rem);
+            }
+
+            .recap-matches {
+                margin-top: 0.16rem;
+                font-size: clamp(0.62rem, 4.3cqi, 0.75rem);
+            }
+
+            .recap-tools {
+                grid-area: tools;
+                display: grid;
+            }
+
+            .recap-tools #articleToggleBtn {
+                grid-auto-flow: row;
+                gap: 0.12rem;
+            }
+        }
+
+        @container recap-tray (max-width: 10.5rem) {
+            .recap-header-content,
+            .recap-has-cat .recap-header-content {
+                grid-template-areas: "status" "tools" "animal" "title";
+                grid-template-columns: minmax(0, 1fr);
+                padding-inline: 0.6rem;
+            }
+
+            .recap-title img {
+                justify-self: center;
+            }
+
+            .recap-tools {
+                display: flex;
+                justify-content: center;
+            }
+
+            .recap-tools #articleToggleBtn {
+                grid-auto-flow: column;
+                gap: 0.2rem;
+            }
+        }
+
+        .vocab-list {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: var(--recap-list-inset);
+            padding-block-start: 0.625rem;
+            padding-block-end: 0.5rem;
+            list-style: none;
+            overflow-y: auto;
+            overscroll-behavior-y: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #aa7a60 transparent;
+        }
+
+        .vocab-list:is(.has-words-above, .has-words-below) {
+            mask-image: linear-gradient(to bottom,
+                transparent, #000 var(--vocab-fade-top, 0px),
+                #000 calc(100% - var(--vocab-fade-bottom, 0px)), transparent);
+        }
+
+        .vocab-list.has-words-above {
+            --vocab-fade-top: 0.85rem;
+        }
+
+        .vocab-list.has-words-below {
+            --vocab-fade-bottom: 1.35rem;
+        }
+
+        .vocab-list li {
+            display: grid;
+            align-items: center;
+            flex: 1 0 auto;
+            min-height: calc(var(--tap-size) + 1px);
+        }
+
+        .vocab-row {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-areas: "token word gloss";
+            align-content: center;
+            align-items: center;
+            column-gap: 0.3rem;
+            width: 100%;
+            min-height: var(--recap-row-height);
+            padding: 0 0 0 0.25rem;
+            border: 0;
+            border-radius: var(--recap-pill-radius);
+            background: transparent;
+            box-shadow: none;
+            text-align: start;
+            touch-action: manipulation;
+        }
+
+        .vocab-row:enabled:hover {
+            filter: none;
+        }
+
+        .vocab-row:enabled:active {
+            transform: none;
+        }
+
+        .vocab-row:enabled:hover .vocab-gloss::before {
+            content: '';
+            position: absolute;
+            inset-inline: 0;
+            inset-block-start: 50%;
+            block-size: 2.25rem;
+            translate: 0 -50%;
+            z-index: -1;
+            border-radius: inherit;
+            background: linear-gradient(180deg, #fff 48%, #fbf2e9);
+            box-shadow: inset 0 1px 1px #fff, inset 0 -1px #cc9b771f, 0 1px 2px #7f49211c;
+        }
+
+        .vocab-row:focus-visible {
+            outline-offset: 1px;
+        }
+
+        .vocab-row img {
+            grid-area: token;
+            width: var(--recap-token-size);
+            aspect-ratio: 1;
+            object-fit: contain;
+            transition: transform 230ms ease-in-out;
+        }
+
+        .vocab-word {
+            grid-area: word;
+            min-width: 0;
+            /* Leave room for the token when hover and pronunciation scales overlap. */
+            margin-inline-start: 0.375rem;
+        }
+
+        .recap img.recap-face-right {
+            rotate: y 180deg;
+        }
+
+        @media (hover: hover) {
+            .vocab-row:enabled img:hover {
+                transform: scale(1.13);
+            }
+        }
+
+        .vocab-greek,
+        .vocab-detail {
+            display: block;
+            justify-self: stretch;
+            min-width: 0;
+            line-height: 1.18;
+            overflow-wrap: anywhere;
+        }
+
+        .vocab-greek {
+            font-size: clamp(0.875rem, 4.2cqi, 1.0625rem);
+        }
+
+        .vocab-article {
+            color: #775744;
+            font-size: 0.8em;
+            font-weight: 800;
+        }
+
+        .app-shell:has(#articleToggleBtn[aria-checked="false"]) .vocab-article {
+            display: none;
+        }
+
+        .vocab-detail {
+            margin-top: 0.12rem;
+            color: var(--ceramic-muted);
+            font-size: clamp(0.6875rem, 3.2cqi, 0.8125rem);
+            font-weight: 700;
+        }
+
+        .vocab-row:has(.vocab-paw-trail) {
+            grid-template-columns: auto minmax(0, max-content) minmax(var(--recap-trail-min, 2.15rem), 1fr) auto;
+            grid-template-areas: "token word track gloss";
+        }
+
+        .vocab-paw-trail {
+            display: flex;
+            grid-area: track;
+            justify-self: stretch;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.1rem;
+            min-width: 0;
+            min-height: 1.625rem;
+            padding-inline: 0.125rem;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .vocab-paw-print {
+            position: relative;
+            flex: 0 1 1em;
+            min-width: 0;
+            aspect-ratio: 1;
+            font-size: clamp(0.6875rem, 4.5cqi, 1rem);
+            opacity: 0;
+            translate: 0 23%;
+            rotate: 98deg;
+        }
+
+        .vocab-paw-print > span,
+        .vocab-cat-print::after {
+            position: absolute;
+            background: var(--ceramic-recess);
+            box-shadow: inset 1px 0 1.25px var(--ceramic-recess-shadow), 0.85px 0 var(--ceramic-recess-light);
+        }
+
+        .vocab-paw-print > span {
+            top: 4%;
+            left: 25%;
+            width: 23%;
+            height: 30%;
+            border-radius: 50%;
+        }
+
+        .vocab-paw-print > span:nth-child(3) {
+            left: 52%;
+        }
+
+        .vocab-paw-print > span:is(:first-child, :last-child) {
+            top: 25%;
+        }
+
+        .vocab-paw-print > span:first-child {
+            left: 2%;
+        }
+
+        .vocab-paw-print > span:last-child {
+            left: 75%;
+        }
+
+        .vocab-cat-print::after {
+            content: '';
+            inset: 45% 21% 8%;
+            border-radius: 55% 55% 40% 40% / 73% 73% 34% 34%;
+        }
+
+        .vocab-paw-print > svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            fill: var(--ceramic-recess);
+        }
+
+        .vocab-paw-print:nth-child(odd) {
+            translate: 0 -23%;
+            rotate: 82deg;
+            transform: scaleX(-1);
+        }
+
+        .vocab-paw-print:last-child {
+            translate: none;
+        }
+
+        .vocab-paw-trail[data-track="right-facing"] .vocab-paw-print {
+            rotate: none;
+        }
+
+        .vocab-paw-trail[data-track="right-facing"] .vocab-paw-print:nth-child(odd) {
+            transform: scaleY(-1);
+        }
+
+        .vocab-trail-line {
+            display: block;
+            width: 100%;
+            height: 1.25rem;
+            opacity: 0;
+            fill: none;
+            stroke: var(--ceramic-recess);
+            stroke-width: 2.25;
+            stroke-linecap: round;
+            stroke-dasharray: 100 101;
+            stroke-dashoffset: 100;
+            filter: drop-shadow(0 1px 0 var(--ceramic-recess-light));
+        }
+
+        .vocab-gloss {
+            grid-area: gloss;
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            block-size: 1rem;
+            gap: 0.45rem;
+            padding-inline: 0.75rem var(--recap-gloss-end-padding);
+            border-radius: var(--recap-pill-radius);
+        }
+
+        .vocab-meaning {
+            color: var(--ceramic-muted);
+            font-size: clamp(0.6875rem, 3.2cqi, 0.8125rem);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .vocab-speaker {
+            display: grid;
+            place-items: center;
+            width: var(--recap-speaker-width);
+            color: #88502f;
+        }
+
+        .recap-actions {
+            --recap-progress-inset: calc(var(--recap-gloss-end-padding) + var(--recap-speaker-width) * 0.273);
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            grid-template-rows: 1.5rem auto;
+            grid-template-areas: ". ." "action progress";
+            align-items: center;
+            gap: 0.125rem 0.375rem;
+            padding-inline: var(--recap-list-inset)
+                calc(var(--recap-list-inset) + var(--recap-list-scrollbar, 0px));
+        }
+
+        .recap-progress {
+            display: grid;
+            grid-area: progress;
+            justify-self: end;
+            width: 4.5rem;
+            /* Match the visible speaker stroke, including the space inside its SVG. */
+            margin-inline-end: var(--recap-progress-inset);
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(0, 1fr);
+            gap: 0.25rem;
+        }
+
+        .recap-progress [data-result="failed"] {
+            background: linear-gradient(#f0955c, #d86d37);
+        }
+
+        .recap-win .recap-actions {
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas: "replay ." "progress action";
+        }
+
+        .recap-win .recap-progress {
+            justify-self: start;
+            margin-inline: calc(var(--recap-progress-inset) + var(--recap-list-scrollbar, 0px)) 0;
+        }
+
+        .recap-win .recap-replay {
+            grid-area: replay;
+            justify-self: start;
+            align-self: stretch;
+        }
+
+        .recap-win .recap-primary {
+            justify-self: end;
+        }
+
+        .recap-actions .recap-replay:not(.recap-retry) {
+            padding: 0;
+            border-radius: 0.6rem;
+            font-size: clamp(0.75rem, 3.5cqi, 0.9375rem);
+            font-weight: 700;
+            line-height: 1.15;
+            touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            gap: 0.36rem;
+            border-color: transparent;
+            background: transparent;
+            box-shadow: none;
+            color: var(--ceramic-muted);
+        }
+
+        .recap-actions .recap-replay:not(.recap-retry):enabled:hover {
+            color: var(--ceramic-ink);
+            text-decoration: underline;
+        }
+
+        .recap-replay-play {
+            flex: none;
+            width: 0.85rem;
+            height: 0.85rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .recap-replay-arrow,
+        .recap-retry .recap-replay-play {
+            display: none;
+        }
+
+        .recap-actions :is(.recap-primary, .recap-retry) {
+            display: flex;
+            grid-area: action;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            width: min(8.5rem, 52cqi);
+            max-width: 100%;
+            padding: 0.2rem 0.3rem;
+            font-size: 0.825rem;
+            font-weight: 850;
+            line-height: 1.15;
+            touch-action: manipulation;
+        }
+
+        .recap-primary svg,
+        .recap-retry .recap-replay-arrow {
+            display: block;
+            flex: none;
+        }
+
+        @container (max-width: 20.5rem) {
+            .recap {
+                --recap-speaker-width: 1.45rem;
+            }
+
+            .vocab-gloss {
+                gap: 0.3rem;
+                padding-inline-start: 0.25rem;
+            }
+
+            .recap-actions {
+                column-gap: 0.25rem;
+            }
+        }
+
+        .vocab-list.fits-rows {
+            container-type: size;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-auto-rows: minmax(var(--tap-size), 1fr);
+        }
+
+        .vocab-list.fits-rows li {
+            min-height: 0;
+        }
+
+        .vocab-list.fits-rows .vocab-row {
+            min-height: var(--tap-size);
+            height: 100%;
+        }
+
+        .vocab-list.fits-rows .vocab-row img {
+            /* Leave room for the circle to enlarge on pronunciation. */
+            width: clamp(2.25rem, calc(100cqb / var(--recap-word-count) - 0.45rem), var(--recap-token-size));
+        }
+
+        @media (min-width: 48rem) {
+            .recap-header-content {
+                padding-inline: 1.4rem;
+            }
+
+            .recap-title img {
+                width: 3.5rem;
+                height: 3.5rem;
+            }
+
+            .recap-title h2 {
+                font-size: clamp(1.35rem, 7.5cqi, 1.8rem);
+            }
+
+            .recap-has-cat .recap-title img {
+                width: 4.4rem;
+                height: 5.5rem;
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 34rem) and (min-width: 35rem) {
+            .app-shell:has(> .recap:not([hidden])) {
+                max-width: 42rem;
+                padding-block-end: max(0.625rem, env(safe-area-inset-bottom));
+            }
+
+            .recap {
+                --recap-speaker-width: 1.55rem;
+                gap: 0.5rem;
+            }
+
+            .vocab-list {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-auto-rows: max-content;
+                align-content: start;
+                column-gap: 1.5rem;
+            }
+
+            .vocab-list li {
+                display: block;
+                min-height: max-content;
+            }
+
+            .vocab-greek {
+                font-size: clamp(0.875rem, 2.4cqi, 1rem);
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 34rem) and (35rem <= width <= 40rem) {
+            .recap {
+                --recap-speaker-width: 1.25rem;
+                --recap-trail-min: 1.65rem;
+                gap: 0.3rem;
+            }
+
+            .vocab-list {
+                column-gap: 0.85rem;
+            }
+
+            .vocab-gloss {
+                gap: 0.25rem;
+                padding-inline-start: 0.25rem;
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 26.25rem) and (min-width: 35rem) {
+            .recap-header-content {
+                padding-inline: 1.5rem;
+            }
+
+            .recap-has-cat .recap-title img {
+                width: 3.2rem;
+                height: 4rem;
+            }
+
+            .recap-title img {
+                width: 2.75rem;
+                height: 2.75rem;
+            }
+
+            .recap-title h2 {
+                font-size: clamp(1.2rem, 5cqi, 1.65rem);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .recap-win .recap-title img {
+                animation: none;
+            }
+
+            .recap .ceramic-button,
+            .vocab-row img {
+                transition: none;
+            }
+        }
+
+        .modal-sheet.is-hidden {
+            display: none;
+        }
+
+        .board-host:has(> .modal-sheet:not(.is-hidden)) > .board-frame {
+            visibility: hidden;
+        }
+
+        .pause-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 0.55rem 1rem;
+            border: 1px solid #bc8767;
+            border-radius: 0.75rem;
+            background: var(--ceramic-ivory);
+            box-shadow: inset 0 1px #fff9, 0 3px 8px #55311b35;
+            color: var(--ceramic-ink);
+            font-weight: 900;
+            pointer-events: none;
+        }
+
+        .duo-btn-green {
+            background-color: var(--duo-green);
+            border: 2px solid var(--duo-green);
+            border-bottom: 4px solid var(--duo-green-lip);
+            border-radius: 1rem;
+            color: #17330c;
+            font-weight: 900;
+            transition: transform 0.06s ease, filter 0.08s ease;
+        }
+
+        .duo-btn-green:hover {
+            filter: brightness(1.03);
+        }
+
+        .duo-btn-green:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .controls-panel button:disabled {
+            opacity: 0.55;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Levels, match progress and audio controls -->
+        <header class="level-panel">
+            <div class="level-panel-row">
+                <div class="level-stat level-selector">
+                    <span class="level-label">Level</span>
+                    <div id="levelPills" role="group" aria-label="Select Level">
+                        <button type="button" data-level="0" class="level-pill" aria-pressed="true">1</button>
+                        <button type="button" data-level="1" class="level-pill" aria-pressed="false">2</button>
+                        <button type="button" data-level="2" class="level-pill" aria-pressed="false">3</button>
+                        <button type="button" data-level="3" class="level-pill" aria-pressed="false">4</button>
+                    </div>
+                </div>
+
+                <div class="level-stat match-stat">
+                    <span class="level-label">Matches</span>
+                    <span id="matchesCounter" class="level-value">0/15</span>
+                </div>
+
+                <button
+                    id="articleToggleBtn"
+                    type="button"
+                    class="level-stat"
+                    role="switch"
+                    aria-checked="false"
+                    title="Include the Greek article in text and speech"
+                >
+                    <span class="level-label">Article</span>
+                    <span class="article-control-status" aria-hidden="true"></span>
+                </button>
+
+                <div class="level-actions">
+                    <button
+                        id="audioToggleBtn"
+                        type="button"
+                        class="ceramic-button ceramic-audio"
+                        aria-label="Toggle Audio"
+                        aria-pressed="true"
+                        title="Mute / Unmute"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 9h4l5-4v14l-5-4H3z" />
+                            <path class="speaker-waves" d="M15.5 9a4.5 4.5 0 0 1 0 6m2.8-8.5a8 8 0 0 1 0 11" />
+                            <path class="speaker-mute" d="m16 10 5 5m0-5-5 5" />
+                        </svg>
+                    </button>
+                    <button id="pauseToggleBtn" type="button" class="ceramic-button ceramic-audio" aria-label="Pause game" title="Pause game" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path class="pause-icon" d="M9 5v14m6-14v14" />
+                            <path class="resume-icon" d="m9 5 10 7-10 7z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lesson Progress Bar -->
+            <div class="lesson-progress">
+                <div id="matchProgressBar" class="lesson-progress-fill"></div>
+            </div>
+        </header>
+
+        <!-- Active Greek Target Word Card -->
+        <section class="word-slot" aria-label="Target Greek Word">
+            <div class="word-panel">
+                <button
+                    id="replayVoiceBtn"
+                    type="button"
+                    class="ceramic-button ceramic-audio ceramic-audio-clay"
+                    aria-label="Pronounce Target Word"
+                    title="Pronounce"
+                    disabled
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 9h4l5-4v14l-5-4H3zM15.5 9a4.5 4.5 0 0 1 0 6m2.8-8.5a8 8 0 0 1 0 11" />
+                    </svg>
+                </button>
+
+                <div id="wordCardCenter">
+                    <div class="target-word">
+                        <span id="articleReadout" lang="el"></span>
+                        <div id="targetGreekDisplay">
+                            Greek Pop
+                        </div>
+                    </div>
+                    <div id="targetGreekUppercaseDisplay" lang="el"></div>
+                    <div id="levelDescription">
+                        40 Greek Animals · 4 Levels
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5x8 Playfield Host -->
+        <main id="boardHost" class="board-host">
+            <div class="board-frame">
+                <div class="board-art" aria-hidden="true"></div>
+                <canvas id="gameCanvas"></canvas>
+                <div id="pauseIndicator" class="pause-indicator" role="status" hidden>Paused</div>
+            </div>
+
+            <!-- Start Overlay -->
+            <div id="startModal" class="modal-sheet">
+                <div class="start-icon">
+                    <img
+                        id="startOwlIcon"
+                        src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f989.png"
+                        alt="Greek Owl"
+                        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f989.svg';"
+                    />
+                </div>
+                <h1>Greek Pop: Animals</h1>
+                <p id="startLevelSubtitle" class="modal-copy">
+                    Match <strong>15</strong> Greek animal words per level and pop chains of <strong>3+</strong>!
+                </p>
+
+                <div class="modal-actions">
+                    <button id="startGameBtn" type="button" class="duo-btn-green">
+                        Play Level 1
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <main id="levelRecap" class="recap" aria-labelledby="recapHeading" hidden>
+            <header class="recap-header">
+                <div class="recap-header-content">
+                    <div class="recap-status">
+                        <p id="recapStatus"></p>
+                        <div id="recapTools" class="recap-tools"></div>
+                    </div>
+                    <div class="recap-title">
+                        <img id="recapLevelToken" alt="">
+                        <div>
+                            <h2 id="recapHeading" tabindex="-1" aria-describedby="recapStatus recapMatches"></h2>
+                            <p id="recapMatches" class="recap-matches"></p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <ul id="recapVocabList" class="vocab-list" role="list" aria-label="Level vocabulary"></ul>
+
+            <div class="recap-actions">
+                <button id="recapReplayBtn" type="button" class="ceramic-button recap-replay">
+                    <svg class="recap-replay-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7z" /></svg>
+                    <svg class="recap-replay-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 5v5h5" /></svg>
+                    <span id="recapReplayLabel">Replay Level</span>
+                </button>
+                <button id="recapPrimaryBtn" type="button" class="ceramic-button recap-primary">
+                    <span id="recapActionLabel"></span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                </button>
+                <div id="recapProgress" class="recap-progress" role="img"></div>
+            </div>
+        </main>
+
+        <!-- Bottom Tactile Controls -->
+        <footer class="controls-panel">
+            <button id="leftBtn" type="button" class="ceramic-button" aria-label="Move Left">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m11.75 5-5 5 5 5" /></svg>
+            </button>
+            <button id="fastDropBtn" type="button" class="ceramic-button ceramic-action-key" aria-label="Fast Drop">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 6 5 5 5-5M5 14.5h10" /></svg>
+            </button>
+            <button id="rightBtn" type="button" class="ceramic-button" aria-label="Move Right">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8.25 5 5 5-5 5" /></svg>
+            </button>
+        </footer>
+    </div>
+
+    <svg aria-hidden="true" width="0" height="0" style="position: absolute">
+        <defs>
+            <filter id="vocab-track-recess" filterUnits="userSpaceOnUse" x="-3" y="-3" width="22" height="22">
+                <feDropShadow in="SourceGraphic" dx="0.85" dy="0" stdDeviation="0" flood-color="var(--ceramic-recess-light)" result="litPrint" />
+                <feOffset in="SourceAlpha" dx="1" dy="0" result="shifted" />
+                <feGaussianBlur in="shifted" stdDeviation="0.625" result="softened" />
+                <feComposite in="SourceAlpha" in2="softened" operator="out" result="innerEdge" />
+                <feFlood flood-color="var(--ceramic-recess-shadow)" />
+                <feComposite in2="innerEdge" operator="in" result="shade" />
+                <feMerge>
+                    <feMergeNode in="litPrint" />
+                    <feMergeNode in="shade" />
+                </feMerge>
+            </filter>
+            <symbol id="vocab-track-dog" viewBox="0 0 120 108">
+                <path d="M25 92C21 84 29 76 37 69C44 63 48 52 59 52C70 52 75 62 82 69C91 76 99 84 95 92C91 101 81 101 71 97C64 94 58 93 51 96C39 101 29 101 25 92Z"/>
+                <ellipse cx="22" cy="48" rx="10" ry="15" transform="rotate(-23 22 48)"/>
+                <ellipse cx="45" cy="33" rx="10.5" ry="16.5" transform="rotate(-9 45 33)"/>
+                <ellipse cx="71" cy="32" rx="10.5" ry="16.5" transform="rotate(10 71 32)"/>
+                <ellipse cx="96" cy="46" rx="10" ry="15" transform="rotate(25 96 46)"/>
+                <path d="M11 30C8 28 7 23 8 21C11 22 15 26 15 29C15 31 13 31 11 30ZM42 12C40 10 40 5 41 3C44 5 46 8 46 11C46 13 43 14 42 12ZM69 10C69 7 71 3 73 2C74 5 74 8 73 11C72 13 69 13 69 10ZM102 25C104 22 108 19 110 19C110 23 107 27 104 29C101 30 100 28 102 25Z"/>
+            </symbol>
+            <symbol id="vocab-track-rabbit" viewBox="32 0 58 105">
+                <path d="M45 79C42 66 44 55 47 44C50 34 57 30 64 34C74 39 75 52 74 64C73 83 70 98 60 99C52 100 48 90 45 79Z"/>
+                <ellipse cx="44" cy="29" rx="5" ry="9" transform="rotate(-18 44 29)"/>
+                <ellipse cx="55" cy="17" rx="5.5" ry="10" transform="rotate(-12 55 17)"/>
+                <ellipse cx="69" cy="18" rx="5.5" ry="10" transform="rotate(9 69 18)"/>
+                <ellipse cx="81" cy="28" rx="5" ry="8" transform="rotate(16 81 28)"/>
+            </symbol>
+            <symbol id="vocab-track-chicken" viewBox="0 0 120 108">
+                <path d="M54 57C52 49 54 39 55 28C56 18 58 9 60 5C62 1 66 2 66 7C66 15 64 22 64 30C64 39 62 47 64 55C71 46 79 39 90 32C96 28 102 23 107 22C111 21 112 24 109 27C103 32 96 38 90 42C82 48 75 55 68 65C65 71 64 76 60 79C56 82 51 80 49 75C46 65 38 58 29 52C21 47 12 43 8 39C5 36 6 33 10 34C17 35 26 40 34 44C43 49 48 53 54 57Z"/>
+                <path d="M53 86C56 83 60 85 59 89C58 93 55 100 51 102C48 104 47 101 48 98C49 94 51 88 53 86Z"/>
+            </symbol>
+            <symbol id="vocab-track-duck" viewBox="0 0 120 108">
+                <path d="M54 83C49 80 46 71 42 64C33 50 20 37 8 28C4 25 3 21 8 21C17 22 25 31 33 35C39 39 44 35 48 30C52 23 53 11 57 5C59 1 64 1 65 6C66 14 64 24 68 31C72 38 77 37 83 32C91 26 101 17 108 17C112 16 114 20 110 23C98 34 87 44 78 57C71 66 67 77 63 82C60 86 57 86 54 83Z"/>
+                <path d="M57 92C60 89 64 90 64 94C64 98 62 102 59 102C55 102 55 96 57 92Z"/>
+            </symbol>
+            <symbol id="vocab-track-horse" viewBox="0 0 120 108">
+                <path d="M58 6C79 5 100 13 109 33C117 49 112 72 102 87C97 94 87 97 81 92C88 82 94 70 96 56C100 35 83 23 62 22C42 21 24 30 22 49C20 65 28 79 35 89C33 95 24 97 19 91C7 78 5 66 6 52C7 29 18 17 35 11C42 8 50 6 58 6Z"/>
+                <path d="M40 89C44 75 51 64 58 60C60 59 62 59 65 62C72 69 77 80 78 91C72 92 66 89 62 85C59 83 56 84 53 87C49 90 44 92 40 89Z"/>
+            </symbol>
+            <symbol id="vocab-track-donkey" viewBox="0 0 120 108">
+                <path d="M59 3C77 2 89 13 93 30C97 45 96 66 93 81C91 94 85 101 77 102C74 102 71 98 70 94C67 83 64 70 59 63C55 69 51 81 49 94C48 99 45 101 42 101C33 100 27 92 25 82C22 68 22 49 25 32C29 14 40 4 59 3Z"/>
+                <path d="M55 93C56 86 58 80 60 76C63 81 64 87 65 93C66 97 63 98 60 98C56 98 54 97 55 93Z"/>
+            </symbol>
+            <symbol id="vocab-track-cow" viewBox="0 0 120 108">
+                <path d="M46 7C53 7 57 13 57 22C57 37 55 52 55 66C55 77 57 86 51 93C45 100 31 98 22 93C11 86 10 75 12 62C14 47 18 31 24 20C29 11 37 7 46 7Z"/>
+                <path d="M76 9C84 8 92 13 98 22C104 32 107 46 109 60C111 72 110 84 103 91C96 98 83 99 76 94C69 89 67 80 67 69C66 52 65 36 65 23C65 15 69 10 76 9Z"/>
+            </symbol>
+            <symbol id="vocab-track-sheep" viewBox="0 0 120 108">
+                <path d="M45 10C53 8 57 15 56 27C56 42 53 56 52 67C51 78 49 89 43 94C37 100 28 96 25 88C21 79 23 65 26 51C30 35 35 13 45 10Z"/>
+                <path d="M73 11C82 10 87 21 91 32C96 47 99 63 98 77C97 88 92 95 83 95C75 95 70 88 68 77C66 65 67 54 65 40C63 24 64 13 73 11Z"/>
+            </symbol>
+            <symbol id="vocab-track-pig" viewBox="0 0 120 108">
+                <path d="M44 9C52 8 57 15 57 24C57 38 54 53 49 64C44 76 34 80 26 73C18 66 18 52 21 40C24 26 33 10 44 9Z"/>
+                <path d="M76 10C86 11 94 23 98 38C102 51 102 64 95 72C87 80 77 76 71 65C67 54 63 38 64 24C64 15 68 9 76 10Z"/>
+                <path d="M23 82C27 82 28 87 25 92C22 98 16 101 13 97C10 93 17 83 23 82ZM96 82C102 82 110 91 107 96C104 100 98 97 94 92C90 87 92 83 96 82Z"/>
+            </symbol>
+            <symbol id="vocab-track-bear" viewBox="0 0 108 100">
+                <path d="M10 73C9 59 20 52 35 50L63 47C80 46 92 53 92 66C92 79 82 85 72 88C57 92 43 90 30 88C18 87 11 83 10 73Z"/>
+                <ellipse cx="15" cy="42" rx="8" ry="10" transform="rotate(-18 15 42)"/>
+                <ellipse cx="31" cy="33" rx="8" ry="11" transform="rotate(-10 31 33)"/>
+                <ellipse cx="49" cy="29" rx="8" ry="11"/>
+                <ellipse cx="67" cy="28" rx="8" ry="11" transform="rotate(10 67 28)"/>
+                <ellipse cx="84" cy="33" rx="8" ry="11" transform="rotate(18 84 33)"/>
+                <path d="M9 29Q3 25 6 19Q13 23 12 28ZM26 19Q21 14 25 9Q31 13 30 18ZM45 15Q42 10 47 5Q52 10 50 14ZM64 14Q63 7 69 4Q73 10 69 14ZM84 19Q84 12 91 10Q94 16 88 20Z"/>
+            </symbol>
+            <symbol id="vocab-track-fox" viewBox="0 0 108 100">
+                <path d="M34 70C40 63 42 57 49 55C56 55 60 63 66 70C74 78 71 87 64 89C58 92 54 88 50 88C45 88 42 92 35 90C27 87 28 78 34 70Z"/>
+                <ellipse cx="26" cy="50" rx="7" ry="12" transform="rotate(-25 26 50)"/>
+                <ellipse cx="42" cy="33" rx="7.5" ry="14" transform="rotate(-12 42 33)"/>
+                <ellipse cx="60" cy="32" rx="7.5" ry="14" transform="rotate(13 60 32)"/>
+                <ellipse cx="75" cy="49" rx="7" ry="12" transform="rotate(25 75 49)"/>
+                <path d="M39 15Q34 10 37 5Q43 8 44 14ZM59 13Q60 7 66 4Q69 11 64 15Z"/>
+            </symbol>
+            <symbol id="vocab-track-wolf" viewBox="0 0 108 100">
+                <path d="M23 77C25 70 34 67 39 61C46 51 55 51 62 61C68 67 77 69 79 77C84 88 74 94 65 91C59 88 55 91 51 93C45 94 42 89 36 91C27 94 19 87 23 77Z"/>
+                <ellipse cx="17" cy="49" rx="9" ry="14" transform="rotate(-27 17 49)"/>
+                <ellipse cx="38" cy="33" rx="9.5" ry="15" transform="rotate(-11 38 33)"/>
+                <ellipse cx="62" cy="32" rx="9.5" ry="15" transform="rotate(11 62 32)"/>
+                <ellipse cx="83" cy="48" rx="9" ry="14" transform="rotate(28 83 48)"/>
+                <path d="M10 31Q4 27 5 21Q11 23 14 29ZM34 14Q29 8 33 3Q40 7 40 14ZM61 13Q63 6 69 3Q72 10 66 15ZM86 30Q90 23 96 22Q97 28 91 33Z"/>
+            </symbol>
+            <symbol id="vocab-track-owl" viewBox="0 0 108 100">
+                <path d="M43 52C34 45 26 33 19 18C17 12 19 7 24 6C25 12 28 16 31 22C37 33 43 40 51 46C58 41 65 34 70 24C73 18 76 13 83 13C84 20 81 26 77 31C71 42 63 50 60 55C62 63 70 66 78 71C83 74 87 79 83 84C79 80 74 78 68 76C60 73 54 68 51 63C45 64 40 69 35 75C31 79 26 82 22 79C25 73 30 68 35 63C38 59 41 56 43 52Z"/>
+            </symbol>
+            <symbol id="vocab-track-frog" viewBox="0 0 108 100">
+                <path d="M44 76C37 67 29 59 16 50C6 44 6 36 14 36C21 36 27 47 35 50C42 51 34 38 29 26C25 17 28 12 34 13C41 15 40 26 45 38C51 52 50 28 52 18C52 8 56 3 62 5C70 8 64 22 62 34C61 46 63 46 68 37L78 21C83 12 89 12 92 17C96 24 85 31 80 38C71 51 77 52 86 49C96 46 101 49 100 55C99 61 90 62 83 63C74 65 68 73 61 81C54 89 50 86 44 76Z"/>
+            </symbol>
+            <symbol id="vocab-track-turtle" viewBox="0 0 108 100">
+                <path d="M15 68C12 58 16 47 23 44C30 40 35 46 38 42C41 35 47 34 51 39C56 45 57 39 62 36C68 33 73 43 77 41C84 37 90 45 92 53C97 65 87 77 76 81C63 86 53 81 43 82C32 84 19 80 15 68Z"/>
+                <path d="M11 45C7 43 7 36 11 30C14 26 18 24 20 27C18 32 19 39 15 44ZM25 37C20 35 22 26 27 19C30 15 35 13 36 16C34 23 34 33 29 36ZM43 29C39 26 42 17 47 11C50 7 54 6 55 9C53 16 53 26 48 29ZM63 30C59 27 63 18 68 13C72 10 76 10 76 13C72 19 73 28 68 30ZM82 36C79 33 83 27 89 23C94 20 98 21 97 24C93 28 92 35 87 37Z"/>
+            </symbol>
+            <symbol id="vocab-track-hedgehog" viewBox="0 0 108 100">
+                <path d="M25 67C25 56 38 51 49 53C58 54 69 48 76 55C85 63 79 79 66 86C53 93 33 85 27 77C25 74 24 70 25 67Z"/>
+                <path d="M18 55C12 55 10 47 11 39C12 34 14 29 17 27C17 35 24 41 24 47C24 51 22 54 18 55ZM32 43C27 42 26 32 27 25C28 19 30 14 34 11C33 19 39 27 39 34C39 40 37 43 32 43ZM50 39C44 37 43 29 46 20C48 13 52 8 56 6C53 15 57 24 57 30C56 36 54 39 50 39ZM69 41C63 40 63 32 65 25C68 19 73 15 77 14C74 22 76 31 74 36C73 39 72 41 69 41ZM83 52C79 49 80 43 84 38C88 33 93 30 97 30C94 36 94 42 91 47C88 51 86 53 83 52Z"/>
+            </symbol>
+            <symbol id="vocab-track-squirrel" viewBox="0 0 108 100">
+                <path d="M46 49C55 46 65 53 67 65C70 78 64 94 54 97C43 101 33 92 34 81C35 73 38 67 38 61C39 56 41 52 46 49Z"/>
+                <path d="M23 53C15 47 11 41 10 34C9 28 13 25 17 29C22 34 29 44 28 49C28 52 25 54 23 53ZM32 41C26 34 24 27 25 20C25 14 30 13 33 18C37 24 41 34 39 39C38 43 35 44 32 41ZM48 37C44 29 43 20 45 12C47 6 52 6 54 12C57 21 58 31 55 36C53 40 50 40 48 37ZM63 40C61 34 64 24 69 17C73 11 78 13 78 19C78 26 74 35 69 40C67 43 64 43 63 40ZM76 51C76 46 83 38 89 34C95 30 99 32 97 38C93 45 87 51 82 53C79 54 77 54 76 51Z"/>
+            </symbol>
+            <symbol id="vocab-track-deer" viewBox="0 0 108 100">
+                <path d="M45 13C39 19 29 30 22 43C15 56 14 71 20 80C26 89 41 90 46 81C51 74 47 63 48 52C49 40 49 25 47 15C47 12 46 11 45 13ZM55 13C60 18 72 29 79 43C86 56 88 70 82 79C76 88 62 90 56 81C51 74 55 63 54 51C52 38 51 24 53 15C53 12 54 11 55 13Z"/>
+            </symbol>
+            <symbol id="vocab-track-bat" viewBox="0 0 108 100">
+                <path d="M52 56C57 54 62 58 62 64C62 71 53 75 48 70C43 65 47 58 52 56Z"/>
+                <path d="M45 53C41 53 36 49 34 45C31 39 32 36 35 36C37 36 39 38 39 41C39 44 47 47 47 50C47 52 46 53 45 53ZM48 46C44 43 42 39 42 34C42 30 44 28 47 29C50 30 48 35 50 38C51 41 53 42 52 44C52 47 50 47 48 46ZM55 44C52 39 52 34 54 29C56 25 59 25 60 27C62 30 57 34 59 38C61 41 60 44 58 45C57 46 56 45 55 44ZM63 47C61 42 64 36 67 33C70 30 73 31 73 34C73 37 69 38 69 42C69 46 67 49 65 49C64 49 64 48 63 47ZM68 52C70 47 75 44 79 44C83 44 84 47 81 49C78 49 76 52 75 54C73 56 69 58 68 55C67 54 68 53 68 52Z"/>
+                <path d="M28 66C22 64 16 68 15 74C18 74 20 70 23 71C21 75 23 81 28 82C34 83 39 77 36 72C35 68 31 66 28 66Z"/>
+            </symbol>
+            <symbol id="vocab-track-lion" viewBox="0 0 120 104">
+                <path d="M29 70C34 62 43 62 48 53C54 44 66 44 72 53C77 62 86 62 91 70C98 81 90 91 81 88C75 86 72 83 68 87C63 92 57 92 52 87C48 83 44 86 39 88C30 91 23 81 29 70Z"/><ellipse cx="22" cy="48" rx="8" ry="12" transform="rotate(-29 22 48)"/><ellipse cx="47" cy="33" rx="9" ry="14" transform="rotate(-12 47 33)"/><ellipse cx="73" cy="33" rx="9" ry="14" transform="rotate(12 73 33)"/><ellipse cx="98" cy="48" rx="8" ry="12" transform="rotate(29 98 48)"/>
+            </symbol>
+            <symbol id="vocab-track-tiger" viewBox="0 0 120 104">
+                <path d="M29 66C36 61 47 60 51 49C54 43 64 42 70 49C75 58 86 61 93 66C101 73 100 85 91 89C83 94 75 84 69 88C63 93 57 94 51 89C45 85 37 93 30 88C21 83 21 73 29 66Z"/><ellipse cx="22" cy="42" rx="9" ry="11" transform="rotate(-32 22 42)"/><ellipse cx="47" cy="27" rx="10" ry="13" transform="rotate(-12 47 27)"/><ellipse cx="75" cy="27" rx="10" ry="13" transform="rotate(14 75 27)"/><ellipse cx="99" cy="43" rx="9" ry="11" transform="rotate(31 99 43)"/>
+            </symbol>
+            <symbol id="vocab-track-elephant" viewBox="0 0 120 104">
+                <path fill-rule="evenodd" d="M60 14C84 13 104 31 106 54C110 77 91 94 62 95C33 97 14 82 14 57C14 33 32 15 60 14ZM38 29C30 32 26 38 26 43C27 47 30 47 33 44L43 34C46 30 43 27 38 29ZM58 23C50 23 46 28 48 32C50 35 54 32 59 32C64 32 68 34 70 30C72 26 66 22 58 23ZM80 28C75 26 73 29 76 33L87 43C91 47 95 43 93 39C90 34 85 30 80 28Z"/>
+            </symbol>
+            <symbol id="vocab-track-monkey" viewBox="0 0 120 104">
+                <path d="M47 48C59 43 69 49 73 59C78 70 74 84 65 93C57 100 44 96 40 87C35 76 41 66 41 58C41 54 43 50 47 48Z"/><path d="M33 59C25 58 15 53 13 46C10 38 16 32 22 34C28 36 29 42 34 45C42 49 41 57 33 59ZM42 43C36 39 31 30 31 23C31 15 35 12 40 15C45 19 43 25 48 34C52 40 48 46 42 43ZM56 39C50 34 48 22 51 14C53 7 59 7 62 13C65 19 61 25 65 33C68 40 62 44 56 39ZM72 42C70 36 72 25 77 18C83 11 89 13 89 19C89 25 83 29 83 37C83 45 76 48 72 42ZM86 53C88 47 96 43 102 43C110 43 111 50 106 54C102 57 98 57 94 61C88 66 83 60 86 53Z"/>
+            </symbol>
+            <symbol id="vocab-track-giraffe" viewBox="0 0 120 104">
+                <path d="M49 10C37 10 24 22 22 41C19 60 24 79 32 87C40 95 53 91 55 80C57 70 52 60 53 49C54 37 58 28 57 19C56 13 54 10 49 10ZM70 10C65 10 63 13 62 19C61 28 65 38 66 50C67 61 62 71 64 80C67 91 80 95 88 87C97 79 102 60 99 41C96 22 82 10 70 10Z"/>
+            </symbol>
+            <symbol id="vocab-track-zebra" viewBox="0 0 120 104">
+                <path fill-rule="evenodd" d="M61 13C86 13 103 29 103 50C103 69 91 84 78 90C67 96 63 84 60 84C55 84 52 96 41 91C27 85 17 70 17 50C17 29 34 13 61 13ZM61 29C42 29 32 38 32 53C32 65 38 73 45 76C51 77 56 66 60 66C65 66 69 77 75 75C84 71 89 64 89 53C89 38 78 29 61 29Z"/>
+            </symbol>
+            <symbol id="vocab-track-crocodile" viewBox="10 6 100 86">
+                <path d="M56 77C46 72 38 59 28 54L16 47C12 44 14 39 19 40L42 49L28 21C26 16 32 12 35 17L53 42L49 13C48 7 55 6 57 12L65 42L74 17C76 11 82 13 81 19L77 46L94 32C99 28 104 33 100 37L84 57C77 65 76 76 68 81C64 84 60 81 56 77Z"/>
+            </symbol>
+            <symbol id="vocab-track-parrot" viewBox="0 0 120 104">
+                <path d="M51 46C45 38 41 29 38 17C36 10 31 8 28 13C25 18 29 31 33 39C36 45 41 51 42 55C35 59 31 63 28 69C25 76 27 81 32 80C36 79 35 74 38 70C42 65 47 63 52 63C57 69 60 73 66 78C71 83 78 84 80 80C81 76 75 75 71 72C65 67 62 61 61 56C70 49 79 40 85 29C90 19 90 12 85 10C80 8 79 15 77 20C71 31 63 41 57 46C55 48 53 48 51 46Z"/>
+            </symbol>
+            <symbol id="vocab-track-hippo" viewBox="0 0 120 104">
+                <path d="M23 66C23 56 36 51 49 51H72C89 51 98 59 98 69C97 81 88 91 72 93C50 97 28 88 23 75C22 72 22 69 23 66Z"/><ellipse cx="25" cy="44" rx="10" ry="13" transform="rotate(-24 25 44)"/><ellipse cx="47" cy="32" rx="11" ry="15" transform="rotate(-8 47 32)"/><ellipse cx="73" cy="32" rx="11" ry="15" transform="rotate(9 73 32)"/><ellipse cx="96" cy="44" rx="10" ry="13" transform="rotate(24 96 44)"/>
+            </symbol>
+            <symbol id="vocab-trail-wave" viewBox="0 0 120 20">
+                <path d="M2 10C12 10 14 4 25 4S39 16 50 16S64 4 75 4S89 16 100 16S110 10 118 10" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-trail-snake" viewBox="0 0 120 20">
+                <path d="M2 11C11 11 14 7.5 23 7.5S35 12.5 44 12.5S57 7.5 67 7.5S80 12.5 90 12.5S104 8 118 10" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-trail-bee" viewBox="0 0 120 22">
+                <path d="M2 16C13 16 18 10 24 7C30 4 35 6 35 10C35 15 27 17 24 13C21 9 27 7 32 10C43 16 50 14 58 7C64 2 72 3 72 8C72 13 64 16 60 12C56 8 63 5 69 8C80 13 89 17 97 11C102 7 109 7 110 11C111 15 104 18 101 15C98 12 109 13 118 11" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-trail-butterfly" viewBox="0 0 120 22">
+                <path d="M2 17C15 17 20 8 31 4C42 0 53 4 52 10C51 17 37 19 31 15C25 11 33 5 42 8C54 12 60 19 71 19C83 19 85 10 93 5C100 1 108 4 108 9C108 14 99 17 94 13C87 8 99 4 107 8C112 10 115 12 118 11" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-trail-ladybug" viewBox="0 0 120 22">
+                <path d="M2 14C12 14 15 9 25 9C34 9 38 15 47 15C55 15 58 9 64 7C70 5 77 9 76 13C75 17 67 19 62 15C58 12 63 8 69 10C81 14 88 17 96 14C104 11 108 8 118 11" pathLength="100"/>
+            </symbol>
+            <symbol id="vocab-track-crab" viewBox="9 23 103 59" data-track="right-facing">
+                <path d="M15 66C16 60 26 55 38 57C34 64 24 74 18 73C15 72 14 69 15 66Z M35 47C38 40 51 39 61 41C55 49 45 55 39 53C36 52 34 50 35 47Z M59 37C63 29 76 28 86 32C80 39 69 43 63 42C60 41 58 39 59 37Z M83 43C90 36 99 39 106 44C101 50 92 52 86 49C84 48 82 46 83 43Z"/>
+            </symbol>
+            <symbol id="vocab-track-penguin" viewBox="11 -3 103 98">
+                <path d="M43 86C38 83 36 77 35 69C32 54 25 43 22 33C20 27 25 24 30 28L44 40C49 46 53 34 56 22C58 14 64 12 68 19C72 26 72 34 75 39C82 38 91 26 97 24C102 22 105 27 102 34C95 49 87 60 81 68C75 79 70 88 62 89C56 90 48 90 43 86Z"/>
+                <path d="M22 24C19 23 17 18 18 16C22 17 25 19 26 22C27 24 24 26 22 24ZM60 11C58 8 59 4 62 2C65 4 66 8 64 11C63 12 61 12 60 11ZM99 19C100 15 105 11 108 11C109 15 106 20 103 21C101 22 98 21 99 19Z"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // 40 Greek animal words across 4 levels (10 words per level)
+            const LEVELS = [
+                {
+                    title: 'Farm Life',
+                    recapToken: 'cat',
+                    words: [
+                        { id: 'dog',     art: 'ο',  gr: 'σκύλος',   ph: 'skílos',   en: 'Dog',     badge: 'DOG' },
+                        { id: 'cat',     art: 'η',  gr: 'γάτα',     ph: 'gáta',     en: 'Cat',     badge: 'CAT' },
+                        { id: 'horse',   art: 'το', gr: 'άλογο',    ph: 'álogo',    en: 'Horse',   badge: 'HRS' },
+                        { id: 'cow',     art: 'η',  gr: 'αγελάδα',  ph: 'ageláda',  en: 'Cow',     badge: 'COW' },
+                        { id: 'pig',     art: 'το', gr: 'γουρούνι', ph: 'gouroúni', en: 'Pig',     badge: 'PIG' },
+                        { id: 'sheep',   art: 'το', gr: 'πρόβατο',  ph: 'próvato',  en: 'Sheep',   badge: 'SHP' },
+                        { id: 'chicken', art: 'το', gr: 'κοτόπουλο', ph: 'kotópoulo', en: 'Chicken', badge: 'CHK' },
+                        { id: 'rabbit',  art: 'το', gr: 'κουνέλι',  ph: 'kounéli',  en: 'Rabbit',  badge: 'RBT' },
+                        { id: 'duck',    art: 'η',  gr: 'πάπια',    ph: 'pápia',    en: 'Duck',    badge: 'DCK' },
+                        { id: 'donkey',  art: 'ο',  gr: 'γάιδαρος', ph: 'gáidaros', en: 'Donkey',  badge: 'DNK' }
+                    ]
+                },
+                {
+                    title: 'Woodland',
+                    recapToken: 'owl',
+                    words: [
+                        { id: 'bear',     art: 'η',  gr: 'αρκούδα',      ph: 'arkoúda',      en: 'Bear',     badge: 'BER' },
+                        { id: 'fox',      art: 'η',  gr: 'αλεπού',       ph: 'alepoú',       en: 'Fox',      badge: 'FOX' },
+                        { id: 'wolf',     art: 'ο',  gr: 'λύκος',        ph: 'líkos',        en: 'Wolf',     badge: 'WLF' },
+                        { id: 'owl',      art: 'η',  gr: 'κουκουβάγια',  ph: 'koukouvágia',  en: 'Owl',      badge: 'OWL' },
+                        { id: 'frog',     art: 'ο',  gr: 'βάτραχος',     ph: 'vátrachos',    en: 'Frog',     badge: 'FRG' },
+                        { id: 'turtle',   art: 'η',  gr: 'χελώνα',       ph: 'chelóna',      en: 'Turtle',   badge: 'TRT' },
+                        { id: 'hedgehog', art: 'ο',  gr: 'σκαντζόχοιρος', ph: 'skantzóchiros', en: 'Hedgehog', badge: 'HDG' },
+                        { id: 'squirrel', art: 'ο',  gr: 'σκίουρος',     ph: 'skíouros',     en: 'Squirrel', badge: 'SQL' },
+                        { id: 'deer',     art: 'το', gr: 'ελάφι',        ph: 'eláfi',        en: 'Deer',     badge: 'DER' },
+                        { id: 'bat',      art: 'η',  gr: 'νυχτερίδα',    ph: 'nychterída',   en: 'Bat',      badge: 'BAT' }
+                    ]
+                },
+                {
+                    title: 'Zoo',
+                    recapToken: 'lion',
+                    words: [
+                        { id: 'lion',      art: 'το', gr: 'λιοντάρι',      ph: 'liontári',      en: 'Lion',      badge: 'LIN' },
+                        { id: 'tiger',     art: 'η',  gr: 'τίγρης',        ph: 'tígris',        en: 'Tiger',     badge: 'TGR' },
+                        { id: 'elephant',  art: 'ο',  gr: 'ελέφαντας',     ph: 'eléfantas',     en: 'Elephant',  badge: 'ELP' },
+                        { id: 'monkey',    art: 'η',  gr: 'μαϊμού',        ph: 'maïmoú',        en: 'Monkey',    badge: 'MNK' },
+                        { id: 'giraffe',   art: 'η',  gr: 'καμηλοπάρδαλη', ph: 'kamilopárdali', en: 'Giraffe',   badge: 'GRF' },
+                        { id: 'zebra',     art: 'η',  gr: 'ζέβρα',         ph: 'zévra',         en: 'Zebra',     badge: 'ZBR' },
+                        { id: 'crocodile', art: 'ο',  gr: 'κροκόδειλος',   ph: 'krokódeilos',   en: 'Crocodile', badge: 'CRC' },
+                        { id: 'snake',     art: 'το', gr: 'φίδι',          ph: 'fídi',          en: 'Snake',     badge: 'SNK' },
+                        { id: 'parrot',    art: 'ο',  gr: 'παπαγάλος',     ph: 'papagálos',     en: 'Parrot',    badge: 'PRT' },
+                        { id: 'hippo',     art: 'ο',  gr: 'ιπποπόταμος',   ph: 'ippopótamos',   en: 'Hippo',     badge: 'HIP' }
+                    ]
+                },
+                {
+                    title: 'Sea & Sky',
+                    recapToken: 'dolphin',
+                    words: [
+                        { id: 'fish',      art: 'το', gr: 'ψάρι',        ph: 'psári',       en: 'Fish',      badge: 'FSH' },
+                        { id: 'dolphin',   art: 'το', gr: 'δελφίνι',     ph: 'delfíni',     en: 'Dolphin',   badge: 'DLP' },
+                        { id: 'shark',     art: 'ο',  gr: 'καρχαρίας',   ph: 'karcharías',  en: 'Shark',     badge: 'SHK' },
+                        { id: 'octopus',   art: 'το', gr: 'χταπόδι',     ph: 'chtapódi',    en: 'Octopus',   badge: 'OCT' },
+                        { id: 'whale',     art: 'η',  gr: 'φάλαινα',     ph: 'fálaina',     en: 'Whale',     badge: 'WHL' },
+                        { id: 'crab',      art: 'το', gr: 'καβούρι',     ph: 'kavoúri',     en: 'Crab',      badge: 'CRB' },
+                        { id: 'penguin',   art: 'ο',  gr: 'πιγκουίνος',  ph: 'pigkouínos',  en: 'Penguin',   badge: 'PNG' },
+                        { id: 'bee',       art: 'η',  gr: 'μέλισσα',     ph: 'mélissa',     en: 'Bee',       badge: 'BEE' },
+                        { id: 'butterfly', art: 'η',  gr: 'πεταλούδα',   ph: 'petaloúda',   en: 'Butterfly', badge: 'BFL' },
+                        { id: 'ladybug',   art: 'η',  gr: 'πασχαλίτσα',  ph: 'paschalítsa', en: 'Ladybug',   badge: 'LBG' }
+                    ]
+                }
+            ];
+
+            const WORD_BY_ID = new Map();
+            for (const lvl of LEVELS) {
+                for (const w of lvl.words) {
+                    WORD_BY_ID.set(w.id, w);
+                }
+            }
+
+            const ceramicTokens = new Map();
+            // Rim dimensions in the 192 px sprites whose bases differ from the standard 186 px circle.
+            const animalTokenRimSizes = new Map([
+                ['bee', [188, 186]], ['deer', [188, 186]], ['hippo', [188, 186]], ['sheep', [188, 186]],
+                ['duck', [188, 184]], ['hedgehog', [188, 184]], ['snake', [188, 184]], ['whale', [188, 184]]
+            ]);
+            // Square frame centered on the circular face of the ivory master.
+            const questionTokenFrame = { offset: 96, size: 832 };
+
+            function ceramicTokenUrl(id) {
+                return 'assets/ceramic-tokens/' + id + '.png';
+            }
+
+            function preloadCeramicTokens() {
+                for (const id of ['question', ...WORD_BY_ID.keys()]) {
+                    const image = new Image();
+                    image.src = ceramicTokenUrl(id);
+                    ceramicTokens.set(id, image);
+                }
+            }
+
+            const matchSuccessAudio = new Audio('assets/match-effects/02-wooden-taps.wav');
+            matchSuccessAudio.preload = 'auto';
+
+            // Browser speechSynthesis (el-GR) + gentle Web Audio API sound effects
+            // Speaks ONLY `word.gr` when Article is OFF, or `word.art + ' ' + word.gr` when Article is ON
+            const SoundSystem = {
+                enabled: true,
+                audioCtx: null,
+                greekVoice: null,
+                activeAudioEl: null,
+                audioBlobCache: new Map(),
+                pronounceSeq: 0,
+                voicesReadyOnce: false,
+
+                buildSpokenText(wordObj, includeArticle) {
+                    if (!wordObj) return '';
+                    const noun = String(wordObj.gr || '').trim();
+                    const art = String(wordObj.art || '').trim();
+                    if (!noun) return '';
+                    return includeArticle && art ? art + ' ' + noun : noun;
+                },
+
+                isGreekVoice(voice) {
+                    if (!voice) return false;
+                    const lang = String(voice.lang || '').trim().toLowerCase().replace('_', '-');
+                    if (lang !== 'el' && !lang.startsWith('el-')) return false;
+                    const name = String(voice.name || '').toLowerCase();
+                    if (
+                        name.includes('espeak') ||
+                        name.includes('festival') ||
+                        name.includes('mbrola') ||
+                        name.includes('flite') ||
+                        name.includes('pico') ||
+                        name.includes('letter')
+                    ) {
+                        return false;
+                    }
+                    return true;
+                },
+
+                getRankedGreekVoices() {
+                    try {
+                        if (!('speechSynthesis' in window)) return [];
+                        const voices = window.speechSynthesis.getVoices() || [];
+                        return voices
+                            .filter(v => this.isGreekVoice(v))
+                            .sort((a, b) => {
+                                const langA = String(a.lang || '').toLowerCase().replace('_', '-');
+                                const langB = String(b.lang || '').toLowerCase().replace('_', '-');
+                                const nameA = String(a.name || '').toLowerCase();
+                                const nameB = String(b.name || '').toLowerCase();
+                                let scoreA = langA === 'el-gr' ? 100 : 75;
+                                let scoreB = langB === 'el-gr' ? 100 : 75;
+                                if (!a.localService) scoreA += 20;
+                                if (!b.localService) scoreB += 20;
+                                if (
+                                    nameA.includes('google') ||
+                                    nameA.includes('microsoft') ||
+                                    nameA.includes('athina') ||
+                                    nameA.includes('melina') ||
+                                    nameA.includes('eleni') ||
+                                    nameA.includes('natural') ||
+                                    nameA.includes('online')
+                                ) {
+                                    scoreA += 35;
+                                }
+                                if (
+                                    nameB.includes('google') ||
+                                    nameB.includes('microsoft') ||
+                                    nameB.includes('athina') ||
+                                    nameB.includes('melina') ||
+                                    nameB.includes('eleni') ||
+                                    nameB.includes('natural') ||
+                                    nameB.includes('online')
+                                ) {
+                                    scoreB += 35;
+                                }
+                                return scoreB - scoreA;
+                            });
+                    } catch (err) {
+                        return [];
+                    }
+                },
+
+                refreshVoices() {
+                    try {
+                        if (!('speechSynthesis' in window)) return;
+                        const ranked = this.getRankedGreekVoices();
+                        if (ranked.length > 0) {
+                            this.voicesReadyOnce = true;
+                            this.greekVoice = ranked[0];
+                        } else {
+                            this.greekVoice = null;
+                        }
+                    } catch (err) {}
+                },
+
+                waitForVoices(maxWaitMs) {
+                    const immediate = this.getRankedGreekVoices();
+                    if (immediate.length > 0) {
+                        this.greekVoice = immediate[0];
+                        return Promise.resolve(immediate);
+                    }
+                    if (!('speechSynthesis' in window)) {
+                        return Promise.resolve([]);
+                    }
+                    return new Promise((resolve) => {
+                        let done = false;
+                        const finish = () => {
+                            if (done) return;
+                            done = true;
+                            clearTimeout(timer);
+                            try {
+                                window.speechSynthesis.removeEventListener('voiceschanged', onChange);
+                            } catch (e) {}
+                            const found = this.getRankedGreekVoices();
+                            if (found.length > 0) {
+                                this.voicesReadyOnce = true;
+                                this.greekVoice = found[0];
+                            }
+                            resolve(found);
+                        };
+                        const onChange = () => {
+                            const found = this.getRankedGreekVoices();
+                            if (found.length > 0) finish();
+                        };
+                        const timer = setTimeout(finish, maxWaitMs || 300);
+                        try {
+                            window.speechSynthesis.addEventListener('voiceschanged', onChange);
+                        } catch (e) {
+                            finish();
+                        }
+                    });
+                },
+
+                unlock() {
+                    try {
+                        if (!this.audioCtx) {
+                            const Ctx = window.AudioContext || window.webkitAudioContext;
+                            if (Ctx) this.audioCtx = new Ctx();
+                        }
+                        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+                            this.audioCtx.resume().catch(() => {});
+                        }
+                    } catch (err) {}
+
+                    try {
+                        if ('speechSynthesis' in window) {
+                            this.refreshVoices();
+                            if (!this.voicesReadyOnce) {
+                                window.speechSynthesis.onvoiceschanged = () => this.refreshVoices();
+                            }
+                        }
+                    } catch (err) {}
+                },
+
+                stopActiveSpeech() {
+                    ++this.pronounceSeq;
+                    try {
+                        if (this.activeAudioEl) {
+                            this.activeAudioEl.pause();
+                        }
+                    } catch (err) {}
+                    this.activeAudioEl = null;
+                    try {
+                        if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+                            window.speechSynthesis.cancel();
+                        }
+                    } catch (err) {}
+                },
+
+                async getGreekStreamBlobUrl(text) {
+                    if (this.audioBlobCache.has(text)) {
+                        return this.audioBlobCache.get(text);
+                    }
+                    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                    const timer = controller ? setTimeout(() => controller.abort(), 1900) : null;
+                    try {
+                        const endpoint =
+                            'https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=el&client=gtx&q=' +
+                            encodeURIComponent(text);
+                        const resp = await fetch(endpoint, controller ? { signal: controller.signal } : undefined);
+                        if (!resp || !resp.ok) {
+                            throw new Error('TTS unavailable');
+                        }
+                        const contentType = String(resp.headers.get('content-type') || '').toLowerCase();
+                        const blob = await resp.blob();
+                        if (!blob || blob.size < 256) {
+                            throw new Error('Empty audio payload');
+                        }
+                        if (contentType && !contentType.includes('audio') && !contentType.includes('mpeg') && !contentType.includes('octet-stream')) {
+                            throw new Error('Non-audio response');
+                        }
+                        const objUrl = URL.createObjectURL(blob);
+                        this.audioBlobCache.set(text, objUrl);
+                        return objUrl;
+                    } finally {
+                        if (timer) clearTimeout(timer);
+                    }
+                },
+
+                tryBrowserGreekVoice(text, rankedVoices) {
+                    try {
+                        if (!('speechSynthesis' in window)) return false;
+                        const list = Array.isArray(rankedVoices) && rankedVoices.length > 0
+                            ? rankedVoices
+                            : this.getRankedGreekVoices();
+                        const selected = list[0] || this.greekVoice || null;
+                        if (!selected) return false;
+
+                        const utter = new SpeechSynthesisUtterance(text);
+                        utter.lang = selected.lang || 'el-GR';
+                        utter.voice = selected;
+                        utter.volume = 1.0;
+                        utter.rate = 0.96;
+                        utter.pitch = 1.05;
+
+                        const keepAlive = setInterval(() => {
+                            try {
+                                if (!window.speechSynthesis.speaking) {
+                                    clearInterval(keepAlive);
+                                } else if (typeof window.speechSynthesis.resume === 'function') {
+                                    window.speechSynthesis.resume();
+                                }
+                            } catch (e) {
+                                clearInterval(keepAlive);
+                            }
+                        }, 250);
+
+                        utter.onend = () => clearInterval(keepAlive);
+                        utter.onerror = () => clearInterval(keepAlive);
+
+                        window.speechSynthesis.speak(utter);
+                        return true;
+                    } catch (err) {
+                        return false;
+                    }
+                },
+
+                playGentleWordCue(wordObj) {
+                    const seedStr = String((wordObj && (wordObj.id || wordObj.gr)) || 'greek');
+                    let hash = 0;
+                    for (let i = 0; i < seedStr.length; i++) {
+                        hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
+                    }
+                    const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.00];
+                    const n1 = pentatonic[hash % pentatonic.length];
+                    const n2 = pentatonic[(hash + 2) % pentatonic.length];
+                    this.playTone(n1, n1 * 1.01, 0.11, 0.045, 'triangle', 0);
+                    this.playTone(n2, n2 * 1.01, 0.14, 0.04, 'sine', 0.085);
+                },
+
+                async speakWord(wordObj, includeArticle) {
+                    if (!this.enabled || !wordObj) return;
+                    const text = this.buildSpokenText(wordObj, Boolean(includeArticle));
+                    if (!text) return;
+
+                    this.unlock();
+                    this.stopActiveSpeech();
+                    const seq = this.pronounceSeq;
+
+                    const rankedVoices = await this.waitForVoices(280);
+                    if (seq !== this.pronounceSeq || !this.enabled) return;
+
+                    if (this.tryBrowserGreekVoice(text, rankedVoices)) {
+                        return;
+                    }
+
+                    try {
+                        const url = await this.getGreekStreamBlobUrl(text);
+                        if (seq !== this.pronounceSeq || !this.enabled) return;
+
+                        const audio = new Audio(url);
+                        audio.volume = 1.0;
+                        if ('preservesPitch' in audio) audio.preservesPitch = true;
+                        this.activeAudioEl = audio;
+                        await audio.play();
+                    } catch (err) {
+                        if (seq !== this.pronounceSeq || !this.enabled) return;
+                        this.playGentleWordCue(wordObj);
+                    }
+                },
+
+                playTone(freqStart, freqEnd, durationSec, peakGain, type, delaySec) {
+                    if (!this.enabled) return;
+                    try {
+                        this.unlock();
+                        if (!this.audioCtx) return;
+                        const ctx = this.audioCtx;
+                        const start = ctx.currentTime + (delaySec || 0);
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = type || 'sine';
+                        osc.frequency.setValueAtTime(freqStart, start);
+                        if (freqEnd && freqEnd !== freqStart) {
+                            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), start + durationSec * 0.85);
+                        }
+                        gain.gain.setValueAtTime(0.0008, start);
+                        gain.gain.linearRampToValueAtTime(peakGain || 0.05, start + Math.min(0.015, durationSec * 0.25));
+                        gain.gain.exponentialRampToValueAtTime(0.0005, start + durationSec);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + durationSec + 0.02);
+                    } catch (err) {}
+                },
+
+                playMatchSuccess() {
+                    if (!this.enabled) return;
+                    this.stopActiveSpeech();
+                    matchSuccessAudio.currentTime = 0;
+                    matchSuccessAudio.play().catch(() => {});
+                },
+
+                landChime() {
+                    this.playTone(480, 405, 0.095, 0.028, 'sine', 0);
+                    this.playTone(960, 810, 0.055, 0.006, 'sine', 0);
+                },
+
+                steerTick() {
+                    this.playTone(520, 340, 0.03, 0.022, 'triangle', 0);
+                },
+
+                waveChime() {
+                    this.playTone(150, 240, 0.16, 0.04, 'triangle', 0);
+                },
+
+                clearFanfare() {
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((n, idx) => {
+                        this.playTone(n, n * 1.02, idx === 3 ? 0.34 : 0.18, 0.055, 'triangle', idx * 0.085);
+                    });
+                },
+
+                overflowTone() {
+                    this.playTone(311.13, 246.94, 0.16, 0.045, 'triangle', 0);
+                    this.playTone(246.94, 196.0, 0.25, 0.045, 'triangle', 0.12);
+                }
+            };
+
+            // Playfield & physics constants (5 columns x 8 rows, 15 matches per level)
+            const COLS = 5;
+            const ROWS = 8;
+            const MATCHES_PER_LEVEL = 15;
+            const MIN_FALL_SPEED = 32.0;
+            const MAX_FALL_SPEED = 46.4;
+            const LATE_LEVEL_FALL_SPEED_BONUS = 4.0;
+            const GRAVITY_PX_PER_SEC2 = 18.0;
+            const FAST_DROP_SPEED = 940.0;
+            const REBOUND_GRAVITY = 780.0;
+            const STACK_SPRING_STIFFNESS = 125.0;
+            const STACK_SPRING_DAMPING = 14.5;
+            const MATCH_DURATION_MS = 1200;
+            const MATCH_JUMP_DURATION_MS = 680;
+
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const boardHost = document.getElementById('boardHost');
+            const shell = boardHost.parentElement;
+            const wordSlot = document.querySelector('.word-slot');
+            const wordCard = document.getElementById('wordCardCenter');
+            const greekTitle = document.getElementById('targetGreekDisplay');
+            const replayVoice = document.getElementById('replayVoiceBtn');
+            const levelRecap = document.getElementById('levelRecap');
+            const recapLevelToken = document.getElementById('recapLevelToken');
+            const recapList = document.getElementById('recapVocabList');
+            const recapRightFacingTokens = new Set([
+                'dog', 'cat', 'cow', 'sheep', 'rabbit', 'duck', 'donkey',
+                'fox', 'owl', 'frog', 'deer', 'bat'
+            ]);
+            const recapLeftFacingTokens = new Set([
+                'turtle', 'hedgehog', 'shark', 'whale', 'ladybug'
+            ]);
+            const recapLineTrails = new Map([
+                ['snake', 'snake'],
+                ...['fish', 'dolphin', 'shark', 'octopus', 'whale'].map(id => [id, 'wave']),
+                ...['bee', 'butterfly', 'ladybug'].map(id => [id, id])
+            ]);
+            const recapTools = document.getElementById('recapTools');
+            const recapPrimary = document.getElementById('recapPrimaryBtn');
+            const recapReplay = document.getElementById('recapReplayBtn');
+            const recapProgress = document.getElementById('recapProgress');
+            const levelResults = LEVELS.map(() => 'not played');
+            const articleToggle = document.getElementById('articleToggleBtn');
+            const audioToggle = document.getElementById('audioToggleBtn');
+            const levelPanelRow = articleToggle.parentElement;
+            const levelActions = audioToggle.parentElement;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const recapCatSurpriseDuration = 3400; // Duration of the one-shot WebP in milliseconds.
+            let recapCatTimer;
+            let wordFade;
+            const progressTrack = document.querySelector('.level-panel .lesson-progress');
+            const controlsPanel = document.querySelector('.controls-panel');
+            const pauseToggle = document.getElementById('pauseToggleBtn');
+            const pauseIndicator = document.getElementById('pauseIndicator');
+            const dropButtons = ['leftBtn', 'rightBtn', 'fastDropBtn'].map(id => document.getElementById(id));
+            const reviewProgress = { turn: 0, words: {} };
+
+            const game = {
+                mode: 'start', // 'start' | 'playing' | 'spawning' | 'cleared' | 'failed'
+                pausedAt: null,
+                levelIdx: 0,
+                includeArticle: false,
+                matches: 0,
+                combo: 0,
+                dropsCounter: 0,
+                missStreak: 0,
+
+                grid: [[], [], [], [], []],
+                lastWordId: null,
+                appearances: {},
+
+                activeCol: 2,
+                visualCol: 2,
+                dropY: 0,
+                dropSpeed: MIN_FALL_SPEED,
+                dropVelocityY: 0,
+                dropBounceCount: 0,
+                isRebounding: false,
+                wasFastDrop: false,
+                lastImpactSpeed: 0,
+                targetWord: null,
+                revealTarget: false,
+                spawnTimer: 0,
+
+                colWidth: 64,
+                rowHeight: 64,
+                boardWidth: 320,
+                boardHeight: 512,
+                lastTime: 0,
+                matchImpactStarted: null
+            };
+
+            function currentLevel() {
+                return LEVELS[game.levelIdx] || LEVELS[0];
+            }
+
+            function shuffleArray(items) {
+                const arr = items.slice();
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const temp = arr[i];
+                    arr[i] = arr[j];
+                    arr[j] = temp;
+                }
+                return arr;
+            }
+
+            function makeAnimalOrb(word, rowIndex, initialScale) {
+                return {
+                    kind: 'animal',
+                    wordId: word.id,
+                    visualRow: typeof rowIndex === 'number' ? rowIndex : 0,
+                    rowVelocity: 0,
+                    scale: typeof initialScale === 'number' ? initialScale : 0.5
+                };
+            }
+
+            function getOrbWord(orb) {
+                if (!orb || orb.kind !== 'animal') return null;
+                return WORD_BY_ID.get(orb.wordId) ?? null;
+            }
+
+            function getFallPxPerSec() {
+                const ratio = Math.min(1, game.matches / MATCHES_PER_LEVEL);
+                const secondHalfProgress = Math.max(0, ratio * 2 - 1);
+                const baseSpeed = MIN_FALL_SPEED + ratio * (MAX_FALL_SPEED - MIN_FALL_SPEED);
+                return baseSpeed + secondHalfProgress * LATE_LEVEL_FALL_SPEED_BONUS;
+            }
+
+            function getColCenterX(colFloat) {
+                return (colFloat + 0.5) * game.colWidth;
+            }
+
+            function getRowCenterY(rowIndex) {
+                return game.boardHeight - (rowIndex + 0.5) * game.rowHeight;
+            }
+
+            function alignWordAndTray() {
+                const progressBottom = progressTrack.getBoundingClientRect().bottom;
+                const wordBounds = wordSlot.getBoundingClientRect();
+                const boardBounds = boardHost.getBoundingClientRect();
+                let upperEdge = boardBounds.top;
+                let trayOffset = 0;
+
+                if (game.mode === 'playing' || game.mode === 'spawning') {
+                    // The SVG rim extends 22 design units beyond the 1298-unit well.
+                    const rim = game.boardHeight * 22 / 1298;
+                    const lowerShadow = game.boardHeight * 20 / 1298;
+                    const frameHeight = game.boardHeight + canvas.offsetHeight - canvas.clientHeight;
+                    const naturalRimTop = boardBounds.top + (boardBounds.height - frameHeight) / 2 + canvas.clientTop - rim;
+                    const trayHeight = game.boardHeight + 2 * rim;
+                    const controlsTop = controlsPanel.getBoundingClientRect().top;
+                    const gap = (controlsTop - progressBottom - wordBounds.height - trayHeight - lowerShadow) / 3;
+                    upperEdge = progressBottom + wordBounds.height + 2 * gap;
+                    trayOffset = upperEdge - naturalRimTop;
+                }
+
+                const wordOffset = (progressBottom + upperEdge) / 2 - (wordBounds.top + wordBounds.height / 2);
+                wordSlot.style.setProperty('--word-offset', wordOffset + 'px');
+                boardHost.style.setProperty('--tray-offset', trayOffset + 'px');
+            }
+
+            function fitPlayfieldShell() {
+                const shellStyle = getComputedStyle(shell);
+                const horizontalPadding = parseFloat(shellStyle.paddingLeft) + parseFloat(shellStyle.paddingRight);
+                const borderWidth = canvas.offsetWidth - canvas.clientWidth;
+                const borderHeight = canvas.offsetHeight - canvas.clientHeight;
+                const availableHeight = boardHost.getBoundingClientRect().height - borderHeight;
+                const maxWidth = Math.floor(availableHeight * COLS / ROWS + borderWidth + horizontalPadding);
+                shell.style.setProperty('--game-max-width', maxWidth + 'px');
+            }
+
+            function resizePlayfield() {
+                if (!levelRecap.hidden) return;
+                try {
+                    fitPlayfieldShell();
+                    const borderWidth = canvas.offsetWidth - canvas.clientWidth;
+                    const borderHeight = canvas.offsetHeight - canvas.clientHeight;
+
+                    const totalW = canvas.getBoundingClientRect().width - borderWidth;
+                    const colWidth = totalW / COLS;
+                    const rowHeight = colWidth - Math.min(5, colWidth * 0.08);
+                    const totalH = colWidth * ROWS;
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                    if (game.targetWord && game.rowHeight > 0 && game.rowHeight !== rowHeight) {
+                        game.dropY = (game.dropY / game.rowHeight) * rowHeight;
+                    }
+
+                    const height = totalH + borderHeight + 'px';
+                    if (canvas.style.height !== height) canvas.style.height = height;
+
+                    // Assigning either canvas dimension clears its backing store.
+                    const pixelWidth = Math.round(totalW * dpr);
+                    const pixelHeight = Math.round(totalH * dpr);
+                    const needsRedraw = canvas.width !== pixelWidth || canvas.height !== pixelHeight ||
+                        game.boardWidth !== totalW || game.boardHeight !== totalH;
+                    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+                    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+                    ctx.setTransform(canvas.width / totalW, 0, 0, canvas.height / totalH, 0, 0);
+                    game.colWidth = colWidth;
+                    game.rowHeight = rowHeight;
+                    game.boardWidth = totalW;
+                    game.boardHeight = totalH;
+                    alignWordAndTray();
+                    if (needsRedraw) renderFrame();
+                } catch (err) {}
+            }
+
+            function pushBottomWaveRow() {
+                const rowWords = shuffleArray(currentLevel().words)
+                    .sort((a, b) => game.appearances[a.id].total - game.appearances[b.id].total)
+                    .slice(0, COLS);
+                let hitCeiling = false;
+
+                for (let c = 0; c < COLS; c++) {
+                    const word = rowWords[c];
+                    game.appearances[word.id].total += 1;
+                    game.grid[c].unshift(makeAnimalOrb(word, -0.65, 0.8));
+                    if (game.grid[c].length >= ROWS) {
+                        hitCeiling = true;
+                    }
+                }
+
+                SoundSystem.waveChime();
+                return hitCeiling || isBoardFull();
+            }
+
+            function topWordIds() {
+                return new Set(game.grid.map(col => col[col.length - 1]?.wordId));
+            }
+
+            function selectTargetWord() {
+                const topIds = topWordIds();
+                const hasEmptyColumn = game.grid.some(col => col.length === 0);
+                const eligibleWords = currentLevel().words.filter(word => hasEmptyColumn || topIds.has(word.id));
+                const alternatives = eligibleWords.filter(word => word.id !== game.lastWordId);
+                const words = alternatives.length ? alternatives : eligibleWords;
+                const fewestDrops = Math.min(...words.map(word => game.appearances[word.id].drops));
+                const leastDropped = words.filter(word => game.appearances[word.id].drops === fewestDrops);
+                const matchable = leastDropped.filter(word => topIds.has(word.id));
+                const other = leastDropped.filter(word => !topIds.has(word.id));
+                const pool = matchable.length && (!other.length || Math.random() < 0.8) ? matchable : other;
+                const due = pool.filter(word => reviewProgress.words[word.id]?.due <= reviewProgress.turn);
+                const unseen = pool.filter(word => !reviewProgress.words[word.id]);
+
+                // Prefer due reviews, then introductions, and use the earliest review when we need a fallback.
+                if (!due.length && unseen.length) return unseen[Math.floor(Math.random() * unseen.length)];
+                return (due.length ? due : pool).reduce((earliest, word) =>
+                    reviewProgress.words[word.id].due < reviewProgress.words[earliest.id].due ? word : earliest
+                );
+            }
+
+            function speakTarget() {
+                if (game.pausedAt !== null) return;
+                return SoundSystem.speakWord(game.targetWord, game.includeArticle);
+            }
+
+            function clearTargetWord() {
+                game.targetWord = null;
+                SoundSystem.stopActiveSpeech();
+            }
+
+            function spawnNextOrb() {
+                game.targetWord = selectTargetWord();
+                game.lastWordId = game.targetWord.id;
+                const appearances = game.appearances[game.lastWordId];
+                appearances.drops += 1;
+                appearances.total += 1;
+                const previousReview = reviewProgress.words[game.lastWordId];
+                game.revealTarget = !previousReview;
+                reviewProgress.turn += 1;
+                const interval = previousReview?.interval || 3;
+                reviewProgress.words[game.lastWordId] = { interval, due: reviewProgress.turn + interval };
+
+                game.dropY = game.rowHeight / 2;
+                game.dropSpeed = getFallPxPerSec();
+                game.dropVelocityY = game.dropSpeed;
+                game.dropBounceCount = 0;
+                game.isRebounding = false;
+                game.wasFastDrop = false;
+                game.lastImpactSpeed = 0;
+                game.mode = 'playing';
+
+                updateUI();
+                speakTarget();
+            }
+
+            function removeCellAtCollision(colIndex, rowIndex) {
+                const col = game.grid[colIndex];
+                if (!col || rowIndex < 0 || rowIndex >= col.length) return 0;
+
+                // Remove the exact matching orb hit by the falling orb, then only
+                // the uninterrupted run of identical orbs directly beneath it.
+                const hitOrb = col[rowIndex];
+                const hitWordId = hitOrb && hitOrb.kind === 'animal' ? hitOrb.wordId : null;
+                let removedCount = 0;
+
+                col.splice(rowIndex, 1);
+                removedCount += 1;
+
+                let belowIndex = rowIndex - 1;
+                while (hitWordId && belowIndex >= 0) {
+                    const belowOrb = col[belowIndex];
+                    if (!belowOrb || belowOrb.kind !== 'animal' || belowOrb.wordId !== hitWordId) break;
+                    col.splice(belowIndex, 1);
+                    removedCount += 1;
+                    belowIndex -= 1;
+                }
+
+                for (let r = 0; r < col.length; r++) {
+                    col[r].visualRow = Math.max(col[r].visualRow, r);
+                }
+                return removedCount;
+            }
+
+            function resolveConnectedChains(anchorCol, anchorRow) {
+                let totalChainPops = 0;
+                const inBounds = (c, r) =>
+                    c >= 0 && c < COLS && r >= 0 && r < game.grid[c].length;
+
+                // Only inspect groups touching the area changed by the collision.
+                // This prevents an unrelated pre-existing group elsewhere on the board
+                // from disappearing as a side effect of another match.
+                for (let pass = 0; pass < COLS * ROWS; pass++) {
+                    const candidates = [
+                        [anchorCol, anchorRow],
+                        [anchorCol - 1, anchorRow],
+                        [anchorCol + 1, anchorRow],
+                        [anchorCol, anchorRow - 1],
+                        [anchorCol, anchorRow + 1]
+                    ];
+                    const visited = new Set();
+                    const matchedCells = [];
+
+                    for (const [sc, sr] of candidates) {
+                        if (!inBounds(sc, sr)) continue;
+                        const startOrb = game.grid[sc][sr];
+                        if (!startOrb || startOrb.kind !== 'animal') continue;
+                        const startKey = `${sc},${sr}`;
+                        if (visited.has(startKey)) continue;
+
+                        const targetId = startOrb.wordId;
+                        const group = [];
+                        const stack = [[sc, sr]];
+                        visited.add(startKey);
+
+                        while (stack.length) {
+                            const [cc, rr] = stack.pop();
+                            group.push([cc, rr]);
+                            for (const [nc, nr] of [
+                                [cc - 1, rr], [cc + 1, rr], [cc, rr - 1], [cc, rr + 1]
+                            ]) {
+                                if (!inBounds(nc, nr)) continue;
+                                const key = `${nc},${nr}`;
+                                if (visited.has(key)) continue;
+                                const nextOrb = game.grid[nc][nr];
+                                if (nextOrb && nextOrb.kind === 'animal' && nextOrb.wordId === targetId) {
+                                    visited.add(key);
+                                    stack.push([nc, nr]);
+                                }
+                            }
+                        }
+
+                        if (group.length >= 3) matchedCells.push(...group);
+                    }
+
+                    if (matchedCells.length === 0) break;
+
+                    // Descending row order keeps indices stable within each column.
+                    matchedCells.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+                    for (const [c, r] of matchedCells) {
+                        if (game.grid[c][r]) {
+                            game.grid[c].splice(r, 1);
+                            totalChainPops += 1;
+                        }
+                    }
+                    for (let c = 0; c < COLS; c++) {
+                        for (let r = 0; r < game.grid[c].length; r++) {
+                            game.grid[c][r].visualRow = Math.max(game.grid[c][r].visualRow, r);
+                        }
+                    }
+                }
+                return totalChainPops;
+            }
+
+            function isBoardFull() {
+                for (let c = 0; c < COLS; c++) {
+                    if (game.grid[c].length >= ROWS) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            function onOrbLand() {
+                const activeWord = game.targetWord;
+                const colIdx = game.activeCol;
+                const col = game.grid[colIdx];
+                const topOrb = col.length > 0 ? col[col.length - 1] : null;
+                const topWord = getOrbWord(topOrb);
+
+                game.matchImpactStarted = null;
+                game.dropsCounter += 1;
+
+                const matched = topWord?.id === activeWord.id;
+                if (!game.revealTarget && topWordIds().has(activeWord.id)) {
+                    const review = reviewProgress.words[activeWord.id];
+                    review.interval = matched ? Math.min(12, review.interval + 2) : 2;
+                    review.due = reviewProgress.turn + review.interval;
+                }
+
+                if (matched) {
+                    // Correct-word hits do not trigger unrelated group popping.
+                    removeCellAtCollision(colIdx, col.length - 1);
+
+                    game.combo += 1;
+                    game.missStreak = 0;
+                    game.matches = Math.min(MATCHES_PER_LEVEL, game.matches + 1);
+
+                    updateUI();
+
+                    if (game.matches >= MATCHES_PER_LEVEL) {
+                        openLevelCleared();
+                        return;
+                    }
+                } else {
+                    const landedRow = col.length;
+                    const landedOrb = makeAnimalOrb(activeWord, landedRow, 1);
+                    landedOrb.rowVelocity = -Math.min(0.20, (game.lastImpactSpeed / Math.max(1, game.rowHeight)) * 0.016);
+                    col.push(landedOrb);
+
+                    const chainCount = resolveConnectedChains(colIdx, landedRow);
+                    if (chainCount > 0) {
+                        game.combo += 1;
+                        game.missStreak = 0;
+                        game.matches = Math.min(MATCHES_PER_LEVEL, game.matches + 1);
+                        SoundSystem.playMatchSuccess();
+                        updateUI();
+
+                        if (game.matches >= MATCHES_PER_LEVEL) {
+                            openLevelCleared();
+                            return;
+                        }
+                    } else {
+                        game.combo = 0;
+                        game.missStreak += 1;
+                        SoundSystem.landChime();
+                        updateUI();
+
+                        if (isBoardFull()) {
+                            openStackFull();
+                            return;
+                        }
+                    }
+                }
+
+                if (game.dropsCounter >= 10 || game.missStreak >= 4) {
+                    game.dropsCounter = 0;
+                    game.missStreak = 0;
+                    if (pushBottomWaveRow()) {
+                        openStackFull();
+                        return;
+                    }
+                }
+
+                game.mode = 'spawning';
+                game.spawnTimer = 0.35;
+                clearTargetWord();
+                updateUI();
+            }
+
+            function beginLevel(index) {
+                SoundSystem.unlock();
+                game.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
+                game.matches = 0;
+                game.combo = 0;
+                game.dropsCounter = 0;
+                game.missStreak = 0;
+                game.lastWordId = null;
+                game.appearances = Object.fromEntries(currentLevel().words.map(word => [word.id, { drops: 0, total: 0 }]));
+                game.grid = [[], [], [], [], []];
+                game.activeCol = 2;
+                game.visualCol = 2;
+                game.matchImpactStarted = null;
+                preloadLevelMatchEffects();
+
+                document.getElementById('startModal').classList.add('is-hidden');
+                if (!levelRecap.hidden) {
+                    clearTimeout(recapCatTimer);
+                    recapLevelToken.removeAttribute('src');
+                    levelPanelRow.insertBefore(articleToggle, levelActions);
+                    levelActions.prepend(audioToggle);
+                }
+                levelRecap.hidden = true;
+                resizePlayfield();
+                spawnNextOrb();
+            }
+
+            function recapTokenUrl(id) {
+                return recapRightFacingTokens.has(id)
+                    ? 'assets/recap/right-facing/' + id + '.webp' : ceramicTokenUrl(id);
+            }
+
+            function buildVocabRows(list, words) {
+                const rows = document.createDocumentFragment();
+                const speakerIcon = replayVoice.querySelector('svg');
+                const pronunciationFeedbackDuration = 2800;
+                let activePronunciationFeedback;
+
+                for (const w of words) {
+                    const item = document.createElement('li');
+                    const row = document.createElement('button');
+                    row.type = 'button';
+                    row.className = 'ceramic-button vocab-row';
+                    row.setAttribute('aria-description', 'Play Greek pronunciation');
+
+                    const img = document.createElement('img');
+                    img.src = recapTokenUrl(w.id);
+                    img.alt = '';
+                    img.classList.toggle('recap-face-right', recapLeftFacingTokens.has(w.id));
+
+                    const greek = document.createElement('span');
+                    greek.lang = 'el';
+                    greek.className = 'vocab-greek';
+                    const article = document.createElement('span');
+                    article.className = 'vocab-article';
+                    article.textContent = w.art + ' ';
+                    greek.append(article, w.gr);
+
+                    const detail = document.createElement('span');
+                    detail.className = 'vocab-detail';
+                    detail.textContent = w.ph;
+
+                    const word = document.createElement('span');
+                    word.className = 'vocab-word';
+                    word.append(greek, detail);
+
+                    const meaning = document.createElement('span');
+                    meaning.className = 'vocab-meaning';
+                    meaning.textContent = w.en;
+
+                    const speaker = document.createElement('span');
+                    speaker.className = 'ceramic-audio vocab-speaker';
+                    speaker.append(speakerIcon.cloneNode(true));
+
+                    const gloss = document.createElement('span');
+                    gloss.className = 'vocab-gloss';
+                    gloss.append(meaning, speaker);
+
+                    row.append(img, word, gloss);
+                    const lineStyle = recapLineTrails.get(w.id);
+                    const track = document.getElementById(lineStyle ? 'vocab-trail-' + lineStyle : 'vocab-track-' + w.id);
+                    const pawPrints = [];
+                    let line;
+                    if (track || w.id === 'cat') {
+                        const trail = document.createElement('span');
+                        trail.className = 'vocab-paw-trail';
+                        trail.setAttribute('aria-hidden', 'true');
+                        if (lineStyle) {
+                            line = document.createElementNS(track.namespaceURI, 'svg');
+                            line.classList.add('vocab-trail-line');
+                            line.setAttribute('viewBox', track.getAttribute('viewBox'));
+                            line.setAttribute('preserveAspectRatio', 'none');
+                            line.append(track.firstElementChild.cloneNode(true));
+                            trail.append(line);
+                        } else if (track?.dataset.track) {
+                            trail.dataset.track = track.dataset.track;
+                        }
+
+                        for (let step = 0; !line && step < 6; step++) {
+                            const print = document.createElement('span');
+                            print.className = 'vocab-paw-print';
+                            if (track) {
+                                const svg = document.createElementNS(track.namespaceURI, 'svg');
+                                svg.setAttribute('viewBox', '0 0 16 16');
+                                const use = document.createElementNS(track.namespaceURI, 'use');
+                                use.setAttribute('href', '#' + track.id);
+                                use.setAttribute('y', '0.8');
+                                use.setAttribute('width', '16');
+                                use.setAttribute('height', '14.4');
+                                use.setAttribute('filter', 'url(#vocab-track-recess)');
+                                svg.append(use);
+                                print.append(svg);
+                            } else {
+                                print.classList.add('vocab-cat-print');
+                                for (let toe = 0; toe < 4; toe++) {
+                                    print.append(document.createElement('span'));
+                                }
+                            }
+                            pawPrints.push(print);
+                            trail.append(print);
+                        }
+                        gloss.before(trail);
+                    }
+
+                    let pawAnimations = [];
+                    let lineAnimation;
+                    let pronunciationFeedback;
+                    row.addEventListener('click', () => {
+                        blinkRecapCat();
+                        if (line) {
+                            lineAnimation?.cancel();
+                            const drawn = { opacity: 1, strokeDashoffset: 0 };
+                            lineAnimation = line.animate(reducedMotion.matches ? [drawn, drawn] : [
+                                { opacity: 1, strokeDashoffset: 100 },
+                                { ...drawn, offset: 0.4 },
+                                { ...drawn, offset: 0.86 },
+                                { opacity: 0, strokeDashoffset: 0 }
+                            ], 2400);
+                        } else if (pawPrints.length) {
+                            pawAnimations.forEach(animation => animation.cancel());
+                            pawAnimations = pawPrints.map((print, step) => {
+                                if (reducedMotion.matches) {
+                                    return print.animate({ opacity: [1, 1] }, 2400);
+                                }
+
+                                const delay = step * 170;
+                                const duration = 2400 - delay;
+                                return print.animate([
+                                    { opacity: 0, scale: '0.82' },
+                                    { opacity: 1, scale: '1', offset: 100 / duration },
+                                    { opacity: 1, scale: '1', offset: (2080 - delay) / duration },
+                                    { opacity: 0, scale: '1' }
+                                ], { delay, duration });
+                            });
+                        }
+                        if (!reducedMotion.matches) {
+                            const previous = activePronunciationFeedback;
+                            if (previous && previous !== pronunciationFeedback && previous.playState !== 'finished') {
+                                const previousScale = getComputedStyle(previous.effect.target).scale;
+                                previous.effect.setKeyframes([{ scale: previousScale }, { scale: '1' }]);
+                                previous.effect.updateTiming({ duration: 150, easing: 'ease-out' });
+                                previous.currentTime = 0;
+                                previous.play();
+                            }
+
+                            const currentScale = getComputedStyle(img).scale;
+                            pronunciationFeedback?.cancel();
+                            pronunciationFeedback = img.animate([
+                                { scale: currentScale === 'none' ? '1' : currentScale, easing: 'ease-out' },
+                                { scale: '1.16', offset: 0.125 },
+                                { scale: '1.16', offset: 0.875, easing: 'ease-in-out' },
+                                { scale: '1' }
+                            ], { duration: pronunciationFeedbackDuration });
+                            activePronunciationFeedback = pronunciationFeedback;
+                        }
+                        SoundSystem.speakWord(w, game.includeArticle);
+                    });
+                    item.append(row);
+                    rows.append(item);
+                }
+
+                list.replaceChildren(rows);
+            }
+
+            function blinkRecapCat() {
+                if (levelRecap.hidden || !recapLevelToken.classList.contains('recap-cat') || reducedMotion.matches) return;
+                clearTimeout(recapCatTimer);
+                recapLevelToken.src = 'assets/recap/cat-blink.webp';
+            }
+
+            function updateVocabScrollEdges() {
+                const { scrollTop, scrollHeight, clientHeight } = recapList;
+                recapList.classList.toggle('has-words-above', scrollTop > 1);
+                recapList.classList.toggle('has-words-below', scrollHeight - clientHeight - scrollTop > 1);
+            }
+
+            function fitVocabList() {
+                if (levelRecap.hidden) return;
+                const listStyle = getComputedStyle(recapList);
+                const padding = parseFloat(listStyle.paddingTop) + parseFloat(listStyle.paddingBottom);
+                const tapHeight = parseFloat(getComputedStyle(audioToggle).minHeight);
+                const rows = recapList.childElementCount;
+                const availableHeight = recapList.getBoundingClientRect().height - padding;
+                recapList.classList.toggle('fits-rows', rows > 0 && availableHeight >= rows * tapHeight);
+                updateVocabScrollEdges();
+            }
+
+            function showLevelRecap(cleared) {
+                const level = currentLevel();
+                const heading = document.getElementById('recapHeading');
+                levelRecap.classList.toggle('recap-win', cleared);
+                levelRecap.classList.toggle('recap-has-cat', level.recapToken === 'cat');
+                heading.textContent = level.title;
+                document.getElementById('recapStatus').textContent =
+                    'Level ' + (game.levelIdx + 1) + (cleared ? ' complete!' : ' recap');
+                const jumpSprite = cleared ? matchJumps.get(level.recapToken) : null;
+                const useJumpSprite = Boolean(jumpSprite?.naturalWidth);
+                const jumpSrc = level.recapToken === 'owl'
+                    ? 'assets/recap/right-facing/owl-jump.webp' : jumpSprite?.src;
+                const showCatReaction = !cleared && game.levelIdx === 0;
+                recapLevelToken.classList.toggle('recap-cat', showCatReaction);
+                recapLevelToken.classList.toggle('recap-face-right', useJumpSprite
+                    ? level.recapToken === 'dolphin' : recapLeftFacingTokens.has(level.recapToken));
+                if (showCatReaction) {
+                    recapLevelToken.src = reducedMotion.matches
+                        ? 'assets/recap/cat-calm.webp' : 'assets/recap/cat-surprised.webp';
+                } else {
+                    recapLevelToken.src = useJumpSprite ? jumpSrc : recapTokenUrl(level.recapToken);
+                }
+                document.getElementById('recapMatches').textContent = game.matches + '/' + MATCHES_PER_LEVEL + ' matches';
+                recapReplay.classList.toggle('recap-retry', !cleared);
+                document.getElementById('recapReplayLabel').textContent = cleared ? 'Replay Level' : 'Play Again';
+                recapPrimary.hidden = !cleared;
+                levelResults[game.levelIdx] = cleared ? 'passed' : 'failed';
+                const segments = levelResults.map((result, index) => {
+                    const segment = document.createElement('span');
+                    segment.className = 'lesson-progress';
+                    segment.dataset.result = result;
+                    segment.title = 'Level ' + (index + 1) + ' ' + result;
+                    return segment;
+                });
+                recapProgress.replaceChildren(...segments);
+                recapProgress.setAttribute('aria-label', segments.map(segment => segment.title).join(', '));
+                if (cleared) {
+                    document.getElementById('recapActionLabel').textContent =
+                        game.levelIdx === LEVELS.length - 1 ? 'Back to Level 1' : 'Next Level';
+                }
+
+                buildVocabRows(recapList, level.words);
+                recapList.style.setProperty('--recap-word-count', level.words.length);
+                recapTools.append(articleToggle, audioToggle);
+                levelRecap.hidden = false;
+                if (showCatReaction && !reducedMotion.matches) {
+                    recapCatTimer = setTimeout(() => {
+                        recapLevelToken.src = 'assets/recap/cat-calm.webp';
+                    }, recapCatSurpriseDuration);
+                }
+                recapList.scrollTop = 0;
+                fitVocabList();
+                heading.focus({ preventScroll: true });
+            }
+
+            function openLevelCleared() {
+                game.mode = 'cleared';
+                clearTargetWord();
+                updateUI();
+                SoundSystem.clearFanfare();
+
+                showLevelRecap(true);
+            }
+
+            function openStackFull() {
+                game.mode = 'failed';
+                clearTargetWord();
+                updateUI();
+                SoundSystem.overflowTone();
+
+                showLevelRecap(false);
+            }
+
+            function updateUI() {
+                updateDropControls();
+                const paused = game.pausedAt !== null;
+                pauseToggle.disabled = game.mode !== 'playing' && game.mode !== 'spawning';
+                const pills = document.querySelectorAll('.level-pill');
+                pills.forEach((pill) => {
+                    const idx = parseInt(pill.dataset.level, 10);
+                    pill.setAttribute('aria-pressed', String(idx === game.levelIdx));
+                    pill.disabled = paused;
+                });
+
+                document.getElementById('matchesCounter').textContent = game.matches + '/' + MATCHES_PER_LEVEL;
+                const pct = Math.max(0, Math.min(100, (game.matches / MATCHES_PER_LEVEL) * 100));
+                document.getElementById('matchProgressBar').style.width = pct + '%';
+
+                updateWordCard(paused);
+                alignWordAndTray();
+            }
+
+            function updateWordCard(paused) {
+                const targetWord = game.targetWord;
+                const showingIntro = game.mode === 'start';
+                const wordChanged = targetWord && wordCard.dataset.word !== targetWord.id;
+                const betweenWords = game.mode === 'spawning';
+                const wasBetweenWords = wordCard.classList.contains('is-between-words');
+                wordCard.classList.toggle('is-between-words', betweenWords);
+                wordCard.inert = !targetWord && !showingIntro;
+                wordCard.hidden = wordCard.inert && !betweenWords;
+                replayVoice.disabled = paused || !targetWord;
+                if (wordCard.inert) {
+                    wordFade?.cancel();
+                    return;
+                }
+
+                const levelDescription = document.getElementById('levelDescription');
+                levelDescription.hidden = !showingIntro;
+                document.getElementById('articleReadout').textContent = targetWord && game.includeArticle ? targetWord.art : '';
+                if (targetWord) {
+                    wordCard.dataset.word = targetWord.id;
+                    if (wordChanged) {
+                        greekTitle.lang = 'el';
+                        greekTitle.textContent = targetWord.gr;
+                        document.getElementById('targetGreekUppercaseDisplay').textContent = targetWord.gr.toLocaleUpperCase('el-GR');
+                        if (!wasBetweenWords && !reducedMotion.matches) {
+                            wordFade?.cancel();
+                            wordFade = wordCard.animate([{ opacity: 0.82 }, { opacity: 1 }], {
+                                duration: 160,
+                                easing: 'ease-out'
+                            });
+                        }
+                    }
+                } else {
+                    delete wordCard.dataset.word;
+                    greekTitle.lang = 'en';
+                    greekTitle.textContent = 'Greek Pop';
+                    document.getElementById('targetGreekUppercaseDisplay').textContent = '';
+                    levelDescription.textContent = currentLevel().title + ' · ' + MATCHES_PER_LEVEL + ' matches';
+                }
+            }
+
+            function togglePause() {
+                if (pauseToggle.disabled) return;
+
+                const now = performance.now();
+                const pausing = game.pausedAt === null;
+                if (pausing) {
+                    game.pausedAt = now;
+                    SoundSystem.stopActiveSpeech();
+                    matchSuccessAudio.pause();
+                } else {
+                    if (game.matchImpactStarted !== null) {
+                        game.matchImpactStarted += now - game.pausedAt;
+                    }
+                    game.pausedAt = null;
+                }
+
+                const label = pausing ? 'Resume game' : 'Pause game';
+                pauseToggle.classList.toggle('is-paused', pausing);
+                pauseToggle.setAttribute('aria-label', label);
+                pauseToggle.title = label;
+                pauseIndicator.hidden = !pausing;
+                updateUI();
+            }
+
+            const plateColorByAnimal = new Map(Object.entries({
+                berry: ['donkey', 'squirrel', 'zebra', 'butterfly'],
+                blueberry: ['sheep', 'deer', 'hippo', 'bee'],
+                gold: ['chicken', 'bear', 'lion', 'fish'],
+                ivory: ['pig', 'turtle', 'parrot', 'penguin'],
+                lavender: ['duck', 'hedgehog', 'snake', 'whale'],
+                rose: ['horse', 'wolf', 'monkey', 'shark'],
+                sage: ['rabbit', 'frog', 'crocodile', 'ladybug'],
+                'sea-teal': ['cow', 'fox', 'giraffe', 'octopus'],
+                sky: ['dog', 'owl', 'elephant', 'dolphin'],
+                terracotta: ['cat', 'bat', 'tiger', 'crab']
+            }).flatMap(([color, animals]) => animals.map(id => [id, color])));
+            const matchJumps = new Map();
+            const matchPlates = new Map();
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const plateWidth = 384;
+            const plateHeight = 373;
+            const brokenTerracottaPlate = loadMatchImage('cat-token-broken.png');
+            // Centers in the original terracotta PNG and each shard's spin in radians.
+            const terracottaPieces = [
+                [132, 52, -1.35], [329.5, 85, 1.9], [258, 55.5, -4.4],
+                [76, 101, 3.8], [237, 141, 2.8], [44.5, 168, -1.05],
+                [298, 180.5, 5.3], [329.5, 241, -1.6], [67, 292.5, 1.25],
+                [225.5, 325, -0.85], [144, 289.5, -4.8]
+            ].map(([x, y, spin], index) => {
+                const image = loadMatchImage('cat-plate/' + (index + 1) + '.png');
+                return { image, x: x - plateWidth / 2, y: y - plateHeight / 2, spin };
+            });
+            matchPlates.set('terracotta', terracottaPieces);
+
+            // Shard bounds on the broken plate. Each atlas packs them in 160 × 132 cells.
+            const plateShardBounds = [
+                [57, 0, 205, 104], [283, 31, 377, 139], [240, 42, 268, 66],
+                [65, 91, 88, 110], [188, 91, 287, 189], [0, 101, 92, 232],
+                [287, 169, 309, 190], [274, 182, 384, 302], [19, 241, 113, 345],
+                [146, 275, 305, 373], [125, 278, 156, 300]
+            ];
+
+            function loadMatchImage(path) {
+                const image = new Image();
+                image.src = 'assets/match-effects/' + path;
+                return image;
+            }
+
+            function preloadLevelMatchEffects() {
+                for (const { id } of currentLevel().words) {
+                    if (!matchJumps.has(id)) {
+                        matchJumps.set(id, loadMatchImage(id === 'cat' ? 'cat-jump.png' : 'jumps/' + id + '.webp'));
+                    }
+
+                    const color = plateColorByAnimal.get(id);
+                    if (!matchPlates.has(color)) {
+                        const image = loadMatchImage('plates/' + color + '.webp');
+                        const pieces = plateShardBounds.map(([left, top, right, bottom], index) => ({
+                            image,
+                            source: [index % 4 * 160, Math.floor(index / 4) * 132, right - left, bottom - top],
+                            x: (left + right - plateWidth) / 2,
+                            y: (top + bottom - plateHeight) / 2,
+                            spin: terracottaPieces[index].spin
+                        }));
+                        matchPlates.set(color, pieces);
+                    }
+                }
+            }
+
+            function drawCeramicToken(radius, word) {
+                const image = ceramicTokens.get(word?.id ?? 'question');
+                const ready = image?.complete && image.naturalWidth > 0;
+                const diameter = radius * 2;
+
+                if (ready) {
+                    if (word) {
+                        const rimSize = animalTokenRimSizes.get(word.id);
+                        const width = rimSize ? diameter * 186 / rimSize[0] : diameter;
+                        const height = rimSize ? diameter * 186 / rimSize[1] : diameter;
+                        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+                        return;
+                    }
+                    const { offset, size } = questionTokenFrame;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.drawImage(image, offset, offset, size, size, -radius, -radius, diameter, diameter);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = '#F7E3BB';
+                    ctx.strokeStyle = '#B1784B';
+                    ctx.lineWidth = Math.min(1.5, radius);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, radius - ctx.lineWidth / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                const fontSize = radius * (word ? 0.44 : 1.15);
+                ctx.fillStyle = '#182F56';
+                ctx.font = '900 ' + fontSize + 'px Nunito, system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(word?.badge ?? '?', 0, 0);
+            }
+
+            function drawPlateBurst(word, cx, cy, radius, elapsed) {
+                if (elapsed >= MATCH_DURATION_MS) return;
+
+                const color = plateColorByAnimal.get(word.id);
+                const pieces = matchPlates.get(color);
+                const ready = pieces?.every(({ image }) => image.naturalWidth > 0);
+                const stationary = reduceMotion.matches;
+                const scale = radius * 2 / plateWidth;
+                const time = Math.max(0, elapsed / 1000);
+                const alpha = Math.min(1, (MATCH_DURATION_MS - elapsed) / 230);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                if (!ready || (stationary && color === 'terracotta')) {
+                    if (color === 'terracotta' && brokenTerracottaPlate.naturalWidth) {
+                        const height = plateHeight * scale;
+                        ctx.drawImage(brokenTerracottaPlate, cx - radius, cy - height / 2, radius * 2, height);
+                    } else {
+                        ctx.translate(cx, cy);
+                        drawCeramicToken(radius, word);
+                    }
+                    ctx.restore();
+                    return;
+                }
+
+                const spread = 1 - Math.exp(-3.2 * time);
+                for (const { image, source, x, y, spin } of pieces) {
+                    const sourceWidth = source ? source[2] : image.naturalWidth;
+                    const width = sourceWidth * scale;
+                    const height = (source ? source[3] : image.naturalHeight) * scale;
+                    if (stationary && source) {
+                        ctx.drawImage(image, ...source, cx + x * scale - width / 2, cy + y * scale - height / 2, width, height);
+                        continue;
+                    }
+
+                    const chip = sourceWidth <= 31;
+                    const travel = spread * (chip ? 2.8 : 1.7);
+                    const clearance = Math.hypot(width, height) / 2 + 2;
+                    const rawX = cx + x * scale * (0.78 + travel);
+                    const left = clearance;
+                    const right = game.boardWidth - clearance;
+                    // Rebound inward when the break happens beside a wall.
+                    const px = rawX + 1.35 * (Math.max(0, left - rawX) - Math.max(0, rawX - right));
+                    const floor = game.boardHeight - clearance;
+                    const rawY = cy + y * scale * (0.78 + travel * 0.58)
+                        + radius * (-2.05 * spread + 3.8 * time * time);
+                    // A soft floor rebound settles into a short slide as the shard fades.
+                    const floorOvershoot = Math.max(0, rawY - floor) / radius;
+                    const py = Math.max(clearance, Math.min(floor, rawY)
+                        - radius * 0.55 * floorOvershoot * Math.exp(-floorOvershoot));
+
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(spin * spread);
+                    ctx.shadowColor = 'rgba(86, 33, 18, 0.34)';
+                    ctx.shadowBlur = 2;
+                    ctx.shadowOffsetY = 1;
+                    if (source) {
+                        ctx.drawImage(image, ...source, -width / 2, -height / 2, width, height);
+                    } else {
+                        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+                    }
+                    ctx.restore();
+                }
+                ctx.restore();
+            }
+
+            function drawMatchJump(word, radius, elapsed) {
+                if (elapsed < MATCH_JUMP_DURATION_MS) {
+                    const image = matchJumps.get(word.id);
+                    if (!image?.naturalWidth) {
+                        drawCeramicToken(radius, word);
+                        return;
+                    }
+                    const flight = Math.min(1, elapsed / 575);
+                    const land = Math.max(0, (elapsed - 575) / (MATCH_JUMP_DURATION_MS - 575));
+                    const lift = 4 * flight * (1 - flight) * radius * 1.55;
+                    // The jump sprites share a frame size and align at the bottom.
+                    const aspectRatio = image.naturalWidth / image.naturalHeight;
+                    const width = Math.min(radius * 3 * aspectRatio, game.colWidth * 0.94);
+                    const height = width / aspectRatio;
+                    const squash = 1 - 0.17 * Math.sin(land * Math.PI);
+                    ctx.save();
+                    ctx.globalAlpha = 1 - land;
+                    ctx.drawImage(image, -width / 2, height / 2 - height * squash - lift, width, height * squash);
+                    ctx.restore();
+                }
+            }
+
+            function renderFrame() {
+                const cw = game.colWidth;
+                const rh = game.rowHeight;
+                const w = game.boardWidth;
+                const h = game.boardHeight;
+
+                ctx.clearRect(0, 0, w, h);
+
+                if (game.mode === 'playing' || game.mode === 'spawning') {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.roundRect(0, 0, w, h, [{ x: w * 0.1035, y: h * 0.0647 }]);
+                    ctx.clip();
+                    ctx.fillStyle = 'rgba(255, 244, 218, 0.27)';
+                    ctx.fillRect(game.activeCol * cw, 0, cw, h);
+                    ctx.restore();
+                }
+
+                const radius = rh / 2;
+                const matchInProgress = game.matchImpactStarted !== null;
+                const impactElapsed = matchInProgress ? (game.pausedAt ?? performance.now()) - game.matchImpactStarted : 0;
+                let plateCenterY;
+                let plateRadius;
+                const fx = getColCenterX(game.visualCol);
+                let fy = Math.max(radius, Math.min(game.dropY, h - radius));
+
+                for (let c = 0; c < COLS; c++) {
+                    const col = game.grid[c];
+                    const cx = getColCenterX(c);
+                    const dropSpace = col.length < ROWS ? rh : 0;
+                    let stackTop = h;
+                    for (let r = 0; r < col.length; r++) {
+                        const orb = col[r];
+                        const rad = radius * orb.scale;
+                        // Keep the drawn circles apart when the stack springs or a new row rises.
+                        const spaceAbove = (col.length - 1 - r) * rh + dropSpace;
+                        const cy = Math.max(spaceAbove + rad, Math.min(getRowCenterY(orb.visualRow), stackTop - rad));
+                        stackTop = cy - rad;
+
+                        if (matchInProgress && c === game.activeCol && r === col.length - 1) {
+                            plateCenterY = cy;
+                            plateRadius = rad;
+                            continue;
+                        }
+
+                        if (!matchInProgress && r === col.length - 1) {
+                            const dx = Math.abs(fx - cx);
+                            const clearance = radius + rad;
+                            if (dx < clearance) {
+                                const contactY = cy - Math.sqrt(clearance ** 2 - dx ** 2);
+                                fy = Math.max(radius, Math.min(fy, contactY));
+                            }
+                        }
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        drawCeramicToken(rad, getOrbWord(orb));
+                        ctx.restore();
+                    }
+                }
+
+                if (game.mode === 'playing' && game.targetWord) {
+                    ctx.save();
+                    ctx.translate(matchInProgress ? getColCenterX(game.activeCol) : fx, fy);
+                    if (matchInProgress) {
+                        drawMatchJump(game.targetWord, radius, impactElapsed);
+                    } else {
+                        drawCeramicToken(radius, game.revealTarget ? game.targetWord : null);
+                    }
+                    ctx.restore();
+                }
+                if (plateCenterY !== undefined) {
+                    drawPlateBurst(game.targetWord, getColCenterX(game.activeCol), plateCenterY, plateRadius, impactElapsed);
+                }
+            }
+
+            function applyStackImpact(colIndex, impactSpeed) {
+                const col = game.grid[colIndex];
+                if (!col || col.length === 0) return;
+
+                let impulse = Math.min(0.28, (impactSpeed / Math.max(1, game.rowHeight)) * 0.014);
+                for (let r = col.length - 1; r >= 0 && impulse > 0.04; r--) {
+                    const orb = col[r];
+                    orb.rowVelocity = (orb.rowVelocity || 0) - impulse;
+                    impulse *= 0.25;
+                }
+            }
+
+            function stepAnimation(timestamp) {
+                requestAnimationFrame(stepAnimation);
+                try {
+                    const dt = game.lastTime ? Math.min((timestamp - game.lastTime) / 1000, 1 / 30) : 0.016;
+                    game.lastTime = timestamp;
+                    if (game.pausedAt !== null) {
+                        renderFrame();
+                        return;
+                    }
+
+                    for (let c = 0; c < COLS; c++) {
+                        const col = game.grid[c];
+                        for (let r = 0; r < col.length; r++) {
+                            const orb = col[r];
+                            if (orb.scale < 1) orb.scale = Math.min(1, orb.scale + dt * 7.0);
+
+                            const displacement = r - orb.visualRow;
+                            const velocity = orb.rowVelocity || 0;
+                            const acceleration = displacement * STACK_SPRING_STIFFNESS - velocity * STACK_SPRING_DAMPING;
+                            orb.rowVelocity = velocity + acceleration * dt;
+                            orb.visualRow += orb.rowVelocity * dt;
+
+
+                            if (Math.abs(r - orb.visualRow) < 0.0015 && Math.abs(orb.rowVelocity) < 0.02) {
+                                orb.visualRow = r;
+                                orb.rowVelocity = 0;
+                            }
+                        }
+                    }
+
+                    if (game.mode === 'spawning') {
+                        game.visualCol += (game.activeCol - game.visualCol) * Math.min(1, dt * 32);
+                        game.spawnTimer -= dt;
+                        if (game.spawnTimer <= 0) {
+                            spawnNextOrb();
+                        }
+                    } else if (game.mode === 'playing' && game.targetWord) {
+                        if (game.matchImpactStarted !== null) {
+                            if (performance.now() - game.matchImpactStarted >= MATCH_DURATION_MS) {
+                                onOrbLand();
+                            }
+                        } else {
+                        game.visualCol += (game.activeCol - game.visualCol) * Math.min(1, dt * 32);
+
+                        const movingRadius = game.rowHeight / 2;
+                        const minBoardY = movingRadius;
+
+                        if (game.isRebounding) {
+                            game.dropVelocityY += REBOUND_GRAVITY * dt;
+                            game.dropY += game.dropVelocityY * dt;
+                            if (game.dropY < minBoardY) {
+                                game.dropY = minBoardY;
+                                game.dropVelocityY = Math.max(0, game.dropVelocityY);
+                            }
+                        } else if (game.wasFastDrop) {
+                            game.dropVelocityY = FAST_DROP_SPEED;
+                            game.dropY = Math.max(minBoardY, game.dropY + game.dropVelocityY * dt);
+                        } else {
+                            game.dropVelocityY = Math.max(game.dropSpeed, game.dropVelocityY + GRAVITY_PX_PER_SEC2 * dt);
+                            game.dropY = Math.max(minBoardY, game.dropY + game.dropVelocityY * dt);
+                        }
+
+                        const col = game.grid[game.activeCol];
+                        let contactY = game.boardHeight - movingRadius;
+
+                        if (col.length > 0) {
+                            const topOrb = col[col.length - 1];
+                            const topCenterY = getRowCenterY(topOrb.visualRow);
+                            const topRadius = movingRadius * (topOrb.scale || 1);
+                            contactY = Math.max(minBoardY, topCenterY - movingRadius - topRadius);
+                        }
+
+                        if (game.dropY >= contactY) {
+                            game.dropY = contactY;
+                            const impactSpeed = Math.max(0, game.dropVelocityY);
+
+                            const topWord = getOrbWord(col[col.length - 1]);
+                            if (topWord?.id === game.targetWord.id) {
+                                game.lastImpactSpeed = impactSpeed;
+                                game.dropVelocityY = 0;
+                                game.isRebounding = false;
+                                game.matchImpactStarted = performance.now();
+                                SoundSystem.playMatchSuccess();
+                                updateDropControls();
+                            } else if (game.dropBounceCount === 0 && contactY > minBoardY + 18) {
+                                const hopPx = Math.min(17, Math.max(13, game.rowHeight * 0.22));
+                                game.dropVelocityY = -Math.sqrt(2 * REBOUND_GRAVITY * hopPx);
+                                game.dropBounceCount = 1;
+                                game.isRebounding = true;
+                                updateDropControls();
+                                game.lastImpactSpeed = impactSpeed;
+                                applyStackImpact(game.activeCol, 130);
+                            } else {
+                                game.lastImpactSpeed = impactSpeed;
+                                game.isRebounding = false;
+                                game.dropVelocityY = 0;
+                                onOrbLand();
+                            }
+                        }
+                        }
+                    }
+
+                    renderFrame();
+                } catch (err) {}
+            }
+
+            function resolveColumnFromX(clientX, applyHysteresis) {
+                const rect = canvas.getBoundingClientRect();
+                if (!rect || rect.width <= 0) return game.activeCol;
+
+                const canvasX = clientX - rect.left - canvas.clientLeft;
+                const localX = Math.max(0, Math.min(game.boardWidth - 0.001, canvasX));
+                const colSpan = game.colWidth;
+                const rawCol = Math.max(0, Math.min(COLS - 1, Math.floor(localX / colSpan)));
+
+                if (!applyHysteresis || rawCol === game.activeCol) {
+                    return rawCol;
+                }
+
+                const currentCenter = (game.activeCol + 0.5) * colSpan;
+                const hysteresisDist = colSpan * (0.5 + 0.18);
+                if (Math.abs(localX - currentCenter) >= hysteresisDist) {
+                    return rawCol;
+                }
+                return game.activeCol;
+            }
+
+            function canControlOrb() {
+                return game.pausedAt === null && game.mode === 'playing' && !!game.targetWord &&
+                    !game.wasFastDrop && !game.dropBounceCount && game.matchImpactStarted === null;
+            }
+
+            function updateDropControls() {
+                const disabled = !canControlOrb();
+                dropButtons.forEach(button => { button.disabled = disabled; });
+            }
+
+            function moveColumnBy(delta) {
+                if (!canControlOrb()) return;
+                const nextCol = Math.max(0, Math.min(COLS - 1, game.activeCol + delta));
+                if (nextCol !== game.activeCol) {
+                    game.activeCol = nextCol;
+                    SoundSystem.steerTick();
+                }
+            }
+
+            function activateFastDrop() {
+                if (!canControlOrb()) return;
+                game.wasFastDrop = true;
+                game.visualCol = game.activeCol;
+                updateDropControls();
+            }
+
+            function wireControls() {
+                pauseToggle.addEventListener('click', togglePause);
+                window.addEventListener('resize', resizePlayfield);
+                new ResizeObserver(resizePlayfield).observe(boardHost);
+                recapList.addEventListener('scroll', updateVocabScrollEdges, { passive: true });
+                new ResizeObserver(() => {
+                    fitVocabList();
+                    const scrollbarWidth = recapList.offsetWidth - recapList.clientWidth;
+                    levelRecap.style.setProperty('--recap-list-scrollbar', scrollbarWidth + 'px');
+                }).observe(recapList);
+
+                document.querySelectorAll('.level-pill').forEach((pill) => {
+                    pill.addEventListener('click', () => {
+                        const idx = parseInt(pill.dataset.level, 10) || 0;
+                        if (game.mode === 'start') {
+                            game.levelIdx = idx;
+                            document.getElementById('startGameBtn').textContent = 'Play Level ' + (idx + 1);
+                            updateUI();
+                        } else {
+                            beginLevel(idx);
+                        }
+                    });
+                });
+
+                document.getElementById('startGameBtn').addEventListener('click', () => {
+                    beginLevel(game.levelIdx);
+                });
+
+                recapPrimary.addEventListener('click', () => {
+                    beginLevel((game.levelIdx + 1) % LEVELS.length);
+                });
+
+                recapReplay.addEventListener('click', () => {
+                    beginLevel(game.levelIdx);
+                });
+
+                audioToggle.addEventListener('click', () => {
+                    blinkRecapCat();
+                    SoundSystem.enabled = !SoundSystem.enabled;
+                    audioToggle.setAttribute('aria-pressed', String(SoundSystem.enabled));
+                    if (!SoundSystem.enabled) {
+                        matchSuccessAudio.pause();
+                        SoundSystem.stopActiveSpeech();
+                    }
+                });
+
+                articleToggle.addEventListener('click', (e) => {
+                    game.includeArticle = !game.includeArticle;
+                    e.currentTarget.setAttribute('aria-checked', String(game.includeArticle));
+                    updateUI();
+                    speakTarget();
+                });
+
+                replayVoice.addEventListener('click', speakTarget);
+                wordCard.addEventListener('click', speakTarget);
+
+                document.getElementById('leftBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    moveColumnBy(-1);
+                });
+                document.getElementById('rightBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    moveColumnBy(1);
+                });
+                document.getElementById('fastDropBtn').addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    activateFastDrop();
+                });
+
+                canvas.addEventListener('mousemove', (e) => {
+                    if (!canControlOrb()) return;
+                    const targetCol = resolveColumnFromX(e.clientX, true);
+                    if (targetCol !== game.activeCol) {
+                        game.activeCol = targetCol;
+                    }
+                });
+
+                canvas.addEventListener('mousedown', (e) => {
+                    if (!canControlOrb()) return;
+                    e.preventDefault();
+                    game.activeCol = resolveColumnFromX(e.clientX, false);
+                    activateFastDrop();
+                });
+
+                let dragged = false;
+                let touchOriginX = 0;
+                let touchTurn = -1;
+
+                canvas.addEventListener('touchstart', (e) => {
+                    if (!canControlOrb()) return;
+                    e.preventDefault();
+                    if (!e.touches || e.touches.length === 0) return;
+                    const t = e.touches[0];
+                    touchTurn = reviewProgress.turn;
+                    touchOriginX = t.clientX;
+                    dragged = false;
+                    game.activeCol = resolveColumnFromX(t.clientX, false);
+                }, { passive: false });
+
+                canvas.addEventListener('touchmove', (e) => {
+                    if (!canControlOrb() || touchTurn !== reviewProgress.turn) return;
+                    e.preventDefault();
+                    if (!e.touches || e.touches.length === 0) return;
+                    const t = e.touches[0];
+                    if (Math.abs(t.clientX - touchOriginX) > 10) {
+                        dragged = true;
+                    }
+                    const nextCol = resolveColumnFromX(t.clientX, true);
+                    if (nextCol !== game.activeCol) {
+                        game.activeCol = nextCol;
+                        SoundSystem.steerTick();
+                    }
+                }, { passive: false });
+
+                canvas.addEventListener('touchend', (e) => {
+                    if (!canControlOrb() || touchTurn !== reviewProgress.turn) return;
+                    e.preventDefault();
+                    touchTurn = -1;
+                    if (!dragged) {
+                        activateFastDrop();
+                    }
+                }, { passive: false });
+
+                window.addEventListener('keydown', (e) => {
+                    if (game.pausedAt !== null) return;
+                    if (game.mode !== 'playing' && game.mode !== 'spawning') return;
+                    if (e.key === ' ' && e.target.closest?.('button') && !controlsPanel.contains(e.target)) return;
+                    if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        moveColumnBy(-1);
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        moveColumnBy(1);
+                    } else if (e.key === 'ArrowDown' || e.key === ' ') {
+                        e.preventDefault();
+                        if (!e.repeat) activateFastDrop();
+                    }
+                });
+            }
+
+            preloadCeramicTokens();
+            preloadLevelMatchEffects();
+            SoundSystem.refreshVoices();
+            wireControls();
+            resizePlayfield();
+            updateUI();
+            document.fonts.ready.then(alignWordAndTray);
+            requestAnimationFrame(stepAnimation);
+        })();
+    </script>
+</body>
+</html>

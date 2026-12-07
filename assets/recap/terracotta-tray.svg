@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="914" height="388" viewBox="0 0 914 388" preserveAspectRatio="none">
+  <defs>
+    <rect id="tray" x="29" y="27" width="856" height="334" rx="106"/>
+    <rect id="well" x="40" y="38" width="834" height="312" rx="95"/>
+    <clipPath id="tray-clip"><use href="#tray"/></clipPath>
+    <clipPath id="well-clip"><use href="#well"/></clipPath>
+
+    <linearGradient id="side-rim" gradientUnits="userSpaceOnUse" x1="29" x2="885">
+      <stop stop-color="#c95727"/>
+      <stop offset=".0035" stop-color="#e7723d"/>
+      <stop offset=".0093" stop-color="#ed7944"/>
+      <stop offset=".013" stop-color="#e6723d"/>
+      <stop offset=".02" stop-color="#d9602f"/>
+      <stop offset=".0257" stop-color="#cc5521"/>
+      <stop offset=".08" stop-color="#e57e46"/>
+      <stop offset=".83" stop-color="#ed8450"/>
+      <stop offset=".9743" stop-color="#d05e2a"/>
+      <stop offset=".982" stop-color="#e8753d"/>
+      <stop offset=".993" stop-color="#e27a45"/>
+      <stop offset="1" stop-color="#c76232"/>
+    </linearGradient>
+    <linearGradient id="lower-light-falloff" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="192" y2="344">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".50" stop-color="#fff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <mask id="lower-light" maskUnits="userSpaceOnUse" x="0" y="0" width="914" height="388">
+      <rect x="0" y="192" width="914" height="196" fill="url(#lower-light-falloff)"/>
+    </mask>
+    <linearGradient id="top-light" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="27" y2="90">
+      <stop stop-color="#ffbf8d" stop-opacity=".45"/>
+      <stop offset=".15" stop-color="#ff9a61" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#ff9a61" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="floor" cx="47%" cy="59%" r="73%">
+      <stop stop-color="#fc9a63"/>
+      <stop offset=".58" stop-color="#fb9861"/>
+      <stop offset=".93" stop-color="#f9965f"/>
+      <stop offset="1" stop-color="#f99761"/>
+    </radialGradient>
+    <radialGradient id="warm-light" cx="23%" cy="73%" r="60%">
+      <stop stop-color="#ffb57e" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#ffb57e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wall-shade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="38" y2="350">
+      <stop stop-color="#b84414" stop-opacity=".47"/>
+      <stop offset=".67" stop-color="#c94c1b" stop-opacity=".61"/>
+      <stop offset=".93" stop-color="#cb4d19" stop-opacity=".58"/>
+      <stop offset=".98" stop-color="#ed753b" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ed753b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lower-glint" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="222" y2="350">
+      <stop stop-color="#ffbf85" stop-opacity="0"/>
+      <stop offset=".86" stop-color="#ffb87d" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffc38b" stop-opacity=".73"/>
+    </linearGradient>
+    <linearGradient id="rim-sheen" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="135" y2="361">
+      <stop stop-color="#ffad70" stop-opacity=".46"/>
+      <stop offset=".84" stop-color="#ff8d52" stop-opacity=".23"/>
+      <stop offset=".96" stop-color="#ff985b" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#ff985b" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="ambient-shadow"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="contact-shadow"><feGaussianBlur stdDeviation="4.3"/></filter>
+    <filter id="soft-shadow" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5.5"/></filter>
+    <filter id="soft-glint" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.25"/></filter>
+    <filter id="clay-grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".055 .075" numOctaves="4" seed="41"/>
+      <feColorMatrix values="0 0 0 0 .70  0 0 0 0 .28  0 0 0 0 .12  .09 0 0 0 -.029"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+
+  <use href="#tray" transform="translate(-8 9)" fill="#d6804e" opacity=".56" filter="url(#ambient-shadow)"/>
+  <use href="#tray" transform="translate(0 5)" fill="#75360e" opacity=".73" filter="url(#contact-shadow)"/>
+  <use href="#tray" fill="url(#side-rim)"/>
+  <use href="#tray" fill="url(#top-light)"/>
+  <g clip-path="url(#tray-clip)">
+    <g mask="url(#lower-light)" fill="none">
+      <g filter="url(#soft-glint)">
+        <use href="#tray" stroke="#682b08" stroke-width="3.5"/>
+        <rect x="32" y="30" width="850" height="328" rx="103" stroke="#b94e1e" stroke-width="3"/>
+        <rect x="35" y="33" width="844" height="322" rx="100" stroke="#e16b32" stroke-width="4"/>
+        <rect x="37.5" y="35.5" width="839" height="317" rx="97.5" stroke="#f88a51" stroke-width="3"/>
+      </g>
+    </g>
+  </g>
+  <rect x="31.5" y="29.5" width="851" height="329" rx="103.5" fill="none" stroke="url(#rim-sheen)" stroke-width="2" filter="url(#soft-glint)"/>
+  <use href="#well" fill="url(#floor)"/>
+  <use href="#well" fill="url(#warm-light)"/>
+  <g clip-path="url(#well-clip)">
+    <use href="#well" fill="none" stroke="url(#wall-shade)" stroke-width="7" filter="url(#soft-shadow)"/>
+  </g>
+  <use href="#well" fill="none" stroke="url(#lower-glint)" stroke-width="2" filter="url(#soft-glint)"/>
+  <g clip-path="url(#tray-clip)">
+    <use href="#tray" fill="#fff" filter="url(#clay-grain)"/>
+  </g>
+</svg>
