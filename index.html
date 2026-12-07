@@ -746,7 +746,6 @@
         }
 
         .recap {
-            --recap-word-highlight: #2664bd;
             --recap-list-inset: 3px;
             --recap-gloss-end-padding: 0.25rem;
             --recap-speaker-width: clamp(1.625rem, 8cqi, 2rem);
@@ -1164,16 +1163,6 @@
             font-size: clamp(0.875rem, 4.2cqi, 1.0625rem);
         }
 
-        @media (hover: hover) {
-            .recap-has-cat .vocab-greek {
-                transition: color 140ms ease-out;
-            }
-
-            .recap-has-cat .vocab-row:enabled .vocab-greek:hover {
-                color: var(--recap-word-highlight);
-            }
-        }
-
         .vocab-article {
             color: #775744;
             font-size: 0.8em;
@@ -1558,8 +1547,7 @@
             }
 
             .recap .ceramic-button,
-            .vocab-row img,
-            .recap-has-cat .vocab-greek {
+            .vocab-row img {
                 transition: none;
             }
         }
@@ -2895,7 +2883,6 @@
                 const speakerIcon = replayVoice.querySelector('svg');
                 const pronunciationFeedbackDuration = 2800;
                 let activePronunciationFeedback;
-                let activeWordHighlight;
 
                 for (const w of words) {
                     const item = document.createElement('li');
@@ -2988,11 +2975,6 @@
                     let pronunciationFeedback;
                     row.addEventListener('click', () => {
                         blinkRecapCat();
-                        if (levelRecap.classList.contains('recap-has-cat')) {
-                            activeWordHighlight?.cancel();
-                            const highlight = { color: 'var(--recap-word-highlight)' };
-                            activeWordHighlight = greek.animate([highlight, highlight], pronunciationFeedbackDuration);
-                        }
                         if (line) {
                             lineAnimation?.cancel();
                             const drawn = { opacity: 1, strokeDashoffset: 0 };
