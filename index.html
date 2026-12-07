@@ -6,6 +6,9 @@
     <title>Greek Pop: Animals</title>
     <link rel="preload" href="assets/recap/cat-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
     <link rel="preload" href="assets/recap/cat-blink.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="assets/recap/owl-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="assets/recap/owl-blink.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="assets/recap/owl-flight.webp" as="image" />
     <link rel="preload" href="assets/fonts/nunito-latin-900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/sofia-sans-greek-900.woff2" as="font" type="font/woff2" crossorigin />
     <style>
@@ -807,7 +810,7 @@
             padding: 0.6rem clamp(0.85rem, 5cqi, 1.4rem);
         }
 
-        .recap-has-cat .recap-header-content {
+        .recap-large-mascot .recap-header-content {
             column-gap: clamp(0.85rem, 4.5cqi, 1.15rem);
             padding-block: 0.85rem;
         }
@@ -899,7 +902,7 @@
             object-fit: contain;
         }
 
-        .recap-has-cat .recap-title img {
+        .recap-large-mascot .recap-title img {
             width: calc(0.8 * clamp(4.75rem, 29cqi, 6.35rem));
             height: clamp(4.75rem, 29cqi, 6.35rem);
             scale: 1.1;
@@ -910,7 +913,7 @@
             animation: recap-victory-hop 560ms both;
         }
 
-        .recap-win.recap-has-cat .recap-title img {
+        .recap-win.recap-large-mascot .recap-title img {
             align-self: end;
             scale: 1.24;
             translate: 0 1.15rem;
@@ -974,7 +977,7 @@
 
         @container recap-tray (max-width: 16rem) {
             .recap-header-content,
-            .recap-has-cat .recap-header-content {
+            .recap-large-mascot .recap-header-content {
                 grid-template-columns: auto minmax(0, 1fr) var(--tap-size);
                 grid-template-rows: auto 1fr;
                 grid-template-areas:
@@ -1003,7 +1006,7 @@
                 height: 2.15rem;
             }
 
-            .recap-has-cat .recap-title img {
+            .recap-large-mascot .recap-title img {
                 width: clamp(2.4rem, 25cqi, 3.8rem);
                 height: clamp(2.6rem, 26cqi, 4rem);
             }
@@ -1026,7 +1029,7 @@
 
         @container recap-tray (max-width: 10.5rem) {
             .recap-header-content,
-            .recap-has-cat .recap-header-content {
+            .recap-large-mascot .recap-header-content {
                 grid-template-areas: "status" "tools" "animal" "title";
                 grid-template-columns: minmax(0, 1fr);
                 padding-inline: 0.6rem;
@@ -1469,7 +1472,7 @@
                 font-size: clamp(1.35rem, 7.5cqi, 1.8rem);
             }
 
-            .recap-has-cat .recap-title img {
+            .recap-large-mascot .recap-title img {
                 width: 4.4rem;
                 height: 5.5rem;
             }
@@ -1526,7 +1529,7 @@
                 padding-inline: 1.5rem;
             }
 
-            .recap-has-cat .recap-title img {
+            .recap-large-mascot .recap-title img {
                 width: 3.2rem;
                 height: 4rem;
             }
@@ -2421,8 +2424,9 @@
             const levelPanelRow = articleToggle.parentElement;
             const levelActions = audioToggle.parentElement;
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-            const recapCatSurpriseDuration = 3400; // Duration of the one-shot WebP in milliseconds.
-            let recapCatTimer;
+            const animatedRecapMascots = new Set(['cat', 'owl']);
+            const recapSurpriseDuration = 3400; // Duration of both surprise WebP animations in milliseconds.
+            let recapReactionTimer;
             let wordFade;
             const progressTrack = document.querySelector('.level-panel .lesson-progress');
             const controlsPanel = document.querySelector('.controls-panel');
@@ -2863,7 +2867,7 @@
 
                 document.getElementById('startModal').classList.add('is-hidden');
                 if (!levelRecap.hidden) {
-                    clearTimeout(recapCatTimer);
+                    clearTimeout(recapReactionTimer);
                     recapLevelToken.removeAttribute('src');
                     levelPanelRow.insertBefore(articleToggle, levelActions);
                     levelActions.prepend(audioToggle);
@@ -2974,7 +2978,7 @@
                     let lineAnimation;
                     let pronunciationFeedback;
                     row.addEventListener('click', () => {
-                        blinkRecapCat();
+                        blinkRecapMascot();
                         if (line) {
                             lineAnimation?.cancel();
                             const drawn = { opacity: 1, strokeDashoffset: 0 };
@@ -3030,10 +3034,12 @@
                 list.replaceChildren(rows);
             }
 
-            function blinkRecapCat() {
-                if (levelRecap.hidden || !recapLevelToken.classList.contains('recap-cat') || reducedMotion.matches) return;
-                clearTimeout(recapCatTimer);
-                recapLevelToken.src = 'assets/recap/cat-blink.webp';
+            function blinkRecapMascot() {
+                if (levelRecap.hidden || levelRecap.classList.contains('recap-win') || reducedMotion.matches) return;
+                const mascot = currentLevel().recapToken;
+                if (!animatedRecapMascots.has(mascot)) return;
+                clearTimeout(recapReactionTimer);
+                recapLevelToken.src = 'assets/recap/' + mascot + '-blink.webp';
             }
 
             function updateVocabScrollEdges() {
@@ -3055,25 +3061,27 @@
 
             function showLevelRecap(cleared) {
                 const level = currentLevel();
+                const mascot = level.recapToken;
+                const hasAnimatedMascot = animatedRecapMascots.has(mascot);
                 const heading = document.getElementById('recapHeading');
+                clearTimeout(recapReactionTimer);
                 levelRecap.classList.toggle('recap-win', cleared);
-                levelRecap.classList.toggle('recap-has-cat', level.recapToken === 'cat');
+                levelRecap.classList.toggle('recap-large-mascot', hasAnimatedMascot);
                 heading.textContent = level.title;
                 document.getElementById('recapStatus').textContent =
                     'Level ' + (game.levelIdx + 1) + (cleared ? ' complete!' : ' recap');
-                const jumpSprite = cleared ? matchJumps.get(level.recapToken) : null;
-                const useJumpSprite = Boolean(jumpSprite?.naturalWidth);
-                const jumpSrc = level.recapToken === 'owl'
-                    ? 'assets/recap/right-facing/owl-jump.webp' : jumpSprite?.src;
-                const showCatReaction = !cleared && game.levelIdx === 0;
-                recapLevelToken.classList.toggle('recap-cat', showCatReaction);
-                recapLevelToken.classList.toggle('recap-face-right', useJumpSprite
-                    ? level.recapToken === 'dolphin' : recapLeftFacingTokens.has(level.recapToken));
-                if (showCatReaction) {
-                    recapLevelToken.src = reducedMotion.matches
-                        ? 'assets/recap/cat-calm.webp' : 'assets/recap/cat-surprised.webp';
+                const jumpSprite = cleared ? matchJumps.get(mascot) : null;
+                const jumpSrc = cleared && mascot === 'owl'
+                    ? 'assets/recap/owl-flight.webp' : jumpSprite?.naturalWidth ? jumpSprite.src : null;
+                const showReaction = !cleared && hasAnimatedMascot;
+                const reactionBase = 'assets/recap/' + mascot;
+                const calmSrc = reactionBase + '-calm.webp';
+                recapLevelToken.classList.toggle('recap-face-right', jumpSrc
+                    ? mascot === 'dolphin' : recapLeftFacingTokens.has(mascot));
+                if (showReaction) {
+                    recapLevelToken.src = reducedMotion.matches ? calmSrc : reactionBase + '-surprised.webp';
                 } else {
-                    recapLevelToken.src = useJumpSprite ? jumpSrc : recapTokenUrl(level.recapToken);
+                    recapLevelToken.src = jumpSrc || recapTokenUrl(mascot);
                 }
                 document.getElementById('recapMatches').textContent = game.matches + '/' + MATCHES_PER_LEVEL + ' matches';
                 recapReplay.classList.toggle('recap-retry', !cleared);
@@ -3098,10 +3106,10 @@
                 recapList.style.setProperty('--recap-word-count', level.words.length);
                 recapTools.append(articleToggle, audioToggle);
                 levelRecap.hidden = false;
-                if (showCatReaction && !reducedMotion.matches) {
-                    recapCatTimer = setTimeout(() => {
-                        recapLevelToken.src = 'assets/recap/cat-calm.webp';
-                    }, recapCatSurpriseDuration);
+                if (showReaction && !reducedMotion.matches) {
+                    recapReactionTimer = setTimeout(() => {
+                        recapLevelToken.src = calmSrc;
+                    }, recapSurpriseDuration);
                 }
                 recapList.scrollTop = 0;
                 fitVocabList();
@@ -3678,7 +3686,7 @@
                 });
 
                 audioToggle.addEventListener('click', () => {
-                    blinkRecapCat();
+                    blinkRecapMascot();
                     SoundSystem.enabled = !SoundSystem.enabled;
                     audioToggle.setAttribute('aria-pressed', String(SoundSystem.enabled));
                     if (!SoundSystem.enabled) {
