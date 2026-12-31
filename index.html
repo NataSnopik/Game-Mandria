@@ -2551,19 +2551,17 @@
                 const rowWords = shuffleArray(currentLevel().words)
                     .sort((a, b) => game.appearances[a.id].total - game.appearances[b.id].total)
                     .slice(0, COLS);
-                let hitCeiling = false;
-
                 for (let c = 0; c < COLS; c++) {
                     const word = rowWords[c];
+                    const col = game.grid[c];
+                    const previousColumn = col.slice();
                     game.appearances[word.id].total += 1;
-                    game.grid[c].unshift(makeAnimalOrb(word, -0.65, 0.8));
-                    if (game.grid[c].length >= ROWS) {
-                        hitCeiling = true;
-                    }
+                    col.unshift(makeAnimalOrb(word, -0.65, 0.8));
+                    resolveNewVerticalPairs(col, previousColumn);
                 }
 
                 SoundSystem.waveChime();
-                return hitCeiling || isBoardFull();
+                return isBoardFull();
             }
 
             function topWordIds() {
@@ -2654,6 +2652,32 @@
                 return removedCount;
             }
 
+            function resolveNewVerticalPairs(col, previousColumn) {
+                const previousRows = new Map(previousColumn.map((orb, row) => [orb, row]));
+                let removedCount = 0;
+                let row = 1;
+
+                while (row < col.length) {
+                    const lower = col[row - 1];
+                    const upper = col[row];
+                    const newlyAdjacent = previousRows.get(lower) + 1 !== previousRows.get(upper);
+                    if (!newlyAdjacent || lower.kind !== 'animal' || upper.kind !== 'animal' || lower.wordId !== upper.wordId) {
+                        row += 1;
+                        continue;
+                    }
+
+                    const wordId = lower.wordId;
+                    let start = row - 1;
+                    let end = row + 1;
+                    while (start > 0 && col[start - 1].kind === 'animal' && col[start - 1].wordId === wordId) start--;
+                    while (end < col.length && col[end].kind === 'animal' && col[end].wordId === wordId) end++;
+                    col.splice(start, end - start);
+                    removedCount += end - start;
+                    row = Math.max(1, start);
+                }
+                return removedCount;
+            }
+
             function resolveConnectedChains(anchorCol, anchorRow) {
                 let totalChainPops = 0;
                 const inBounds = (c, r) =>
@@ -2707,6 +2731,12 @@
 
                     if (matchedCells.length === 0) break;
 
+                    // Save the original neighbours to detect pairs formed by the falling stack.
+                    const previousColumns = new Map();
+                    for (const [c] of matchedCells) {
+                        if (!previousColumns.has(c)) previousColumns.set(c, game.grid[c].slice());
+                    }
+
                     // Descending row order keeps indices stable within each column.
                     matchedCells.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
                     for (const [c, r] of matchedCells) {
@@ -2714,6 +2744,9 @@
                             game.grid[c].splice(r, 1);
                             totalChainPops += 1;
                         }
+                    }
+                    for (const [c, previousColumn] of previousColumns) {
+                        totalChainPops += resolveNewVerticalPairs(game.grid[c], previousColumn);
                     }
                     for (let c = 0; c < COLS; c++) {
                         for (let r = 0; r < game.grid[c].length; r++) {
