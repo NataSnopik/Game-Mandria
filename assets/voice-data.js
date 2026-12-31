@@ -21,7 +21,7 @@ window.MANDRIA_VOICE_DATA = {
             title: 'Wildlife',
             recapToken: 'owl',
             words: [
-                { id: 'bear',     art: 'η',  gr: 'αρκούδα',      ph: 'arkoúda',      en: 'Bear',     badge: 'BER' },
+                { id: 'snake',     art: 'το', gr: 'φίδι',          ph: 'fídi',          en: 'Snake',     badge: 'SNK' },
                 { id: 'fox',      art: 'η',  gr: 'αλεπού',       ph: 'alepoú',       en: 'Fox',      badge: 'FOX' },
                 { id: 'mouflon',  art: 'το', gr: 'αγρινό',      ph: 'agrinó',       en: 'Mouflon',  badge: 'MFL' },
                 { id: 'owl',      art: 'η',  gr: 'κουκουβάγια',  ph: 'koukouvágia',  en: 'Owl',      badge: 'OWL' },
@@ -35,7 +35,7 @@ window.MANDRIA_VOICE_DATA = {
         },
         {
             title: 'Zoo',
-            recapToken: 'lion',
+            recapToken: 'bear',
             words: [
                 { id: 'lion',      art: 'το', gr: 'λιοντάρι',      ph: 'liontári',      en: 'Lion',      badge: 'LIN' },
                 { id: 'tiger',     art: 'η',  gr: 'τίγρης',        ph: 'tígris',        en: 'Tiger',     badge: 'TGR' },
@@ -44,7 +44,7 @@ window.MANDRIA_VOICE_DATA = {
                 { id: 'giraffe',   art: 'η',  gr: 'καμηλοπάρδαλη', ph: 'kamilopárdali', en: 'Giraffe',   badge: 'GRF' },
                 { id: 'zebra',     art: 'η',  gr: 'ζέβρα',         ph: 'zévra',         en: 'Zebra',     badge: 'ZBR' },
                 { id: 'crocodile', art: 'ο',  gr: 'κροκόδειλος',   ph: 'krokódeilos',   en: 'Crocodile', badge: 'CRC' },
-                { id: 'snake',     art: 'το', gr: 'φίδι',          ph: 'fídi',          en: 'Snake',     badge: 'SNK' },
+                { id: 'bear',     art: 'η',  gr: 'αρκούδα',      ph: 'arkoúda',      en: 'Bear',     badge: 'BER' },
                 { id: 'parrot',    art: 'ο',  gr: 'παπαγάλος',     ph: 'papagálos',     en: 'Parrot',    badge: 'PRT' },
                 { id: 'hippo',     art: 'ο',  gr: 'ιπποπόταμος',   ph: 'ippopótamos',   en: 'Hippo',     badge: 'HIP' }
             ]
@@ -59,7 +59,7 @@ window.MANDRIA_VOICE_DATA = {
                 { id: 'octopus',   art: 'το', gr: 'χταπόδι',     ph: 'chtapódi',    en: 'Octopus',   badge: 'OCT' },
                 { id: 'whale',     art: 'η',  gr: 'φάλαινα',     ph: 'fálaina',     en: 'Whale',     badge: 'WHL' },
                 { id: 'crab',      art: 'το', gr: 'καβούρι',     ph: 'kavoúri',     en: 'Crab',      badge: 'CRB' },
-                { id: 'penguin',   art: 'ο',  gr: 'πιγκουίνος',  ph: 'pigkouínos',  en: 'Penguin',   badge: 'PNG' },
+                { id: 'turtle',    art: 'η',  gr: 'χελώνα',       ph: 'chelóna',      en: 'Turtle',    badge: 'TRT' },
                 { id: 'bee',       art: 'η',  gr: 'μέλισσα',     ph: 'mélissa',     en: 'Bee',       badge: 'BEE' },
                 { id: 'butterfly', art: 'η',  gr: 'πεταλούδα',   ph: 'petaloúda',   en: 'Butterfly', badge: 'BFL' },
                 { id: 'ladybug',   art: 'η',  gr: 'πασχαλίτσα',  ph: 'paschalítsa', en: 'Ladybug',   badge: 'LBG' }

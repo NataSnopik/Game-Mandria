@@ -26,6 +26,8 @@ window.MANDRIA_RECORDED_VOICES = {
     "zebra-article.wav",
     "whale.wav",
     "whale-article.wav",
+    "turtle.wav",
+    "turtle-article.wav",
     "bee.wav",
     "bee-article.wav",
     "butterfly.wav",

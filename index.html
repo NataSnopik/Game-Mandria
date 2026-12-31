@@ -928,6 +928,23 @@
             translate: 0 1.15rem;
         }
 
+        .recap-win.recap-large-mascot .recap-title img[src*="/bear-victory-"] {
+            align-self: center;
+            scale: 1.21;
+            translate: 0;
+            transform-origin: center;
+            animation: none;
+        }
+
+        #recapMascotOverlay {
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #recapMascotOverlay[hidden] {
+            display: none;
+        }
+
         .recap-win .recap-title img[src$="/cat-jump.png"] {
             filter: saturate(1.7) contrast(1.14) hue-rotate(-9deg) brightness(0.91);
         }
@@ -1554,7 +1571,8 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .recap-win .recap-title img {
+            .recap-win .recap-title img,
+            .recap-win.recap-large-mascot .recap-title img[src*="/bear-victory-"] {
                 animation: none;
             }
 
@@ -1746,6 +1764,7 @@
                     </div>
                     <div class="recap-title">
                         <img id="recapLevelToken" alt="">
+                        <img id="recapMascotOverlay" alt="" aria-hidden="true" hidden>
                         <div>
                             <h2 id="recapHeading" tabindex="-1" aria-describedby="recapStatus recapMatches"></h2>
                             <p id="recapMatches" class="recap-matches"></p>
@@ -1933,13 +1952,14 @@
             <symbol id="vocab-track-crab" viewBox="9 23 103 59" data-track="right-facing">
                 <path d="M15 66C16 60 26 55 38 57C34 64 24 74 18 73C15 72 14 69 15 66Z M35 47C38 40 51 39 61 41C55 49 45 55 39 53C36 52 34 50 35 47Z M59 37C63 29 76 28 86 32C80 39 69 43 63 42C60 41 58 39 59 37Z M83 43C90 36 99 39 106 44C101 50 92 52 86 49C84 48 82 46 83 43Z"/>
             </symbol>
-            <symbol id="vocab-track-penguin" viewBox="11 -3 103 98">
-                <path d="M43 86C38 83 36 77 35 69C32 54 25 43 22 33C20 27 25 24 30 28L44 40C49 46 53 34 56 22C58 14 64 12 68 19C72 26 72 34 75 39C82 38 91 26 97 24C102 22 105 27 102 34C95 49 87 60 81 68C75 79 70 88 62 89C56 90 48 90 43 86Z"/>
-                <path d="M22 24C19 23 17 18 18 16C22 17 25 19 26 22C27 24 24 26 22 24ZM60 11C58 8 59 4 62 2C65 4 66 8 64 11C63 12 61 12 60 11ZM99 19C100 15 105 11 108 11C109 15 106 20 103 21C101 22 98 21 99 19Z"/>
+            <symbol id="vocab-track-turtle" viewBox="0 0 108 100">
+                <path d="M15 68C12 58 16 47 23 44C30 40 35 46 38 42C41 35 47 34 51 39C56 45 57 39 62 36C68 33 73 43 77 41C84 37 90 45 92 53C97 65 87 77 76 81C63 86 53 81 43 82C32 84 19 80 15 68Z"/>
+                <path d="M11 45C7 43 7 36 11 30C14 26 18 24 20 27C18 32 19 39 15 44ZM25 37C20 35 22 26 27 19C30 15 35 13 36 16C34 23 34 33 29 36ZM43 29C39 26 42 17 47 11C50 7 54 6 55 9C53 16 53 26 48 29ZM63 30C59 27 63 18 68 13C72 10 76 10 76 13C72 19 73 28 68 30ZM82 36C79 33 83 27 89 23C94 20 98 21 97 24C93 28 92 35 87 37Z"/>
             </symbol>
         </defs>
     </svg>
 
+    <script src="assets/ceramic-color.js"></script>
     <script src="assets/voice-data.js"></script>
     <script src="assets/voices/manifest.js"></script>
     <script>
@@ -2361,13 +2381,14 @@
             const replayVoice = document.getElementById('replayVoiceBtn');
             const levelRecap = document.getElementById('levelRecap');
             const recapLevelToken = document.getElementById('recapLevelToken');
+            const recapMascotOverlay = document.getElementById('recapMascotOverlay');
             const recapList = document.getElementById('recapVocabList');
             const recapRightFacingTokens = new Set([
                 'dog', 'cat', 'cow', 'sheep', 'rabbit', 'duck', 'donkey',
                 'fox', 'owl', 'frog', 'deer', 'bat'
             ]);
             const recapLeftFacingTokens = new Set([
-                'hedgehog', 'shark', 'whale', 'ladybug'
+                'turtle', 'hedgehog', 'shark', 'whale', 'ladybug'
             ]);
             const recapLineTrails = new Map([
                 ['snake', 'snake'],
@@ -2384,8 +2405,17 @@
             const levelPanelRow = articleToggle.parentElement;
             const levelActions = audioToggle.parentElement;
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-            const animatedRecapMascots = new Set(['cat', 'owl']);
-            const recapSurpriseDuration = 3400; // Duration of both surprise WebP animations in milliseconds.
+            const animatedRecapMascots = new Set(['cat', 'owl', 'bear']);
+            const recapJumpSprites = new Map([
+                ['owl', 'assets/recap/owl-flight.webp'],
+                ['bear', 'assets/recap/bear-victory-wave.webp']
+            ]);
+            const bearVictoryBlinkFrames = ['eyes-half', 'eyes-closed'].map(pose => {
+                const image = new Image();
+                image.src = 'assets/recap/bear-victory-' + pose + '.webp';
+                return image;
+            });
+            const recapSurpriseDuration = 3400; // Duration of the surprise WebP animations in milliseconds.
             let recapReactionTimer;
             let wordFade;
             const progressTrack = document.querySelector('.level-panel .lesson-progress');
@@ -2549,15 +2579,15 @@
 
             function pushBottomWaveRow() {
                 const rowWords = shuffleArray(currentLevel().words)
-                    .sort((a, b) => game.appearances[a.id].total - game.appearances[b.id].total)
-                    .slice(0, COLS);
+                    .sort((a, b) => game.appearances[a.id].total - game.appearances[b.id].total);
                 for (let c = 0; c < COLS; c++) {
-                    const word = rowWords[c];
                     const col = game.grid[c];
-                    const previousColumn = col.slice();
+                    // Choose a different animal from the one already at the bottom.
+                    // Every wave adds one new orb to each column without forming a vertical pair.
+                    const wordIndex = rowWords.findIndex(word => word.id !== col[0]?.wordId);
+                    const [word] = rowWords.splice(wordIndex, 1);
                     game.appearances[word.id].total += 1;
                     col.unshift(makeAnimalOrb(word, -0.65, 0.8));
-                    resolveNewVerticalPairs(col, previousColumn);
                 }
 
                 SoundSystem.waveChime();
@@ -2861,6 +2891,7 @@
                 document.getElementById('startModal').classList.add('is-hidden');
                 if (!levelRecap.hidden) {
                     clearTimeout(recapReactionTimer);
+                    recapMascotOverlay.hidden = true;
                     recapLevelToken.removeAttribute('src');
                     levelPanelRow.insertBefore(articleToggle, levelActions);
                     levelActions.prepend(audioToggle);
@@ -2971,7 +3002,7 @@
                     let lineAnimation;
                     let pronunciationFeedback;
                     row.addEventListener('click', () => {
-                        blinkRecapMascot();
+                        reactToRecapPronunciation();
                         if (line) {
                             lineAnimation?.cancel();
                             const drawn = { opacity: 1, strokeDashoffset: 0 };
@@ -3027,6 +3058,27 @@
                 list.replaceChildren(rows);
             }
 
+            function reactToRecapPronunciation() {
+                if (levelRecap.hidden || reducedMotion.matches) return;
+                if (levelRecap.classList.contains('recap-win') && currentLevel().recapToken === 'bear') {
+                    clearTimeout(recapReactionTimer);
+                    const [halfClosed, closed] = bearVictoryBlinkFrames;
+                    recapMascotOverlay.src = halfClosed.src;
+                    recapMascotOverlay.hidden = false;
+                    recapReactionTimer = setTimeout(() => {
+                        recapMascotOverlay.src = closed.src;
+                        recapReactionTimer = setTimeout(() => {
+                            recapMascotOverlay.src = halfClosed.src;
+                            recapReactionTimer = setTimeout(() => {
+                                recapMascotOverlay.hidden = true;
+                            }, 65);
+                        }, 140);
+                    }, 65);
+                    return;
+                }
+                blinkRecapMascot();
+            }
+
             function blinkRecapMascot() {
                 if (levelRecap.hidden || levelRecap.classList.contains('recap-win')) return;
                 const mascot = currentLevel().recapToken;
@@ -3071,14 +3123,19 @@
                 const hasAnimatedMascot = animatedRecapMascots.has(mascot);
                 const heading = document.getElementById('recapHeading');
                 clearTimeout(recapReactionTimer);
+                recapMascotOverlay.hidden = true;
                 levelRecap.classList.toggle('recap-win', cleared);
                 levelRecap.classList.toggle('recap-large-mascot', hasAnimatedMascot);
                 heading.textContent = level.title;
                 document.getElementById('recapStatus').textContent =
                     'Level ' + (game.levelIdx + 1) + (cleared ? ' complete!' : ' recap');
                 const jumpSprite = cleared ? matchJumps.get(mascot) : null;
-                const jumpSrc = cleared && mascot === 'owl'
-                    ? 'assets/recap/owl-flight.webp' : jumpSprite?.naturalWidth ? jumpSprite.src : null;
+                const recapJumpSrc = mascot === 'bear' && reducedMotion.matches
+                    ? 'assets/recap/bear-victory-still.webp'
+                    : recapJumpSprites.get(mascot);
+                const jumpSrc = cleared
+                    ? recapJumpSrc || (jumpSprite?.naturalWidth ? jumpSprite.src : null)
+                    : null;
                 const showReaction = !cleared && hasAnimatedMascot;
                 const reactionBase = 'assets/recap/' + mascot;
                 const calmSrc = reactionBase + '-calm.webp';
@@ -3228,7 +3285,7 @@
                 berry: ['donkey', 'squirrel', 'zebra', 'butterfly'],
                 blueberry: ['sheep', 'deer', 'hippo', 'bee'],
                 gold: ['chicken', 'bear', 'lion', 'fish'],
-                ivory: ['pig', 'lizard', 'parrot', 'penguin'],
+                ivory: ['pig', 'lizard', 'parrot', 'turtle'],
                 lavender: ['duck', 'hedgehog', 'snake', 'whale'],
                 rose: ['horse', 'mouflon', 'monkey', 'shark'],
                 sage: ['rabbit', 'frog', 'crocodile', 'ladybug'],
@@ -3299,7 +3356,7 @@
                         const rimSize = animalTokenRimSizes.get(word.id);
                         const width = rimSize ? diameter * 186 / rimSize[0] : diameter;
                         const height = rimSize ? diameter * 186 / rimSize[1] : diameter;
-                        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+                        ctx.drawImage(window.MANDRIA_CERAMIC_COLOR.forDrawing(image), -width / 2, -height / 2, width, height);
                         return;
                     }
                     const { offset, size } = questionTokenFrame;
@@ -3412,7 +3469,7 @@
                     const squash = 1 - 0.17 * Math.sin(land * Math.PI);
                     ctx.save();
                     ctx.globalAlpha = 1 - land;
-                    ctx.drawImage(image, -width / 2, frameWidth / aspectRatio / 2 - height * squash - lift, width, height * squash);
+                    ctx.drawImage(window.MANDRIA_CERAMIC_COLOR.forDrawing(image), -width / 2, frameWidth / aspectRatio / 2 - height * squash - lift, width, height * squash);
                     ctx.restore();
                 }
             }
@@ -3704,7 +3761,7 @@
                 });
 
                 articleToggle.addEventListener('click', (e) => {
-                    if (currentLevel().recapToken === 'owl') blinkRecapMascot();
+                    if (['owl', 'bear'].includes(currentLevel().recapToken)) blinkRecapMascot();
                     game.includeArticle = !game.includeArticle;
                     e.currentTarget.setAttribute('aria-checked', String(game.includeArticle));
                     updateUI();
