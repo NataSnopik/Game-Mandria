@@ -1,0 +1,29 @@
+[
+  {
+    "badge": "WLF",
+    "art": "ο",
+    "ph": "líkos",
+    "id": "wolf",
+    "en": "Wolf",
+    "plate": "rose",
+    "gr": "λύκος"
+  },
+  {
+    "badge": "TRT",
+    "art": "η",
+    "ph": "chelóna",
+    "id": "turtle",
+    "en": "Turtle",
+    "plate": "ivory",
+    "gr": "χελώνα"
+  },
+  {
+    "badge": "HDG",
+    "art": "ο",
+    "ph": "skantzóchiros",
+    "id": "hedgehog",
+    "en": "Hedgehog",
+    "plate": "lavender",
+    "gr": "σκαντζόχοιρος"
+  }
+]

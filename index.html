@@ -1859,13 +1859,9 @@
                 <ellipse cx="75" cy="49" rx="7" ry="12" transform="rotate(25 75 49)"/>
                 <path d="M39 15Q34 10 37 5Q43 8 44 14ZM59 13Q60 7 66 4Q69 11 64 15Z"/>
             </symbol>
-            <symbol id="vocab-track-wolf" viewBox="0 0 108 100">
-                <path d="M23 77C25 70 34 67 39 61C46 51 55 51 62 61C68 67 77 69 79 77C84 88 74 94 65 91C59 88 55 91 51 93C45 94 42 89 36 91C27 94 19 87 23 77Z"/>
-                <ellipse cx="17" cy="49" rx="9" ry="14" transform="rotate(-27 17 49)"/>
-                <ellipse cx="38" cy="33" rx="9.5" ry="15" transform="rotate(-11 38 33)"/>
-                <ellipse cx="62" cy="32" rx="9.5" ry="15" transform="rotate(11 62 32)"/>
-                <ellipse cx="83" cy="48" rx="9" ry="14" transform="rotate(28 83 48)"/>
-                <path d="M10 31Q4 27 5 21Q11 23 14 29ZM34 14Q29 8 33 3Q40 7 40 14ZM61 13Q63 6 69 3Q72 10 66 15ZM86 30Q90 23 96 22Q97 28 91 33Z"/>
+            <symbol id="vocab-track-mouflon" viewBox="0 0 108 100">
+                <path d="M46 9C33 18 18 42 14 62C10 79 21 91 35 91C48 91 52 79 50 62L46 9Z"/>
+                <path d="M62 9C75 18 90 42 94 62C98 79 87 91 73 91C60 91 56 79 58 62L62 9Z"/>
             </symbol>
             <symbol id="vocab-track-owl" viewBox="0 0 108 100">
                 <path d="M43 52C34 45 26 33 19 18C17 12 19 7 24 6C25 12 28 16 31 22C37 33 43 40 51 46C58 41 65 34 70 24C73 18 76 13 83 13C84 20 81 26 77 31C71 42 63 50 60 55C62 63 70 66 78 71C83 74 87 79 83 84C79 80 74 78 68 76C60 73 54 68 51 63C45 64 40 69 35 75C31 79 26 82 22 79C25 73 30 68 35 63C38 59 41 56 43 52Z"/>
@@ -1873,9 +1869,8 @@
             <symbol id="vocab-track-frog" viewBox="0 0 108 100">
                 <path d="M44 76C37 67 29 59 16 50C6 44 6 36 14 36C21 36 27 47 35 50C42 51 34 38 29 26C25 17 28 12 34 13C41 15 40 26 45 38C51 52 50 28 52 18C52 8 56 3 62 5C70 8 64 22 62 34C61 46 63 46 68 37L78 21C83 12 89 12 92 17C96 24 85 31 80 38C71 51 77 52 86 49C96 46 101 49 100 55C99 61 90 62 83 63C74 65 68 73 61 81C54 89 50 86 44 76Z"/>
             </symbol>
-            <symbol id="vocab-track-turtle" viewBox="0 0 108 100">
-                <path d="M15 68C12 58 16 47 23 44C30 40 35 46 38 42C41 35 47 34 51 39C56 45 57 39 62 36C68 33 73 43 77 41C84 37 90 45 92 53C97 65 87 77 76 81C63 86 53 81 43 82C32 84 19 80 15 68Z"/>
-                <path d="M11 45C7 43 7 36 11 30C14 26 18 24 20 27C18 32 19 39 15 44ZM25 37C20 35 22 26 27 19C30 15 35 13 36 16C34 23 34 33 29 36ZM43 29C39 26 42 17 47 11C50 7 54 6 55 9C53 16 53 26 48 29ZM63 30C59 27 63 18 68 13C72 10 76 10 76 13C72 19 73 28 68 30ZM82 36C79 33 83 27 89 23C94 20 98 21 97 24C93 28 92 35 87 37Z"/>
+            <symbol id="vocab-track-lizard" viewBox="0 0 108 100">
+                <path d="M44 90C43 72 39 64 29 57L8 42Q3 37 8 37L35 51Q41 55 36 45L17 19Q13 13 18 13L46 43Q50 49 50 37L52 7Q54 0 57 7L59 37Q59 49 64 43L89 14Q94 11 92 18L72 46Q68 54 75 51L100 37Q106 36 102 42L80 57C70 65 65 72 64 90C63 97 46 98 44 90Z"/>
             </symbol>
             <symbol id="vocab-track-hedgehog" viewBox="0 0 108 100">
                 <path d="M25 67C25 56 38 51 49 53C58 54 69 48 76 55C85 63 79 79 66 86C53 93 33 85 27 77C25 74 24 70 25 67Z"/>
@@ -1945,77 +1940,14 @@
         </defs>
     </svg>
 
+    <script src="assets/voice-data.js"></script>
+    <script src="assets/voices/manifest.js"></script>
     <script>
         (function () {
             'use strict';
 
-            // 40 Greek animal words across 4 levels (10 words per level)
-            const LEVELS = [
-                {
-                    title: 'Village',
-                    recapToken: 'cat',
-                    words: [
-                        { id: 'dog',     art: 'ο',  gr: 'σκύλος',   ph: 'skílos',   en: 'Dog',     badge: 'DOG' },
-                        { id: 'cat',     art: 'η',  gr: 'γάτα',     ph: 'gáta',     en: 'Cat',     badge: 'CAT' },
-                        { id: 'horse',   art: 'το', gr: 'άλογο',    ph: 'álogo',    en: 'Horse',   badge: 'HRS' },
-                        { id: 'cow',     art: 'η',  gr: 'αγελάδα',  ph: 'ageláda',  en: 'Cow',     badge: 'COW' },
-                        { id: 'pig',     art: 'το', gr: 'γουρούνι', ph: 'gouroúni', en: 'Pig',     badge: 'PIG' },
-                        { id: 'sheep',   art: 'το', gr: 'πρόβατο',  ph: 'próvato',  en: 'Sheep',   badge: 'SHP' },
-                        { id: 'chicken', art: 'το', gr: 'κοτόπουλο', ph: 'kotópoulo', en: 'Chicken', badge: 'CHK' },
-                        { id: 'rabbit',  art: 'το', gr: 'κουνέλι',  ph: 'kounéli',  en: 'Rabbit',  badge: 'RBT' },
-                        { id: 'duck',    art: 'η',  gr: 'πάπια',    ph: 'pápia',    en: 'Duck',    badge: 'DCK' },
-                        { id: 'donkey',  art: 'ο',  gr: 'γάιδαρος', ph: 'gáidaros', en: 'Donkey',  badge: 'DNK' }
-                    ]
-                },
-                {
-                    title: 'Wildlife',
-                    recapToken: 'owl',
-                    words: [
-                        { id: 'bear',     art: 'η',  gr: 'αρκούδα',      ph: 'arkoúda',      en: 'Bear',     badge: 'BER' },
-                        { id: 'fox',      art: 'η',  gr: 'αλεπού',       ph: 'alepoú',       en: 'Fox',      badge: 'FOX' },
-                        { id: 'wolf',     art: 'ο',  gr: 'λύκος',        ph: 'líkos',        en: 'Wolf',     badge: 'WLF' },
-                        { id: 'owl',      art: 'η',  gr: 'κουκουβάγια',  ph: 'koukouvágia',  en: 'Owl',      badge: 'OWL' },
-                        { id: 'frog',     art: 'ο',  gr: 'βάτραχος',     ph: 'vátrachos',    en: 'Frog',     badge: 'FRG' },
-                        { id: 'turtle',   art: 'η',  gr: 'χελώνα',       ph: 'chelóna',      en: 'Turtle',   badge: 'TRT' },
-                        { id: 'hedgehog', art: 'ο',  gr: 'σκαντζόχοιρος', ph: 'skantzóchiros', en: 'Hedgehog', badge: 'HDG' },
-                        { id: 'squirrel', art: 'ο',  gr: 'σκίουρος',     ph: 'skíouros',     en: 'Squirrel', badge: 'SQL' },
-                        { id: 'deer',     art: 'το', gr: 'ελάφι',        ph: 'eláfi',        en: 'Deer',     badge: 'DER' },
-                        { id: 'bat',      art: 'η',  gr: 'νυχτερίδα',    ph: 'nychterída',   en: 'Bat',      badge: 'BAT' }
-                    ]
-                },
-                {
-                    title: 'Zoo',
-                    recapToken: 'lion',
-                    words: [
-                        { id: 'lion',      art: 'το', gr: 'λιοντάρι',      ph: 'liontári',      en: 'Lion',      badge: 'LIN' },
-                        { id: 'tiger',     art: 'η',  gr: 'τίγρης',        ph: 'tígris',        en: 'Tiger',     badge: 'TGR' },
-                        { id: 'elephant',  art: 'ο',  gr: 'ελέφαντας',     ph: 'eléfantas',     en: 'Elephant',  badge: 'ELP' },
-                        { id: 'monkey',    art: 'η',  gr: 'μαϊμού',        ph: 'maïmoú',        en: 'Monkey',    badge: 'MNK' },
-                        { id: 'giraffe',   art: 'η',  gr: 'καμηλοπάρδαλη', ph: 'kamilopárdali', en: 'Giraffe',   badge: 'GRF' },
-                        { id: 'zebra',     art: 'η',  gr: 'ζέβρα',         ph: 'zévra',         en: 'Zebra',     badge: 'ZBR' },
-                        { id: 'crocodile', art: 'ο',  gr: 'κροκόδειλος',   ph: 'krokódeilos',   en: 'Crocodile', badge: 'CRC' },
-                        { id: 'snake',     art: 'το', gr: 'φίδι',          ph: 'fídi',          en: 'Snake',     badge: 'SNK' },
-                        { id: 'parrot',    art: 'ο',  gr: 'παπαγάλος',     ph: 'papagálos',     en: 'Parrot',    badge: 'PRT' },
-                        { id: 'hippo',     art: 'ο',  gr: 'ιπποπόταμος',   ph: 'ippopótamos',   en: 'Hippo',     badge: 'HIP' }
-                    ]
-                },
-                {
-                    title: 'Sea & Sky',
-                    recapToken: 'dolphin',
-                    words: [
-                        { id: 'fish',      art: 'το', gr: 'ψάρι',        ph: 'psári',       en: 'Fish',      badge: 'FSH' },
-                        { id: 'dolphin',   art: 'το', gr: 'δελφίνι',     ph: 'delfíni',     en: 'Dolphin',   badge: 'DLP' },
-                        { id: 'shark',     art: 'ο',  gr: 'καρχαρίας',   ph: 'karcharías',  en: 'Shark',     badge: 'SHK' },
-                        { id: 'octopus',   art: 'το', gr: 'χταπόδι',     ph: 'chtapódi',    en: 'Octopus',   badge: 'OCT' },
-                        { id: 'whale',     art: 'η',  gr: 'φάλαινα',     ph: 'fálaina',     en: 'Whale',     badge: 'WHL' },
-                        { id: 'crab',      art: 'το', gr: 'καβούρι',     ph: 'kavoúri',     en: 'Crab',      badge: 'CRB' },
-                        { id: 'penguin',   art: 'ο',  gr: 'πιγκουίνος',  ph: 'pigkouínos',  en: 'Penguin',   badge: 'PNG' },
-                        { id: 'bee',       art: 'η',  gr: 'μέλισσα',     ph: 'mélissa',     en: 'Bee',       badge: 'BEE' },
-                        { id: 'butterfly', art: 'η',  gr: 'πεταλούδα',   ph: 'petaloúda',   en: 'Butterfly', badge: 'BFL' },
-                        { id: 'ladybug',   art: 'η',  gr: 'πασχαλίτσα',  ph: 'paschalítsa', en: 'Ladybug',   badge: 'LBG' }
-                    ]
-                }
-            ];
+            const { levels: LEVELS, fileName: recordingFileName } = window.MANDRIA_VOICE_DATA;
+            const recordingManifest = window.MANDRIA_RECORDED_VOICES || {};
 
             const WORD_BY_ID = new Map();
             for (const lvl of LEVELS) {
@@ -2297,6 +2229,22 @@
                     this.playTone(n2, n2 * 1.01, 0.14, 0.04, 'sine', 0.085);
                 },
 
+                async playRecordedWord(wordObj, includeArticle) {
+                    const voice = window.MANDRIA_VOICE_DATA.voiceForWord(wordObj);
+                    const file = recordingFileName(wordObj, includeArticle);
+                    if (!recordingManifest[voice]?.includes(file)) return false;
+                    const audio = new Audio('assets/voices/' + voice + '/' + file);
+                    audio.volume = 1;
+                    this.activeAudioEl = audio;
+                    try {
+                        await audio.play();
+                        return true;
+                    } catch (err) {
+                        if (this.activeAudioEl === audio) this.activeAudioEl = null;
+                        return false;
+                    }
+                },
+
                 async speakWord(wordObj, includeArticle) {
                     if (!this.enabled || !wordObj) return;
                     const text = this.buildSpokenText(wordObj, Boolean(includeArticle));
@@ -2305,6 +2253,9 @@
                     this.unlock();
                     this.stopActiveSpeech();
                     const seq = this.pronounceSeq;
+
+                    if (await this.playRecordedWord(wordObj, Boolean(includeArticle))) return;
+                    if (seq !== this.pronounceSeq || !this.enabled) return;
 
                     const rankedVoices = await this.waitForVoices(280);
                     if (seq !== this.pronounceSeq || !this.enabled) return;
@@ -2416,7 +2367,7 @@
                 'fox', 'owl', 'frog', 'deer', 'bat'
             ]);
             const recapLeftFacingTokens = new Set([
-                'turtle', 'hedgehog', 'shark', 'whale', 'ladybug'
+                'hedgehog', 'shark', 'whale', 'ladybug'
             ]);
             const recapLineTrails = new Map([
                 ['snake', 'snake'],
@@ -3244,9 +3195,9 @@
                 berry: ['donkey', 'squirrel', 'zebra', 'butterfly'],
                 blueberry: ['sheep', 'deer', 'hippo', 'bee'],
                 gold: ['chicken', 'bear', 'lion', 'fish'],
-                ivory: ['pig', 'turtle', 'parrot', 'penguin'],
+                ivory: ['pig', 'lizard', 'parrot', 'penguin'],
                 lavender: ['duck', 'hedgehog', 'snake', 'whale'],
-                rose: ['horse', 'wolf', 'monkey', 'shark'],
+                rose: ['horse', 'mouflon', 'monkey', 'shark'],
                 sage: ['rabbit', 'frog', 'crocodile', 'ladybug'],
                 'sea-teal': ['cow', 'fox', 'giraffe', 'octopus'],
                 sky: ['dog', 'owl', 'elephant', 'dolphin'],
@@ -3421,12 +3372,14 @@
                     const lift = 4 * flight * (1 - flight) * radius * 1.55;
                     // The jump sprites share a frame size and align at the bottom.
                     const aspectRatio = image.naturalWidth / image.naturalHeight;
-                    const width = Math.min(radius * 3 * aspectRatio, game.colWidth * 0.94);
+                    const frameWidth = Math.min(radius * 3 * aspectRatio, game.colWidth * 0.94);
+                    // The lizard fills more of its transparent frame, so balance its visible silhouette.
+                    const width = frameWidth * (word.id === 'lizard' ? 0.88 : 1);
                     const height = width / aspectRatio;
                     const squash = 1 - 0.17 * Math.sin(land * Math.PI);
                     ctx.save();
                     ctx.globalAlpha = 1 - land;
-                    ctx.drawImage(image, -width / 2, height / 2 - height * squash - lift, width, height * squash);
+                    ctx.drawImage(image, -width / 2, frameWidth / aspectRatio / 2 - height * squash - lift, width, height * squash);
                     ctx.restore();
                 }
             }

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mandria · Voice studio</title>
+    <link rel="stylesheet" href="assets/voice-recorder.css">
+</head>
+<body>
+    <main class="studio">
+        <header class="studio-header">
+            <div>
+                <a class="brand" href="index.html">Mandria</a>
+                <h1>Voice studio</h1>
+            </div>
+            <div class="total-progress">
+                <strong id="totalCount">0 / 80</strong>
+                <span>recordings saved</span>
+                <progress id="totalProgress" max="80" value="0"></progress>
+            </div>
+        </header>
+
+        <section class="voice-section" aria-labelledby="voiceTitle">
+            <h2 id="voiceTitle">Choose speaker</h2>
+            <div class="voice-tabs" id="voiceTabs" role="group" aria-label="Speaker"></div>
+        </section>
+
+        <div class="workspace">
+            <section class="record-card" aria-label="Current recording">
+                <div class="prompt-meta">
+                    <span id="promptLevel"></span>
+                    <span id="promptPosition"></span>
+                </div>
+                <div class="prompt">
+                    <img id="animalImage" src="assets/ceramic-tokens/dog.png" alt="">
+                    <span id="promptMode" class="prompt-mode"></span>
+                    <h2 id="greekPrompt" lang="el"></h2>
+                    <p id="englishPrompt" class="gloss"></p>
+                </div>
+                <div class="recording-status" id="recordingStatus" role="status" aria-live="polite">Ready to record.</div>
+                <div class="record-actions">
+                    <button id="recordButton" type="button" class="record-button">
+                        <span class="record-icon" aria-hidden="true"></span><span id="recordLabel">Record</span>
+                    </button>
+                    <button id="listenButton" class="secondary-button" type="button" disabled>Listen</button>
+                </div>
+                <audio id="recordingPlayer" preload="none"></audio>
+                <div class="prompt-nav">
+                    <button id="previousButton" class="secondary-button" type="button">← Previous</button>
+                    <button id="nextButton" class="primary-button" type="button">Next →</button>
+                </div>
+            </section>
+
+            <section class="word-list" aria-labelledby="wordListTitle">
+                <div class="list-heading">
+                    <h2 id="wordListTitle">Vocabulary</h2>
+                    <label class="level-pick"><span>Level</span><select id="levelSelect"></select></label>
+                </div>
+                <div id="levelProgress" class="level-progress"></div>
+                <ul id="promptList" class="prompt-list"></ul>
+            </section>
+        </div>
+
+        <section class="save-panel" aria-labelledby="saveTitle">
+            <div>
+                <h2 id="saveTitle">Save recordings</h2>
+                <p id="saveStatus" role="status" aria-live="polite">Your takes are saved in this browser. Connect the Mandria game folder to save directly to the project.</p>
+            </div>
+            <div class="save-actions">
+                <button id="connectButton" type="button" class="secondary-button">Connect game folder</button>
+                <button id="exportButton" type="button" class="primary-button" disabled>Download ZIP</button>
+            </div>
+        </section>
+    </main>
+    <script src="assets/voice-data.js"></script>
+    <script src="assets/voice-recorder.js"></script>
+</body>
+</html>
