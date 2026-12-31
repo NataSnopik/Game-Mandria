@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Greek Pop: Animals</title>
+    <title>Mandria</title>
     <link rel="preload" href="assets/recap/cat-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
     <link rel="preload" href="assets/recap/cat-calm.webp" as="image" />
     <link rel="preload" href="assets/recap/cat-eyes-half.webp" as="image" />
@@ -1653,6 +1653,7 @@
             cursor: default;
         }
     </style>
+    <link rel="stylesheet" href="assets/cover/village-cover.css">
 </head>
 <body>
     <div class="app-shell">
@@ -1736,7 +1737,7 @@
                     <div class="target-word">
                         <span id="articleReadout" lang="el"></span>
                         <div id="targetGreekDisplay">
-                            Greek Pop
+                            Mandria
                         </div>
                     </div>
                     <div id="targetGreekUppercaseDisplay" lang="el"></div>
@@ -1756,27 +1757,85 @@
             </div>
 
             <!-- Start Overlay -->
-            <div id="startModal" class="modal-sheet">
-                <div class="start-icon">
-                    <img
-                        id="startOwlIcon"
-                        src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f989.png"
-                        alt="Greek Owl"
-                        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f989.svg';"
-                    />
-                </div>
-                <h1>Greek Pop: Animals</h1>
-                <p id="startLevelSubtitle" class="modal-copy">
-                    Match <strong>15</strong> Greek animal words per level and pop chains of <strong>3+</strong>!
-                </p>
+            <div id="startModal" class="modal-sheet living-cover">
+                <div class="living-illustration" data-phase="ready" aria-label="Village cover: discover the first Greek animal name">
+                    <div class="living-head">
+                        <h1>Village</h1>
+                        <p>Bring a word to life.</p>
+                    </div>
+                    <div class="living-village" aria-hidden="true">
+                        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#24477f" d="M0 118C45 96 83 92 126 116L181 141 240 107C294 77 346 88 400 107V300H0Z"/>
+                            <path fill="#2c528b" d="M0 158 38 135 71 154V134H99V114H135V97L157 81 181 98V148H199V129L221 107 244 129V144H268V102H278V84H289V67L298 59 307 67V84H318V102H327V142H347V122L372 100 399 123V300H0Z"/>
+                            <path fill="#21447f" d="M0 185H19V159H71V205H91V171H116V154H156V212H178V198H211V181H248V217H277V170H319V154H352V199H373V180H400V300H0Z"/>
+                            <path fill="#2b5087" d="M0 199H43V185H83V235H107V210H165V197H197V250H215V231H252V205H298V239H321V221H362V207H400V300H0Z"/>
+                            <path fill="#183671" opacity=".62" d="M26 185v-19a8 8 0 0 1 16 0v19Zm106-31v-22a9 9 0 0 1 18 0v22Zm85 21v-16a7 7 0 0 1 14 0v16Zm69-69V87a8 8 0 0 1 16 0v19Zm80 46v-19a7 7 0 0 1 14 0v19ZM53 300v-33a12 12 0 0 1 24 0v33Zm96 0v-43a13 13 0 0 1 26 0v43Zm113 0v-38a12 12 0 0 1 24 0v38Zm94 0v-25a10 10 0 0 1 20 0v25Z"/>
+                            <path fill="#21447f" d="M95 143q-18-36-5-70 13 33 8 70zm239 17q-15-39-5-67 13 30 9 67z"/>
+                        </svg>
+                    </div>
+                    <div class="living-clue">
+                        <span class="living-clue-word" lang="el">γάτα</span>
+                    </div>
 
-                <div class="modal-actions">
-                    <button id="startGameBtn" type="button" class="duo-btn-green">
-                        Play Level 1
+                    <button type="button" class="living-option dog" data-animal="dog" aria-label="Dog">
+                        <img src="assets/ceramic-tokens/dog.png" alt="">
+                        <span class="living-animal-reaction" aria-hidden="true">
+                            <span class="living-reaction-base"></span>
+                            <span class="living-reaction-figure">
+                                <img class="living-reaction-body" src="assets/cover/village/dog-body.png" alt="">
+                                <img class="living-reaction-head" src="assets/cover/village/dog-head.png" alt="">
+                            </span>
+                        </span>
                     </button>
+                    <button type="button" class="living-option hen" data-animal="chicken" aria-label="Chicken">
+                        <img src="assets/ceramic-tokens/chicken.png" alt="">
+                        <span class="living-animal-reaction" aria-hidden="true">
+                            <span class="living-reaction-base"></span>
+                            <span class="living-reaction-figure">
+                                <img class="living-reaction-body" src="assets/cover/village/chicken-body.png" alt="">
+                                <img class="living-reaction-head" src="assets/cover/village/chicken-head.png" alt="">
+                            </span>
+                        </span>
+                    </button>
+                    <button type="button" class="living-option cat" data-animal="cat" aria-label="Cat">
+                        <img src="assets/ceramic-tokens/cat.png" alt="">
+                    </button>
+
+                    <div class="living-impact" aria-hidden="true">
+                        <img src="assets/ceramic-tokens/cat.png" alt="">
+                    </div>
+                    <div class="living-release" aria-hidden="true">
+                        <div class="inner-sun"></div>
+                        <img class="fragments" src="assets/cover/village/terracotta-fragments.png" alt="">
+                        <img class="hero-cat" src="assets/cover/village/cat-jump.png" alt="Jumping ceramic cat">
+                        <div class="living-revealed-word" lang="el">
+                            <span>γάτα</span>
+                            <small lang="en">Cat</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="legacy-intro">
+                    <div class="start-icon">
+                        <img
+                            id="startOwlIcon"
+                            src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f989.png"
+                            alt="Greek Owl"
+                            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f989.svg';"
+                        />
+                    </div>
+                    <h1>Mandria</h1>
+                    <p id="startLevelSubtitle" class="modal-copy">
+                        Match <strong>15</strong> Greek animal words per level and pop chains of <strong>3+</strong>!
+                    </p>
+                </div>
+                <div class="living-actions">
+                    <p class="living-status" role="status">Which animal is γάτα?</p>
+                    <div class="modal-actions">
+                        <button id="startGameBtn" type="button" class="duo-btn-green">Play Level 1</button>
+                    </div>
                 </div>
             </div>
-
         </main>
 
         <main id="levelRecap" class="recap" aria-labelledby="recapHeading" hidden>
@@ -2442,6 +2501,9 @@
             const recapSurpriseDuration = 3400; // Duration of the surprise WebP animations in milliseconds.
             let recapReactionTimer;
             let wordFade;
+            let gameAnimationStarted = false;
+            let coverResizeTimer;
+            let coverResizePasses = 0;
             const progressTrack = document.querySelector('.level-panel .lesson-progress');
             const controlsPanel = document.querySelector('.controls-panel');
             const pauseToggle = document.getElementById('pauseToggleBtn');
@@ -2923,6 +2985,11 @@
                 levelRecap.hidden = true;
                 resizePlayfield();
                 spawnNextOrb();
+                if (!gameAnimationStarted) {
+                    gameAnimationStarted = true;
+                    game.lastTime = 0;
+                    requestAnimationFrame(stepAnimation);
+                }
             }
 
             function recapTokenUrl(id) {
@@ -3257,7 +3324,7 @@
                 wordCard.classList.toggle('is-between-words', betweenWords);
                 wordCard.inert = !targetWord && !showingIntro;
                 wordCard.hidden = wordCard.inert && !betweenWords;
-                replayVoice.disabled = paused || !targetWord;
+                replayVoice.disabled = paused || (!targetWord && !(showingIntro && game.levelIdx === 0));
                 if (wordCard.inert) {
                     wordFade?.cancel();
                     return;
@@ -3283,7 +3350,7 @@
                 } else {
                     delete wordCard.dataset.word;
                     greekTitle.lang = 'en';
-                    greekTitle.textContent = 'Greek Pop';
+                    greekTitle.textContent = 'Mandria';
                     document.getElementById('targetGreekUppercaseDisplay').textContent = '';
                     levelDescription.textContent = currentLevel().title + ' · ' + MATCHES_PER_LEVEL + ' matches';
                 }
@@ -3596,6 +3663,7 @@
             function stepAnimation(timestamp) {
                 requestAnimationFrame(stepAnimation);
                 try {
+                    if (game.mode === 'start') { game.lastTime = timestamp; return; }
                     const dt = game.lastTime ? Math.min((timestamp - game.lastTime) / 1000, 1 / 30) : 0.016;
                     game.lastTime = timestamp;
                     if (game.pausedAt !== null) {
@@ -3748,8 +3816,25 @@
 
             function wireControls() {
                 pauseToggle.addEventListener('click', togglePause);
-                window.addEventListener('resize', resizePlayfield);
-                new ResizeObserver(resizePlayfield).observe(boardHost);
+                window.addEventListener('resize', () => {
+                    if (game.mode !== 'start') {
+                        resizePlayfield();
+                        return;
+                    }
+                    clearTimeout(coverResizeTimer);
+                    coverResizeTimer = setTimeout(() => {
+                        coverResizePasses = 0;
+                        resizePlayfield();
+                    }, 100);
+                });
+                new ResizeObserver(() => {
+                    if (game.mode !== 'start') {
+                        resizePlayfield();
+                    } else if (coverResizePasses < 4) {
+                        coverResizePasses++;
+                        resizePlayfield();
+                    }
+                }).observe(boardHost);
                 recapList.addEventListener('scroll', updateVocabScrollEdges, { passive: true });
                 new ResizeObserver(() => {
                     fitVocabList();
@@ -3893,9 +3978,12 @@
             wireControls();
             resizePlayfield();
             updateUI();
-            document.fonts.ready.then(alignWordAndTray);
-            requestAnimationFrame(stepAnimation);
+            document.fonts.ready.then(() => {
+                if (game.mode === 'start') resizePlayfield();
+                alignWordAndTray();
+            });
         })();
     </script>
+    <script src="assets/cover/village-cover.js"></script>
 </body>
 </html>
