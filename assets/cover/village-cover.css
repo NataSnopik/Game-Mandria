@@ -35,7 +35,8 @@ body:has(#startModal.living-cover:not(.is-hidden)) {
     overscroll-behavior: none;
 }
 
-body:has(#startModal.living-cover:not(.is-hidden)) #audioToggleBtn {
+body:has(#startModal.living-cover:not(.is-hidden)) #audioToggleBtn,
+body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     display: none;
 }
 
@@ -96,6 +97,7 @@ body:has(#startModal.living-cover:not(.is-hidden)) #audioToggleBtn {
     display: flex;
     align-items: center;
     justify-content: flex-start;
+    gap: 3cqw;
     overflow: visible;
     color: #fff4e0;
     text-align: left;
@@ -108,6 +110,25 @@ body:has(#startModal.living-cover:not(.is-hidden)) #audioToggleBtn {
     font: 900 13.6cqw/1.04 "Sofia Sans", sans-serif;
     letter-spacing: -.42cqw;
     white-space: nowrap;
+}
+
+#livingCoverSpeaker {
+    --cover-speaker-size: clamp(2rem, 11cqw, 3rem);
+    width: var(--cover-speaker-size);
+    height: var(--cover-speaker-size);
+    min-height: 0;
+    flex: none;
+    padding: 0;
+    pointer-events: auto;
+    align-self: center;
+}
+
+.living-revealed-word #livingCoverSpeaker {
+    --cover-speaker-size: clamp(2rem, 9cqw, 2.5rem);
+}
+
+.living-illustration[data-phase="impact"] #livingCoverSpeaker {
+    visibility: hidden;
 }
 
 .living-village {
@@ -159,19 +180,18 @@ body:has(#startModal.living-cover:not(.is-hidden)) #audioToggleBtn {
 
 .living-option.dog {
     left: 4.7%;
-    bottom: 14%;
-    transform: rotate(-8deg);
+    bottom: 19%;
 }
 
 .living-option.hen {
     right: 4.7%;
-    bottom: 14%;
+    bottom: 19%;
     transform: rotate(8deg);
 }
 
 .living-option.cat {
     left: 35%;
-    bottom: 2.9%;
+    bottom: 7.9%;
     transform: rotate(-2deg);
 }
 
@@ -224,6 +244,13 @@ body:has(#startModal.living-cover:not(.is-hidden)) #audioToggleBtn {
     height: 100%;
     object-fit: contain;
     display: block;
+}
+
+.living-option.dog .living-reaction-figure {
+    left: 11.5%;
+    top: 5%;
+    width: 77%;
+    height: 83%;
 }
 
 .living-reaction-head {
@@ -306,7 +333,7 @@ body:has(#startModal.living-cover:not(.is-hidden)) #audioToggleBtn {
 .living-release .hero-cat {
     position: absolute;
     left: 50%;
-    top: 63%;
+    top: 59%;
     width: 103cqw;
     height: 103cqw;
     object-fit: contain;
@@ -477,8 +504,8 @@ body:has(#startModal.living-cover:not(.is-hidden)) #audioToggleBtn {
     .living-clue { top: 28%; }
     .living-clue-word { font-size: 11.7cqw; }
     .living-option { width: 25cqw; height: 25cqw; }
-    .living-option.cat { left: 37.5%; bottom: 2%; }
-    .living-option.dog, .living-option.hen { bottom: 13%; }
+    .living-option.cat { left: 37.5%; bottom: 6%; }
+    .living-option.dog, .living-option.hen { bottom: 17%; }
     .living-release .inner-sun { width: 49cqw; height: 49cqw; }
     .living-release .fragments { width: 91cqw; height: 91cqw; }
     .living-release .hero-cat { width: 87cqw; height: 87cqw; }

@@ -8,7 +8,7 @@
     const article = document.getElementById('articleToggleBtn');
     const audioToggle = document.getElementById('audioToggleBtn');
     const playButton = document.getElementById('startGameBtn');
-    const coverSpeaker = document.getElementById('replayVoiceBtn');
+    const coverSpeaker = document.getElementById('livingCoverSpeaker');
     let transitionTimer;
     let reactionTimer;
     let autoPromptTimer;
@@ -33,11 +33,13 @@
         }
     }
 
-    function fitWordLine(container, label, accessory) {
+    function fitWordLine(container, label) {
         label.style.fontSize = '';
         if (!container.clientWidth || !label.offsetWidth) return;
         const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
-        const available = container.clientWidth - (accessory ? accessory.offsetWidth + gap : 0) - 2;
+        const accessories = [...container.children].filter(child => child !== label);
+        const accessoryWidth = accessories.reduce((total, child) => total + child.offsetWidth + gap, 0);
+        const available = container.clientWidth - accessoryWidth - 2;
         if (label.offsetWidth > available && available > 0) {
             const size = parseFloat(getComputedStyle(label).fontSize);
             label.style.fontSize = (size * available / label.offsetWidth) + 'px';
@@ -51,8 +53,8 @@
         }
     }
     function fitWords() {
-        fitWordLine(clue, clue.querySelector('.living-clue-word'), null);
-        fitWordLine(revealedWord, revealedWord.querySelector('span'), revealedWord.querySelector('small'));
+        fitWordLine(clue, clue.querySelector('.living-clue-word'));
+        fitWordLine(revealedWord, revealedWord.querySelector('span'));
         fitStatus();
     }
     function syncWord() {
@@ -116,7 +118,7 @@
     }
     function handlePromptGesture(event) {
         if (!autoPromptPending || scene.dataset.phase !== 'ready') return;
-        if (event.target instanceof Element && event.target.closest('.living-option, #startGameBtn, #audioToggleBtn, #articleToggleBtn, #replayVoiceBtn, .level-pill')) return;
+        if (event.target instanceof Element && event.target.closest('.living-option, #startGameBtn, #audioToggleBtn, #articleToggleBtn, #replayVoiceBtn, #livingCoverSpeaker, .level-pill')) return;
         speakPromptOnEntry();
     }
     function clearWrongReaction() {
@@ -179,6 +181,8 @@
     function reveal() {
         scene.dataset.phase = 'released';
         scene.querySelector('.living-release').setAttribute('aria-hidden', 'false');
+        revealedWord.append(coverSpeaker);
+        fitWords();
         status.textContent = 'Correct! Level 1 is unlocked.';
         options.forEach(button => {button.disabled = true;});
         syncPlayAvailability();
