@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Greek Pop: Animals</title>
+    <title>Mandria</title>
     <link rel="preload" href="assets/recap/cat-surprised.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
     <link rel="preload" href="assets/recap/cat-calm.webp" as="image" />
     <link rel="preload" href="assets/recap/cat-eyes-half.webp" as="image" />
@@ -928,6 +928,41 @@
             translate: 0 1.15rem;
         }
 
+        .recap-win.recap-large-mascot .recap-title img[src*="/bear-victory-"] {
+            align-self: center;
+            scale: 1.21;
+            translate: 0;
+            transform-origin: center;
+            animation: none;
+        }
+
+        .recap-large-mascot.recap-octopus .recap-title img {
+            width: clamp(3.1rem, 26cqi, 6.35rem);
+            height: clamp(3.1rem, 26cqi, 6.35rem);
+            align-self: center;
+            scale: 1;
+            translate: 0;
+        }
+
+        .recap-win.recap-octopus .recap-title img {
+            animation: recap-octopus-celebration 580ms ease-out both;
+        }
+
+        @keyframes recap-octopus-celebration {
+            0%, 100% { transform: none; }
+            42% { transform: translateY(-0.2rem) rotate(2deg); }
+            72% { transform: translateY(0.06rem); }
+        }
+
+        #recapMascotOverlay {
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #recapMascotOverlay[hidden] {
+            display: none;
+        }
+
         .recap-win .recap-title img[src$="/cat-jump.png"] {
             filter: saturate(1.7) contrast(1.14) hue-rotate(-9deg) brightness(0.91);
         }
@@ -1543,6 +1578,11 @@
                 height: 4rem;
             }
 
+            .recap-large-mascot.recap-octopus .recap-title img {
+                width: 4rem;
+                height: 4rem;
+            }
+
             .recap-title img {
                 width: 2.75rem;
                 height: 2.75rem;
@@ -1554,7 +1594,9 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .recap-win .recap-title img {
+            .recap-win .recap-title img,
+            .recap-win.recap-octopus .recap-title img,
+            .recap-win.recap-large-mascot .recap-title img[src*="/bear-victory-"] {
                 animation: none;
             }
 
@@ -1611,6 +1653,7 @@
             cursor: default;
         }
     </style>
+    <link rel="stylesheet" href="assets/cover/village-cover.css">
 </head>
 <body>
     <div class="app-shell">
@@ -1694,7 +1737,7 @@
                     <div class="target-word">
                         <span id="articleReadout" lang="el"></span>
                         <div id="targetGreekDisplay">
-                            Greek Pop
+                            Mandria
                         </div>
                     </div>
                     <div id="targetGreekUppercaseDisplay" lang="el"></div>
@@ -1714,27 +1757,85 @@
             </div>
 
             <!-- Start Overlay -->
-            <div id="startModal" class="modal-sheet">
-                <div class="start-icon">
-                    <img
-                        id="startOwlIcon"
-                        src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f989.png"
-                        alt="Greek Owl"
-                        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f989.svg';"
-                    />
-                </div>
-                <h1>Greek Pop: Animals</h1>
-                <p id="startLevelSubtitle" class="modal-copy">
-                    Match <strong>15</strong> Greek animal words per level and pop chains of <strong>3+</strong>!
-                </p>
+            <div id="startModal" class="modal-sheet living-cover">
+                <div class="living-illustration" data-phase="ready" aria-label="Village cover: discover the first Greek animal name">
+                    <div class="living-head">
+                        <h1>Village</h1>
+                        <p>Bring a word to life.</p>
+                    </div>
+                    <div class="living-village" aria-hidden="true">
+                        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#24477f" d="M0 118C45 96 83 92 126 116L181 141 240 107C294 77 346 88 400 107V300H0Z"/>
+                            <path fill="#2c528b" d="M0 158 38 135 71 154V134H99V114H135V97L157 81 181 98V148H199V129L221 107 244 129V144H268V102H278V84H289V67L298 59 307 67V84H318V102H327V142H347V122L372 100 399 123V300H0Z"/>
+                            <path fill="#21447f" d="M0 185H19V159H71V205H91V171H116V154H156V212H178V198H211V181H248V217H277V170H319V154H352V199H373V180H400V300H0Z"/>
+                            <path fill="#2b5087" d="M0 199H43V185H83V235H107V210H165V197H197V250H215V231H252V205H298V239H321V221H362V207H400V300H0Z"/>
+                            <path fill="#183671" opacity=".62" d="M26 185v-19a8 8 0 0 1 16 0v19Zm106-31v-22a9 9 0 0 1 18 0v22Zm85 21v-16a7 7 0 0 1 14 0v16Zm69-69V87a8 8 0 0 1 16 0v19Zm80 46v-19a7 7 0 0 1 14 0v19ZM53 300v-33a12 12 0 0 1 24 0v33Zm96 0v-43a13 13 0 0 1 26 0v43Zm113 0v-38a12 12 0 0 1 24 0v38Zm94 0v-25a10 10 0 0 1 20 0v25Z"/>
+                            <path fill="#21447f" d="M95 143q-18-36-5-70 13 33 8 70zm239 17q-15-39-5-67 13 30 9 67z"/>
+                        </svg>
+                    </div>
+                    <div class="living-clue">
+                        <span class="living-clue-word" lang="el">γάτα</span>
+                    </div>
 
-                <div class="modal-actions">
-                    <button id="startGameBtn" type="button" class="duo-btn-green">
-                        Play Level 1
+                    <button type="button" class="living-option dog" data-animal="dog" aria-label="Dog">
+                        <img src="assets/ceramic-tokens/dog.png" alt="">
+                        <span class="living-animal-reaction" aria-hidden="true">
+                            <span class="living-reaction-base"></span>
+                            <span class="living-reaction-figure">
+                                <img class="living-reaction-body" src="assets/cover/village/dog-body.png" alt="">
+                                <img class="living-reaction-head" src="assets/cover/village/dog-head.png" alt="">
+                            </span>
+                        </span>
                     </button>
+                    <button type="button" class="living-option hen" data-animal="chicken" aria-label="Chicken">
+                        <img src="assets/ceramic-tokens/chicken.png" alt="">
+                        <span class="living-animal-reaction" aria-hidden="true">
+                            <span class="living-reaction-base"></span>
+                            <span class="living-reaction-figure">
+                                <img class="living-reaction-body" src="assets/cover/village/chicken-body.png" alt="">
+                                <img class="living-reaction-head" src="assets/cover/village/chicken-head.png" alt="">
+                            </span>
+                        </span>
+                    </button>
+                    <button type="button" class="living-option cat" data-animal="cat" aria-label="Cat">
+                        <img src="assets/ceramic-tokens/cat.png" alt="">
+                    </button>
+
+                    <div class="living-impact" aria-hidden="true">
+                        <img src="assets/ceramic-tokens/cat.png" alt="">
+                    </div>
+                    <div class="living-release" aria-hidden="true">
+                        <div class="inner-sun"></div>
+                        <img class="fragments" src="assets/cover/village/terracotta-fragments.png" alt="">
+                        <img class="hero-cat" src="assets/cover/village/cat-jump.png" alt="Jumping ceramic cat">
+                        <div class="living-revealed-word" lang="el">
+                            <span>γάτα</span>
+                            <small lang="en">Cat</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="legacy-intro">
+                    <div class="start-icon">
+                        <img
+                            id="startOwlIcon"
+                            src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f989.png"
+                            alt="Greek Owl"
+                            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f989.svg';"
+                        />
+                    </div>
+                    <h1>Mandria</h1>
+                    <p id="startLevelSubtitle" class="modal-copy">
+                        Match <strong>15</strong> Greek animal words per level and pop chains of <strong>3+</strong>!
+                    </p>
+                </div>
+                <div class="living-actions">
+                    <p id="livingCoverStatus" class="living-status" role="status">Choose the matching animal to unlock Play.</p>
+                    <div class="modal-actions">
+                        <button id="startGameBtn" type="button" class="duo-btn-green" aria-describedby="livingCoverStatus" disabled>Play Level 1</button>
+                    </div>
                 </div>
             </div>
-
         </main>
 
         <main id="levelRecap" class="recap" aria-labelledby="recapHeading" hidden>
@@ -1746,6 +1847,7 @@
                     </div>
                     <div class="recap-title">
                         <img id="recapLevelToken" alt="">
+                        <img id="recapMascotOverlay" alt="" aria-hidden="true" hidden>
                         <div>
                             <h2 id="recapHeading" tabindex="-1" aria-describedby="recapStatus recapMatches"></h2>
                             <p id="recapMatches" class="recap-matches"></p>
@@ -1859,13 +1961,9 @@
                 <ellipse cx="75" cy="49" rx="7" ry="12" transform="rotate(25 75 49)"/>
                 <path d="M39 15Q34 10 37 5Q43 8 44 14ZM59 13Q60 7 66 4Q69 11 64 15Z"/>
             </symbol>
-            <symbol id="vocab-track-wolf" viewBox="0 0 108 100">
-                <path d="M23 77C25 70 34 67 39 61C46 51 55 51 62 61C68 67 77 69 79 77C84 88 74 94 65 91C59 88 55 91 51 93C45 94 42 89 36 91C27 94 19 87 23 77Z"/>
-                <ellipse cx="17" cy="49" rx="9" ry="14" transform="rotate(-27 17 49)"/>
-                <ellipse cx="38" cy="33" rx="9.5" ry="15" transform="rotate(-11 38 33)"/>
-                <ellipse cx="62" cy="32" rx="9.5" ry="15" transform="rotate(11 62 32)"/>
-                <ellipse cx="83" cy="48" rx="9" ry="14" transform="rotate(28 83 48)"/>
-                <path d="M10 31Q4 27 5 21Q11 23 14 29ZM34 14Q29 8 33 3Q40 7 40 14ZM61 13Q63 6 69 3Q72 10 66 15ZM86 30Q90 23 96 22Q97 28 91 33Z"/>
+            <symbol id="vocab-track-mouflon" viewBox="0 0 108 100">
+                <path d="M46 9C33 18 18 42 14 62C10 79 21 91 35 91C48 91 52 79 50 62L46 9Z"/>
+                <path d="M62 9C75 18 90 42 94 62C98 79 87 91 73 91C60 91 56 79 58 62L62 9Z"/>
             </symbol>
             <symbol id="vocab-track-owl" viewBox="0 0 108 100">
                 <path d="M43 52C34 45 26 33 19 18C17 12 19 7 24 6C25 12 28 16 31 22C37 33 43 40 51 46C58 41 65 34 70 24C73 18 76 13 83 13C84 20 81 26 77 31C71 42 63 50 60 55C62 63 70 66 78 71C83 74 87 79 83 84C79 80 74 78 68 76C60 73 54 68 51 63C45 64 40 69 35 75C31 79 26 82 22 79C25 73 30 68 35 63C38 59 41 56 43 52Z"/>
@@ -1873,9 +1971,8 @@
             <symbol id="vocab-track-frog" viewBox="0 0 108 100">
                 <path d="M44 76C37 67 29 59 16 50C6 44 6 36 14 36C21 36 27 47 35 50C42 51 34 38 29 26C25 17 28 12 34 13C41 15 40 26 45 38C51 52 50 28 52 18C52 8 56 3 62 5C70 8 64 22 62 34C61 46 63 46 68 37L78 21C83 12 89 12 92 17C96 24 85 31 80 38C71 51 77 52 86 49C96 46 101 49 100 55C99 61 90 62 83 63C74 65 68 73 61 81C54 89 50 86 44 76Z"/>
             </symbol>
-            <symbol id="vocab-track-turtle" viewBox="0 0 108 100">
-                <path d="M15 68C12 58 16 47 23 44C30 40 35 46 38 42C41 35 47 34 51 39C56 45 57 39 62 36C68 33 73 43 77 41C84 37 90 45 92 53C97 65 87 77 76 81C63 86 53 81 43 82C32 84 19 80 15 68Z"/>
-                <path d="M11 45C7 43 7 36 11 30C14 26 18 24 20 27C18 32 19 39 15 44ZM25 37C20 35 22 26 27 19C30 15 35 13 36 16C34 23 34 33 29 36ZM43 29C39 26 42 17 47 11C50 7 54 6 55 9C53 16 53 26 48 29ZM63 30C59 27 63 18 68 13C72 10 76 10 76 13C72 19 73 28 68 30ZM82 36C79 33 83 27 89 23C94 20 98 21 97 24C93 28 92 35 87 37Z"/>
+            <symbol id="vocab-track-lizard" viewBox="0 0 108 100">
+                <path d="M44 90C43 72 39 64 29 57L8 42Q3 37 8 37L35 51Q41 55 36 45L17 19Q13 13 18 13L46 43Q50 49 50 37L52 7Q54 0 57 7L59 37Q59 49 64 43L89 14Q94 11 92 18L72 46Q68 54 75 51L100 37Q106 36 102 42L80 57C70 65 65 72 64 90C63 97 46 98 44 90Z"/>
             </symbol>
             <symbol id="vocab-track-hedgehog" viewBox="0 0 108 100">
                 <path d="M25 67C25 56 38 51 49 53C58 54 69 48 76 55C85 63 79 79 66 86C53 93 33 85 27 77C25 74 24 70 25 67Z"/>
@@ -1938,84 +2035,22 @@
             <symbol id="vocab-track-crab" viewBox="9 23 103 59" data-track="right-facing">
                 <path d="M15 66C16 60 26 55 38 57C34 64 24 74 18 73C15 72 14 69 15 66Z M35 47C38 40 51 39 61 41C55 49 45 55 39 53C36 52 34 50 35 47Z M59 37C63 29 76 28 86 32C80 39 69 43 63 42C60 41 58 39 59 37Z M83 43C90 36 99 39 106 44C101 50 92 52 86 49C84 48 82 46 83 43Z"/>
             </symbol>
-            <symbol id="vocab-track-penguin" viewBox="11 -3 103 98">
-                <path d="M43 86C38 83 36 77 35 69C32 54 25 43 22 33C20 27 25 24 30 28L44 40C49 46 53 34 56 22C58 14 64 12 68 19C72 26 72 34 75 39C82 38 91 26 97 24C102 22 105 27 102 34C95 49 87 60 81 68C75 79 70 88 62 89C56 90 48 90 43 86Z"/>
-                <path d="M22 24C19 23 17 18 18 16C22 17 25 19 26 22C27 24 24 26 22 24ZM60 11C58 8 59 4 62 2C65 4 66 8 64 11C63 12 61 12 60 11ZM99 19C100 15 105 11 108 11C109 15 106 20 103 21C101 22 98 21 99 19Z"/>
+            <symbol id="vocab-track-turtle" viewBox="0 0 108 100">
+                <path d="M15 68C12 58 16 47 23 44C30 40 35 46 38 42C41 35 47 34 51 39C56 45 57 39 62 36C68 33 73 43 77 41C84 37 90 45 92 53C97 65 87 77 76 81C63 86 53 81 43 82C32 84 19 80 15 68Z"/>
+                <path d="M11 45C7 43 7 36 11 30C14 26 18 24 20 27C18 32 19 39 15 44ZM25 37C20 35 22 26 27 19C30 15 35 13 36 16C34 23 34 33 29 36ZM43 29C39 26 42 17 47 11C50 7 54 6 55 9C53 16 53 26 48 29ZM63 30C59 27 63 18 68 13C72 10 76 10 76 13C72 19 73 28 68 30ZM82 36C79 33 83 27 89 23C94 20 98 21 97 24C93 28 92 35 87 37Z"/>
             </symbol>
         </defs>
     </svg>
 
+    <script src="assets/ceramic-color.js"></script>
+    <script src="assets/voice-data.js"></script>
+    <script src="assets/voices/manifest.js"></script>
     <script>
         (function () {
             'use strict';
 
-            // 40 Greek animal words across 4 levels (10 words per level)
-            const LEVELS = [
-                {
-                    title: 'Farm Life',
-                    recapToken: 'cat',
-                    words: [
-                        { id: 'dog',     art: 'ο',  gr: 'σκύλος',   ph: 'skílos',   en: 'Dog',     badge: 'DOG' },
-                        { id: 'cat',     art: 'η',  gr: 'γάτα',     ph: 'gáta',     en: 'Cat',     badge: 'CAT' },
-                        { id: 'horse',   art: 'το', gr: 'άλογο',    ph: 'álogo',    en: 'Horse',   badge: 'HRS' },
-                        { id: 'cow',     art: 'η',  gr: 'αγελάδα',  ph: 'ageláda',  en: 'Cow',     badge: 'COW' },
-                        { id: 'pig',     art: 'το', gr: 'γουρούνι', ph: 'gouroúni', en: 'Pig',     badge: 'PIG' },
-                        { id: 'sheep',   art: 'το', gr: 'πρόβατο',  ph: 'próvato',  en: 'Sheep',   badge: 'SHP' },
-                        { id: 'chicken', art: 'το', gr: 'κοτόπουλο', ph: 'kotópoulo', en: 'Chicken', badge: 'CHK' },
-                        { id: 'rabbit',  art: 'το', gr: 'κουνέλι',  ph: 'kounéli',  en: 'Rabbit',  badge: 'RBT' },
-                        { id: 'duck',    art: 'η',  gr: 'πάπια',    ph: 'pápia',    en: 'Duck',    badge: 'DCK' },
-                        { id: 'donkey',  art: 'ο',  gr: 'γάιδαρος', ph: 'gáidaros', en: 'Donkey',  badge: 'DNK' }
-                    ]
-                },
-                {
-                    title: 'Woodland',
-                    recapToken: 'owl',
-                    words: [
-                        { id: 'bear',     art: 'η',  gr: 'αρκούδα',      ph: 'arkoúda',      en: 'Bear',     badge: 'BER' },
-                        { id: 'fox',      art: 'η',  gr: 'αλεπού',       ph: 'alepoú',       en: 'Fox',      badge: 'FOX' },
-                        { id: 'wolf',     art: 'ο',  gr: 'λύκος',        ph: 'líkos',        en: 'Wolf',     badge: 'WLF' },
-                        { id: 'owl',      art: 'η',  gr: 'κουκουβάγια',  ph: 'koukouvágia',  en: 'Owl',      badge: 'OWL' },
-                        { id: 'frog',     art: 'ο',  gr: 'βάτραχος',     ph: 'vátrachos',    en: 'Frog',     badge: 'FRG' },
-                        { id: 'turtle',   art: 'η',  gr: 'χελώνα',       ph: 'chelóna',      en: 'Turtle',   badge: 'TRT' },
-                        { id: 'hedgehog', art: 'ο',  gr: 'σκαντζόχοιρος', ph: 'skantzóchiros', en: 'Hedgehog', badge: 'HDG' },
-                        { id: 'squirrel', art: 'ο',  gr: 'σκίουρος',     ph: 'skíouros',     en: 'Squirrel', badge: 'SQL' },
-                        { id: 'deer',     art: 'το', gr: 'ελάφι',        ph: 'eláfi',        en: 'Deer',     badge: 'DER' },
-                        { id: 'bat',      art: 'η',  gr: 'νυχτερίδα',    ph: 'nychterída',   en: 'Bat',      badge: 'BAT' }
-                    ]
-                },
-                {
-                    title: 'Zoo',
-                    recapToken: 'lion',
-                    words: [
-                        { id: 'lion',      art: 'το', gr: 'λιοντάρι',      ph: 'liontári',      en: 'Lion',      badge: 'LIN' },
-                        { id: 'tiger',     art: 'η',  gr: 'τίγρης',        ph: 'tígris',        en: 'Tiger',     badge: 'TGR' },
-                        { id: 'elephant',  art: 'ο',  gr: 'ελέφαντας',     ph: 'eléfantas',     en: 'Elephant',  badge: 'ELP' },
-                        { id: 'monkey',    art: 'η',  gr: 'μαϊμού',        ph: 'maïmoú',        en: 'Monkey',    badge: 'MNK' },
-                        { id: 'giraffe',   art: 'η',  gr: 'καμηλοπάρδαλη', ph: 'kamilopárdali', en: 'Giraffe',   badge: 'GRF' },
-                        { id: 'zebra',     art: 'η',  gr: 'ζέβρα',         ph: 'zévra',         en: 'Zebra',     badge: 'ZBR' },
-                        { id: 'crocodile', art: 'ο',  gr: 'κροκόδειλος',   ph: 'krokódeilos',   en: 'Crocodile', badge: 'CRC' },
-                        { id: 'snake',     art: 'το', gr: 'φίδι',          ph: 'fídi',          en: 'Snake',     badge: 'SNK' },
-                        { id: 'parrot',    art: 'ο',  gr: 'παπαγάλος',     ph: 'papagálos',     en: 'Parrot',    badge: 'PRT' },
-                        { id: 'hippo',     art: 'ο',  gr: 'ιπποπόταμος',   ph: 'ippopótamos',   en: 'Hippo',     badge: 'HIP' }
-                    ]
-                },
-                {
-                    title: 'Sea & Sky',
-                    recapToken: 'dolphin',
-                    words: [
-                        { id: 'fish',      art: 'το', gr: 'ψάρι',        ph: 'psári',       en: 'Fish',      badge: 'FSH' },
-                        { id: 'dolphin',   art: 'το', gr: 'δελφίνι',     ph: 'delfíni',     en: 'Dolphin',   badge: 'DLP' },
-                        { id: 'shark',     art: 'ο',  gr: 'καρχαρίας',   ph: 'karcharías',  en: 'Shark',     badge: 'SHK' },
-                        { id: 'octopus',   art: 'το', gr: 'χταπόδι',     ph: 'chtapódi',    en: 'Octopus',   badge: 'OCT' },
-                        { id: 'whale',     art: 'η',  gr: 'φάλαινα',     ph: 'fálaina',     en: 'Whale',     badge: 'WHL' },
-                        { id: 'crab',      art: 'το', gr: 'καβούρι',     ph: 'kavoúri',     en: 'Crab',      badge: 'CRB' },
-                        { id: 'penguin',   art: 'ο',  gr: 'πιγκουίνος',  ph: 'pigkouínos',  en: 'Penguin',   badge: 'PNG' },
-                        { id: 'bee',       art: 'η',  gr: 'μέλισσα',     ph: 'mélissa',     en: 'Bee',       badge: 'BEE' },
-                        { id: 'butterfly', art: 'η',  gr: 'πεταλούδα',   ph: 'petaloúda',   en: 'Butterfly', badge: 'BFL' },
-                        { id: 'ladybug',   art: 'η',  gr: 'πασχαλίτσα',  ph: 'paschalítsa', en: 'Ladybug',   badge: 'LBG' }
-                    ]
-                }
-            ];
+            const { levels: LEVELS, fileName: recordingFileName } = window.MANDRIA_VOICE_DATA;
+            const recordingManifest = window.MANDRIA_RECORDED_VOICES || {};
 
             const WORD_BY_ID = new Map();
             for (const lvl of LEVELS) {
@@ -2297,6 +2332,22 @@
                     this.playTone(n2, n2 * 1.01, 0.14, 0.04, 'sine', 0.085);
                 },
 
+                async playRecordedWord(wordObj, includeArticle) {
+                    const voice = window.MANDRIA_VOICE_DATA.voiceForWord(wordObj);
+                    const file = recordingFileName(wordObj, includeArticle);
+                    if (!recordingManifest[voice]?.includes(file)) return false;
+                    const audio = new Audio('assets/voices/' + voice + '/' + file);
+                    audio.volume = 1;
+                    this.activeAudioEl = audio;
+                    try {
+                        await audio.play();
+                        return true;
+                    } catch (err) {
+                        if (this.activeAudioEl === audio) this.activeAudioEl = null;
+                        return false;
+                    }
+                },
+
                 async speakWord(wordObj, includeArticle) {
                     if (!this.enabled || !wordObj) return;
                     const text = this.buildSpokenText(wordObj, Boolean(includeArticle));
@@ -2305,6 +2356,9 @@
                     this.unlock();
                     this.stopActiveSpeech();
                     const seq = this.pronounceSeq;
+
+                    if (await this.playRecordedWord(wordObj, Boolean(includeArticle))) return;
+                    if (seq !== this.pronounceSeq || !this.enabled) return;
 
                     const rankedVoices = await this.waitForVoices(280);
                     if (seq !== this.pronounceSeq || !this.enabled) return;
@@ -2410,6 +2464,7 @@
             const replayVoice = document.getElementById('replayVoiceBtn');
             const levelRecap = document.getElementById('levelRecap');
             const recapLevelToken = document.getElementById('recapLevelToken');
+            const recapMascotOverlay = document.getElementById('recapMascotOverlay');
             const recapList = document.getElementById('recapVocabList');
             const recapRightFacingTokens = new Set([
                 'dog', 'cat', 'cow', 'sheep', 'rabbit', 'duck', 'donkey',
@@ -2433,10 +2488,22 @@
             const levelPanelRow = articleToggle.parentElement;
             const levelActions = audioToggle.parentElement;
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-            const animatedRecapMascots = new Set(['cat', 'owl']);
-            const recapSurpriseDuration = 3400; // Duration of both surprise WebP animations in milliseconds.
+            const animatedRecapMascots = new Set(['cat', 'owl', 'bear', 'octopus']);
+            const recapJumpSprites = new Map([
+                ['owl', 'assets/recap/owl-flight.webp'],
+                ['bear', 'assets/recap/bear-victory-wave.webp']
+            ]);
+            const bearVictoryBlinkFrames = ['eyes-half', 'eyes-closed'].map(pose => {
+                const image = new Image();
+                image.src = 'assets/recap/bear-victory-' + pose + '.webp';
+                return image;
+            });
+            const recapSurpriseDuration = 3400; // Duration of the surprise WebP animations in milliseconds.
             let recapReactionTimer;
             let wordFade;
+            let gameAnimationStarted = false;
+            let coverResizeTimer;
+            let coverResizePasses = 0;
             const progressTrack = document.querySelector('.level-panel .lesson-progress');
             const controlsPanel = document.querySelector('.controls-panel');
             const pauseToggle = document.getElementById('pauseToggleBtn');
@@ -2598,21 +2665,19 @@
 
             function pushBottomWaveRow() {
                 const rowWords = shuffleArray(currentLevel().words)
-                    .sort((a, b) => game.appearances[a.id].total - game.appearances[b.id].total)
-                    .slice(0, COLS);
-                let hitCeiling = false;
-
+                    .sort((a, b) => game.appearances[a.id].total - game.appearances[b.id].total);
                 for (let c = 0; c < COLS; c++) {
-                    const word = rowWords[c];
+                    const col = game.grid[c];
+                    // Choose a different animal from the one already at the bottom.
+                    // Every wave adds one new orb to each column without forming a vertical pair.
+                    const wordIndex = rowWords.findIndex(word => word.id !== col[0]?.wordId);
+                    const [word] = rowWords.splice(wordIndex, 1);
                     game.appearances[word.id].total += 1;
-                    game.grid[c].unshift(makeAnimalOrb(word, -0.65, 0.8));
-                    if (game.grid[c].length >= ROWS) {
-                        hitCeiling = true;
-                    }
+                    col.unshift(makeAnimalOrb(word, -0.65, 0.8));
                 }
 
                 SoundSystem.waveChime();
-                return hitCeiling || isBoardFull();
+                return isBoardFull();
             }
 
             function topWordIds() {
@@ -2703,6 +2768,32 @@
                 return removedCount;
             }
 
+            function resolveNewVerticalPairs(col, previousColumn) {
+                const previousRows = new Map(previousColumn.map((orb, row) => [orb, row]));
+                let removedCount = 0;
+                let row = 1;
+
+                while (row < col.length) {
+                    const lower = col[row - 1];
+                    const upper = col[row];
+                    const newlyAdjacent = previousRows.get(lower) + 1 !== previousRows.get(upper);
+                    if (!newlyAdjacent || lower.kind !== 'animal' || upper.kind !== 'animal' || lower.wordId !== upper.wordId) {
+                        row += 1;
+                        continue;
+                    }
+
+                    const wordId = lower.wordId;
+                    let start = row - 1;
+                    let end = row + 1;
+                    while (start > 0 && col[start - 1].kind === 'animal' && col[start - 1].wordId === wordId) start--;
+                    while (end < col.length && col[end].kind === 'animal' && col[end].wordId === wordId) end++;
+                    col.splice(start, end - start);
+                    removedCount += end - start;
+                    row = Math.max(1, start);
+                }
+                return removedCount;
+            }
+
             function resolveConnectedChains(anchorCol, anchorRow) {
                 let totalChainPops = 0;
                 const inBounds = (c, r) =>
@@ -2756,6 +2847,12 @@
 
                     if (matchedCells.length === 0) break;
 
+                    // Save the original neighbours to detect pairs formed by the falling stack.
+                    const previousColumns = new Map();
+                    for (const [c] of matchedCells) {
+                        if (!previousColumns.has(c)) previousColumns.set(c, game.grid[c].slice());
+                    }
+
                     // Descending row order keeps indices stable within each column.
                     matchedCells.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
                     for (const [c, r] of matchedCells) {
@@ -2763,6 +2860,9 @@
                             game.grid[c].splice(r, 1);
                             totalChainPops += 1;
                         }
+                    }
+                    for (const [c, previousColumn] of previousColumns) {
+                        totalChainPops += resolveNewVerticalPairs(game.grid[c], previousColumn);
                     }
                     for (let c = 0; c < COLS; c++) {
                         for (let r = 0; r < game.grid[c].length; r++) {
@@ -2860,6 +2960,7 @@
             }
 
             function beginLevel(index) {
+                if (game.mode === 'start' && index === 0 && document.querySelector('.living-illustration').dataset.phase !== 'released') return;
                 SoundSystem.unlock();
                 game.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
                 game.matches = 0;
@@ -2877,6 +2978,7 @@
                 document.getElementById('startModal').classList.add('is-hidden');
                 if (!levelRecap.hidden) {
                     clearTimeout(recapReactionTimer);
+                    recapMascotOverlay.hidden = true;
                     recapLevelToken.removeAttribute('src');
                     levelPanelRow.insertBefore(articleToggle, levelActions);
                     levelActions.prepend(audioToggle);
@@ -2884,6 +2986,11 @@
                 levelRecap.hidden = true;
                 resizePlayfield();
                 spawnNextOrb();
+                if (!gameAnimationStarted) {
+                    gameAnimationStarted = true;
+                    game.lastTime = 0;
+                    requestAnimationFrame(stepAnimation);
+                }
             }
 
             function recapTokenUrl(id) {
@@ -2987,7 +3094,7 @@
                     let lineAnimation;
                     let pronunciationFeedback;
                     row.addEventListener('click', () => {
-                        blinkRecapMascot();
+                        reactToRecapPronunciation();
                         if (line) {
                             lineAnimation?.cancel();
                             const drawn = { opacity: 1, strokeDashoffset: 0 };
@@ -3043,13 +3150,39 @@
                 list.replaceChildren(rows);
             }
 
+            function reactToRecapPronunciation() {
+                if (levelRecap.hidden || reducedMotion.matches) return;
+                if (levelRecap.classList.contains('recap-win') && currentLevel().recapToken === 'bear') {
+                    clearTimeout(recapReactionTimer);
+                    const [halfClosed, closed] = bearVictoryBlinkFrames;
+                    recapMascotOverlay.src = halfClosed.src;
+                    recapMascotOverlay.hidden = false;
+                    recapReactionTimer = setTimeout(() => {
+                        recapMascotOverlay.src = closed.src;
+                        recapReactionTimer = setTimeout(() => {
+                            recapMascotOverlay.src = halfClosed.src;
+                            recapReactionTimer = setTimeout(() => {
+                                recapMascotOverlay.hidden = true;
+                            }, 65);
+                        }, 140);
+                    }, 65);
+                    return;
+                }
+                blinkRecapMascot();
+            }
+
             function blinkRecapMascot() {
-                if (levelRecap.hidden || levelRecap.classList.contains('recap-win')) return;
+                if (levelRecap.hidden || reducedMotion.matches) return;
                 const mascot = currentLevel().recapToken;
+                const won = levelRecap.classList.contains('recap-win');
+                if (won && mascot !== 'octopus') return;
                 if (!animatedRecapMascots.has(mascot)) return;
                 clearTimeout(recapReactionTimer);
                 // Static poses let each tap restart the blink, even if the browser reuses decoded images.
-                const mascotAsset = 'assets/recap/' + mascot;
+                const mascotAsset = mascot === 'octopus'
+                    ? 'assets/recap/octopus-' + (won ? 'victory' : 'surprised')
+                    : 'assets/recap/' + mascot;
+                const restingPose = mascotAsset + (mascot === 'octopus' ? '.webp' : '-calm.webp');
                 const halfClosed = mascotAsset + '-eyes-half.webp';
                 recapLevelToken.src = halfClosed;
                 recapReactionTimer = setTimeout(() => {
@@ -3057,7 +3190,7 @@
                     recapReactionTimer = setTimeout(() => {
                         recapLevelToken.src = halfClosed;
                         recapReactionTimer = setTimeout(() => {
-                            recapLevelToken.src = mascotAsset + '-calm.webp';
+                            recapLevelToken.src = restingPose;
                         }, 65);
                     }, 180);
                 }, 65);
@@ -3087,20 +3220,28 @@
                 const hasAnimatedMascot = animatedRecapMascots.has(mascot);
                 const heading = document.getElementById('recapHeading');
                 clearTimeout(recapReactionTimer);
+                recapMascotOverlay.hidden = true;
                 levelRecap.classList.toggle('recap-win', cleared);
                 levelRecap.classList.toggle('recap-large-mascot', hasAnimatedMascot);
+                levelRecap.classList.toggle('recap-octopus', mascot === 'octopus');
                 heading.textContent = level.title;
                 document.getElementById('recapStatus').textContent =
                     'Level ' + (game.levelIdx + 1) + (cleared ? ' complete!' : ' recap');
                 const jumpSprite = cleared ? matchJumps.get(mascot) : null;
-                const jumpSrc = cleared && mascot === 'owl'
-                    ? 'assets/recap/owl-flight.webp' : jumpSprite?.naturalWidth ? jumpSprite.src : null;
-                const showReaction = !cleared && hasAnimatedMascot;
+                const recapJumpSrc = mascot === 'bear' && reducedMotion.matches
+                    ? 'assets/recap/bear-victory-still.webp'
+                    : recapJumpSprites.get(mascot);
+                const jumpSrc = cleared
+                    ? recapJumpSrc || (jumpSprite?.naturalWidth ? jumpSprite.src : null)
+                    : null;
+                const showReaction = !cleared && hasAnimatedMascot && mascot !== 'octopus';
                 const reactionBase = 'assets/recap/' + mascot;
                 const calmSrc = reactionBase + '-calm.webp';
                 recapLevelToken.classList.toggle('recap-face-right', jumpSrc
                     ? mascot === 'dolphin' : recapLeftFacingTokens.has(mascot));
-                if (showReaction) {
+                if (mascot === 'octopus') {
+                    recapLevelToken.src = reactionBase + (cleared ? '-victory.webp' : '-surprised.webp');
+                } else if (showReaction) {
                     recapLevelToken.src = reducedMotion.matches ? calmSrc : reactionBase + '-surprised.webp';
                 } else {
                     recapLevelToken.src = jumpSrc || recapTokenUrl(mascot);
@@ -3184,7 +3325,7 @@
                 wordCard.classList.toggle('is-between-words', betweenWords);
                 wordCard.inert = !targetWord && !showingIntro;
                 wordCard.hidden = wordCard.inert && !betweenWords;
-                replayVoice.disabled = paused || !targetWord;
+                replayVoice.disabled = paused || (!targetWord && !(showingIntro && game.levelIdx === 0));
                 if (wordCard.inert) {
                     wordFade?.cancel();
                     return;
@@ -3210,7 +3351,7 @@
                 } else {
                     delete wordCard.dataset.word;
                     greekTitle.lang = 'en';
-                    greekTitle.textContent = 'Greek Pop';
+                    greekTitle.textContent = 'Mandria';
                     document.getElementById('targetGreekUppercaseDisplay').textContent = '';
                     levelDescription.textContent = currentLevel().title + ' · ' + MATCHES_PER_LEVEL + ' matches';
                 }
@@ -3244,9 +3385,9 @@
                 berry: ['donkey', 'squirrel', 'zebra', 'butterfly'],
                 blueberry: ['sheep', 'deer', 'hippo', 'bee'],
                 gold: ['chicken', 'bear', 'lion', 'fish'],
-                ivory: ['pig', 'turtle', 'parrot', 'penguin'],
+                ivory: ['pig', 'lizard', 'parrot', 'turtle'],
                 lavender: ['duck', 'hedgehog', 'snake', 'whale'],
-                rose: ['horse', 'wolf', 'monkey', 'shark'],
+                rose: ['horse', 'mouflon', 'monkey', 'shark'],
                 sage: ['rabbit', 'frog', 'crocodile', 'ladybug'],
                 'sea-teal': ['cow', 'fox', 'giraffe', 'octopus'],
                 sky: ['dog', 'owl', 'elephant', 'dolphin'],
@@ -3315,7 +3456,7 @@
                         const rimSize = animalTokenRimSizes.get(word.id);
                         const width = rimSize ? diameter * 186 / rimSize[0] : diameter;
                         const height = rimSize ? diameter * 186 / rimSize[1] : diameter;
-                        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+                        ctx.drawImage(window.MANDRIA_CERAMIC_COLOR.forDrawing(image), -width / 2, -height / 2, width, height);
                         return;
                     }
                     const { offset, size } = questionTokenFrame;
@@ -3421,12 +3562,14 @@
                     const lift = 4 * flight * (1 - flight) * radius * 1.55;
                     // The jump sprites share a frame size and align at the bottom.
                     const aspectRatio = image.naturalWidth / image.naturalHeight;
-                    const width = Math.min(radius * 3 * aspectRatio, game.colWidth * 0.94);
+                    const frameWidth = Math.min(radius * 3 * aspectRatio, game.colWidth * 0.94);
+                    // The lizard fills more of its transparent frame, so balance its visible silhouette.
+                    const width = frameWidth * (word.id === 'lizard' ? 0.88 : 1);
                     const height = width / aspectRatio;
                     const squash = 1 - 0.17 * Math.sin(land * Math.PI);
                     ctx.save();
                     ctx.globalAlpha = 1 - land;
-                    ctx.drawImage(image, -width / 2, height / 2 - height * squash - lift, width, height * squash);
+                    ctx.drawImage(window.MANDRIA_CERAMIC_COLOR.forDrawing(image), -width / 2, frameWidth / aspectRatio / 2 - height * squash - lift, width, height * squash);
                     ctx.restore();
                 }
             }
@@ -3521,6 +3664,7 @@
             function stepAnimation(timestamp) {
                 requestAnimationFrame(stepAnimation);
                 try {
+                    if (game.mode === 'start') { game.lastTime = timestamp; return; }
                     const dt = game.lastTime ? Math.min((timestamp - game.lastTime) / 1000, 1 / 30) : 0.016;
                     game.lastTime = timestamp;
                     if (game.pausedAt !== null) {
@@ -3673,8 +3817,25 @@
 
             function wireControls() {
                 pauseToggle.addEventListener('click', togglePause);
-                window.addEventListener('resize', resizePlayfield);
-                new ResizeObserver(resizePlayfield).observe(boardHost);
+                window.addEventListener('resize', () => {
+                    if (game.mode !== 'start') {
+                        resizePlayfield();
+                        return;
+                    }
+                    clearTimeout(coverResizeTimer);
+                    coverResizeTimer = setTimeout(() => {
+                        coverResizePasses = 0;
+                        resizePlayfield();
+                    }, 100);
+                });
+                new ResizeObserver(() => {
+                    if (game.mode !== 'start') {
+                        resizePlayfield();
+                    } else if (coverResizePasses < 4) {
+                        coverResizePasses++;
+                        resizePlayfield();
+                    }
+                }).observe(boardHost);
                 recapList.addEventListener('scroll', updateVocabScrollEdges, { passive: true });
                 new ResizeObserver(() => {
                     fitVocabList();
@@ -3718,7 +3879,7 @@
                 });
 
                 articleToggle.addEventListener('click', (e) => {
-                    if (currentLevel().recapToken === 'owl') blinkRecapMascot();
+                    if (['owl', 'bear', 'octopus'].includes(currentLevel().recapToken)) blinkRecapMascot();
                     game.includeArticle = !game.includeArticle;
                     e.currentTarget.setAttribute('aria-checked', String(game.includeArticle));
                     updateUI();
@@ -3818,9 +3979,12 @@
             wireControls();
             resizePlayfield();
             updateUI();
-            document.fonts.ready.then(alignWordAndTray);
-            requestAnimationFrame(stepAnimation);
+            document.fonts.ready.then(() => {
+                if (game.mode === 'start') resizePlayfield();
+                alignWordAndTray();
+            });
         })();
     </script>
+    <script src="assets/cover/village-cover.js"></script>
 </body>
 </html>
