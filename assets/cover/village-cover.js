@@ -15,11 +15,23 @@
     let autoPromptPending = false;
     let speechAttempt = 0;
     let reactingOption;
+    let queuedChoice;
     let clip;
     const voiceClips = new Map();
     const includeArticle = () => article.getAttribute('aria-checked') === 'true';
     const isMuted = () => audioToggle.getAttribute('aria-pressed') !== 'true';
     const word = () => includeArticle() ? 'η γάτα' : 'γάτα';
+    const choicePrompt = 'Choose the matching animal to unlock Play.';
+
+    function syncPlayAvailability() {
+        const villageCover = startModal.classList.contains('living-cover');
+        playButton.disabled = villageCover && scene.dataset.phase !== 'released';
+        if (villageCover) {
+            playButton.setAttribute('aria-describedby', status.id);
+        } else {
+            playButton.removeAttribute('aria-describedby');
+        }
+    }
 
     function fitWordLine(container, label, accessory) {
         label.style.fontSize = '';
@@ -48,7 +60,7 @@
         revealedWord.querySelector('span').textContent = word();
         clue.classList.toggle('article-on', includeArticle());
         revealedWord.classList.toggle('article-on', includeArticle());
-        if (scene.dataset.phase === 'ready' && !reactingOption) status.textContent = 'Which animal is ' + word() + '?';
+        if (scene.dataset.phase === 'ready' && !reactingOption && !queuedChoice) status.textContent = choicePrompt;
         requestAnimationFrame(fitWords);
     }
     function stopVoice() {
@@ -83,16 +95,18 @@
         clip = prepareVoice(animalId, includeArticle());
         if (!clip) return;
         clip.currentTime = 0;
-        clip.play().then(() => {
-            if (attempt === speechAttempt && animalId === 'cat' && scene.dataset.phase === 'ready' && !reactingOption) {
-                status.textContent = 'Which animal is ' + word() + '?';
+        const recording = clip;
+        recording.play().then(() => {
+            if (attempt === speechAttempt && animalId === 'cat' && scene.dataset.phase === 'ready' && !reactingOption && !queuedChoice) {
+                status.textContent = choicePrompt;
             }
         }).catch(error => {
             if (attempt === speechAttempt && retryOnGesture && error.name === 'NotAllowedError' && scene.dataset.phase === 'ready') {
                 autoPromptPending = true;
-                status.textContent = 'Tap the speaker, then choose an animal.';
+                status.textContent = 'Tap the speaker, then match the animal.';
             }
         });
+        return recording;
     }
     function speak(explicit = false) { speakAnimal('cat', false, explicit); }
     function speakPromptOnEntry() {
@@ -112,6 +126,43 @@
             reactingOption = null;
         }
     }
+    function clearQueuedChoice() {
+        if (!queuedChoice) return;
+        clearTimeout(queuedChoice.timer);
+        queuedChoice.recording.removeEventListener('ended', queuedChoice.finish);
+        queuedChoice.recording.removeEventListener('error', queuedChoice.finish);
+        queuedChoice.button.classList.remove('pending');
+        queuedChoice = null;
+    }
+    function queueChoiceAfterPrompt(button) {
+        if (queuedChoice) {
+            queuedChoice.button.classList.remove('pending');
+            queuedChoice.button = button;
+            button.classList.add('pending');
+            return;
+        }
+        // A blocked autoplay attempt can be unlocked by the first animal tap.
+        // Pronounce the clue before evaluating that same choice.
+        const recording = speakAnimal('cat', false, true);
+        if (!recording) {
+            resolveChoice(button);
+            return;
+        }
+        const finish = () => {
+            const chosen = queuedChoice?.button;
+            clearQueuedChoice();
+            if (chosen && startModal.classList.contains('living-cover') && scene.dataset.phase === 'ready') {
+                resolveChoice(chosen);
+            }
+        };
+        const duration = Number.isFinite(recording.duration) ? recording.duration * 1000 : 1400;
+        const timer = setTimeout(finish, Math.max(900, duration + 220));
+        queuedChoice = {button, recording, finish, timer};
+        button.classList.add('pending');
+        status.textContent = 'Listen to the word.';
+        recording.addEventListener('ended', finish, {once:true});
+        recording.addEventListener('error', finish, {once:true});
+    }
     function reactToWrongChoice(button) {
         clearWrongReaction();
         reactingOption = button;
@@ -122,22 +173,24 @@
         speakAnimal(button.dataset.animal);
         reactionTimer = setTimeout(() => {
             clearWrongReaction();
-            if (scene.dataset.phase === 'ready' && !reactingOption) status.textContent = 'Which animal is ' + word() + '?';
+            if (scene.dataset.phase === 'ready' && !reactingOption) status.textContent = choicePrompt;
         }, 1800);
     }
     function reveal() {
         scene.dataset.phase = 'released';
         scene.querySelector('.living-release').setAttribute('aria-hidden', 'false');
-        status.textContent = 'One word is alive. Nine to discover.';
+        status.textContent = 'Correct! Level 1 is unlocked.';
         options.forEach(button => {button.disabled = true;});
+        syncPlayAvailability();
     }
     coverSpeaker.addEventListener('click', () => {
         if (!startModal.classList.contains('is-hidden') && startModal.classList.contains('living-cover')) {
+            clearQueuedChoice();
             speak(true);
         }
     });
 
-    options.forEach(button => button.addEventListener('click', () => {
+    function resolveChoice(button) {
         if (scene.dataset.phase !== 'ready') return;
         if (button.dataset.animal !== 'cat') {
             reactToWrongChoice(button);
@@ -153,8 +206,17 @@
             reveal();
             speak();
         }, duration);
+    }
+    options.forEach(button => button.addEventListener('click', () => {
+        if (scene.dataset.phase !== 'ready') return;
+        if (autoPromptPending || queuedChoice) {
+            queueChoiceAfterPrompt(button);
+        } else {
+            resolveChoice(button);
+        }
     }));
     article.addEventListener('click', () => requestAnimationFrame(() => {
+        clearQueuedChoice();
         syncWord();
         if (scene.dataset.phase === 'ready' && !reactingOption) speakPromptOnEntry();
     }));
@@ -170,9 +232,11 @@
     document.querySelectorAll('.level-pill').forEach(button => button.addEventListener('click', () => {
         const first = button.dataset.level === '0';
         startModal.classList.toggle('living-cover', first);
+        syncPlayAvailability();
         if (!first) {
             clearTimeout(autoPromptTimer);
             autoPromptPending = false;
+            clearQueuedChoice();
             clearWrongReaction();
             stopVoice();
         } else {
@@ -183,6 +247,7 @@
     playButton.addEventListener('click', () => {
         clearTimeout(transitionTimer);
         clearTimeout(autoPromptTimer); autoPromptPending = false;
+        clearQueuedChoice();
         clearWrongReaction();
         stopVoice();
     });
@@ -197,6 +262,7 @@
     });
     new MutationObserver(fitStatus).observe(status, {childList:true, characterData:true, subtree:true});
     syncWord();
+    syncPlayAvailability();
     autoPromptTimer = setTimeout(speakPromptOnEntry, 160);
     document.addEventListener('pointerdown', handlePromptGesture, true);
     document.addEventListener('keydown', handlePromptGesture, true);

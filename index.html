@@ -1830,9 +1830,9 @@
                     </p>
                 </div>
                 <div class="living-actions">
-                    <p class="living-status" role="status">Which animal is γάτα?</p>
+                    <p id="livingCoverStatus" class="living-status" role="status">Choose the matching animal to unlock Play.</p>
                     <div class="modal-actions">
-                        <button id="startGameBtn" type="button" class="duo-btn-green">Play Level 1</button>
+                        <button id="startGameBtn" type="button" class="duo-btn-green" aria-describedby="livingCoverStatus" disabled>Play Level 1</button>
                     </div>
                 </div>
             </div>
@@ -2960,6 +2960,7 @@
             }
 
             function beginLevel(index) {
+                if (game.mode === 'start' && index === 0 && document.querySelector('.living-illustration').dataset.phase !== 'released') return;
                 SoundSystem.unlock();
                 game.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
                 game.matches = 0;
