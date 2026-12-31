@@ -1653,7 +1653,7 @@
             cursor: default;
         }
     </style>
-    <link rel="stylesheet" href="assets/cover/village-cover.css">
+    <link rel="stylesheet" href="assets/cover/village-cover.css?v=3">
 </head>
 <body>
     <div class="app-shell">
@@ -1775,6 +1775,11 @@
                     </div>
                     <div class="living-clue">
                         <span class="living-clue-word" lang="el">γάτα</span>
+                        <button id="livingCoverSpeaker" type="button" class="ceramic-button ceramic-audio ceramic-audio-clay" aria-label="Pronounce the Greek word" title="Pronounce">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 9h4l5-4v14l-5-4H3zM15.5 9a4.5 4.5 0 0 1 0 6m2.8-8.5a8 8 0 0 1 0 11" />
+                            </svg>
+                        </button>
                     </div>
 
                     <button type="button" class="living-option dog" data-animal="dog" aria-label="Dog">
@@ -3985,6 +3990,6 @@
             });
         })();
     </script>
-    <script src="assets/cover/village-cover.js"></script>
+    <script src="assets/cover/village-cover.js?v=3"></script>
 </body>
 </html>
