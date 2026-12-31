@@ -9,6 +9,27 @@
     const audioToggle = document.getElementById('audioToggleBtn');
     const playButton = document.getElementById('startGameBtn');
     const coverSpeaker = document.getElementById('livingCoverSpeaker');
+    const vocabulary = window.MANDRIA_VOICE_DATA;
+    const covers = [
+        { target: 'cat', animals: ['dog', 'chicken', 'cat'], hero: 'assets/cover/village/cat-jump.png', fragments: 'assets/cover/village/terracotta-fragments.png' },
+        { target: 'owl', animals: ['fox', 'owl', 'bat'], hero: 'assets/cover/levels/owl-jump.png', fragments: 'assets/cover/levels/sky-fragments.png' },
+        { target: 'bear', animals: ['bear', 'tiger', 'elephant'], hero: 'assets/cover/levels/bear-jump.png', fragments: 'assets/cover/levels/gold-fragments.png' },
+        { target: 'octopus', animals: ['butterfly', 'crab', 'octopus'], hero: 'assets/cover/levels/octopus-jump.png', fragments: 'assets/cover/levels/sea-teal-fragments.png' }
+    ];
+    const unlockedLevels = new Set();
+    const reactions = {
+        dog: { base: 'village/sky-base.png', body: 'village/dog-body.png', head: 'village/dog-head.png' },
+        chicken: { base: 'village/gold-base.png', body: 'village/chicken-body.png', head: 'village/chicken-head.png' },
+        fox: { base: 'levels/sea-teal-base.png', body: 'levels/fox-body.png', head: 'levels/fox-head-calm.png' },
+        bat: { base: 'levels/terracotta-base.png', body: 'levels/bat-body.png', head: 'levels/bat-head-calm.png' },
+        tiger: { base: 'levels/terracotta-base.png', body: 'levels/tiger-figure.png' },
+        elephant: { base: 'levels/sky-base.png', body: 'levels/elephant-figure.png' },
+        butterfly: { base: 'levels/rose-base.png', body: 'levels/butterfly-figure.png' },
+        crab: { base: 'levels/terracotta-base.png', body: 'levels/crab-figure.png' }
+    };
+    let levelIndex = 0;
+    const currentCover = () => covers[levelIndex];
+    const targetAnimal = () => currentCover().target;
     let transitionTimer;
     let reactionTimer;
     let autoPromptTimer;
@@ -20,7 +41,10 @@
     const voiceClips = new Map();
     const includeArticle = () => article.getAttribute('aria-checked') === 'true';
     const isMuted = () => audioToggle.getAttribute('aria-pressed') !== 'true';
-    const word = () => includeArticle() ? 'η γάτα' : 'γάτα';
+    const word = () => {
+        const item = animalWord(targetAnimal());
+        return includeArticle() ? item.art + ' ' + item.gr : item.gr;
+    };
     const choicePrompt = 'Choose the matching animal to unlock Play.';
 
     function syncPlayAvailability() {
@@ -74,12 +98,11 @@
         }
     }
     function animalWord(animalId) {
-        return window.MANDRIA_VOICE_DATA.levels[0].words.find(item => item.id === animalId);
+        return vocabulary.levels[levelIndex].words.find(item => item.id === animalId);
     }
     function prepareVoice(animalId, withArticle) {
         const key = animalId + ':' + withArticle;
         if (voiceClips.has(key)) return voiceClips.get(key);
-        const vocabulary = window.MANDRIA_VOICE_DATA;
         const item = animalWord(animalId);
         if (!item) return null;
         const voice = vocabulary.voiceForWord(item);
@@ -99,7 +122,7 @@
         clip.currentTime = 0;
         const recording = clip;
         recording.play().then(() => {
-            if (attempt === speechAttempt && animalId === 'cat' && scene.dataset.phase === 'ready' && !reactingOption && !queuedChoice) {
+            if (attempt === speechAttempt && animalId === targetAnimal() && scene.dataset.phase === 'ready' && !reactingOption && !queuedChoice) {
                 status.textContent = choicePrompt;
             }
         }).catch(error => {
@@ -110,11 +133,11 @@
         });
         return recording;
     }
-    function speak(explicit = false) { speakAnimal('cat', false, explicit); }
+    function speak(explicit = false) { speakAnimal(targetAnimal(), false, explicit); }
     function speakPromptOnEntry() {
         if (scene.dataset.phase !== 'ready') return;
         if (document.hidden) {autoPromptPending = true; return;}
-        speakAnimal('cat', true);
+        speakAnimal(targetAnimal(), true);
     }
     function handlePromptGesture(event) {
         if (!autoPromptPending || scene.dataset.phase !== 'ready') return;
@@ -145,7 +168,7 @@
         }
         // A blocked autoplay attempt can be unlocked by the first animal tap.
         // Pronounce the clue before evaluating that same choice.
-        const recording = speakAnimal('cat', false, true);
+        const recording = speakAnimal(targetAnimal(), false, true);
         if (!recording) {
             resolveChoice(button);
             return;
@@ -179,11 +202,12 @@
         }, 1800);
     }
     function reveal() {
+        unlockedLevels.add(levelIndex);
         scene.dataset.phase = 'released';
         scene.querySelector('.living-release').setAttribute('aria-hidden', 'false');
         revealedWord.append(coverSpeaker);
         fitWords();
-        status.textContent = 'Correct! Level 1 is unlocked.';
+        status.textContent = 'Correct! Level ' + (levelIndex + 1) + ' is unlocked.';
         options.forEach(button => {button.disabled = true;});
         syncPlayAvailability();
     }
@@ -196,7 +220,7 @@
 
     function resolveChoice(button) {
         if (scene.dataset.phase !== 'ready') return;
-        if (button.dataset.animal !== 'cat') {
+        if (button.dataset.animal !== targetAnimal()) {
             reactToWrongChoice(button);
             return;
         }
@@ -233,21 +257,62 @@
             speakPromptOnEntry();
         }
     });
-    document.querySelectorAll('.level-pill').forEach(button => button.addEventListener('click', () => {
-        const first = button.dataset.level === '0';
-        startModal.classList.toggle('living-cover', first);
+    function showCover(index, promptImmediately = false) {
+        clearTimeout(transitionTimer);
+        clearTimeout(autoPromptTimer);
+        autoPromptPending = false;
+        clearQueuedChoice();
+        clearWrongReaction();
+        stopVoice();
+        levelIndex = index;
+        const cover = currentCover();
+        const target = animalWord(cover.target);
+        const level = vocabulary.levels[index];
+        scene.dataset.level = String(index);
+        scene.dataset.phase = 'ready';
+        scene.setAttribute('aria-label', level.title + ' cover: discover a Greek animal name');
+        scene.querySelector('.living-head h1').textContent = level.title;
+        scene.querySelector('.living-release').setAttribute('aria-hidden', 'true');
+        clue.append(coverSpeaker);
+        options.forEach((button, position) => {
+            const animal = animalWord(cover.animals[position]);
+            button.dataset.animal = animal.id;
+            button.setAttribute('aria-label', animal.en);
+            button.querySelector(':scope > img').src = 'assets/ceramic-tokens/' + animal.id + '.png';
+            const reaction = reactions[animal.id];
+            if (reaction) {
+                button.dataset.reaction = reaction.head ? 'head' : 'figure';
+                const base = button.querySelector('.living-reaction-base');
+                base.style.backgroundImage = 'url(assets/cover/' + reaction.base + ')';
+                button.querySelector('.living-reaction-body').src = 'assets/cover/' + reaction.body;
+                const head = button.querySelector('.living-reaction-head');
+                head.hidden = !reaction.head;
+                if (reaction.head) head.src = 'assets/cover/' + reaction.head;
+                else head.removeAttribute('src');
+            } else {
+                delete button.dataset.reaction;
+            }
+            button.disabled = false;
+            prepareVoice(animal.id, false);
+            prepareVoice(animal.id, true);
+        });
+        scene.querySelector('.living-impact img').src = 'assets/ceramic-tokens/' + target.id + '.png';
+        const hero = scene.querySelector('.hero-cat');
+        hero.src = cover.hero;
+        hero.alt = 'Ceramic ' + target.en;
+        scene.querySelector('.fragments').src = cover.fragments;
+        revealedWord.querySelector('small').textContent = target.en;
+        syncWord();
         syncPlayAvailability();
-        if (!first) {
-            clearTimeout(autoPromptTimer);
-            autoPromptPending = false;
-            clearQueuedChoice();
-            clearWrongReaction();
-            stopVoice();
-        } else {
-            syncWord();
+        if (unlockedLevels.has(index)) {
+            reveal();
+        } else if (promptImmediately) {
             speakPromptOnEntry();
+        } else {
+            autoPromptTimer = setTimeout(speakPromptOnEntry, 160);
         }
-    }));
+    }
+    startModal.addEventListener('mandria:show-cover', event => showCover(event.detail.index, true));
     playButton.addEventListener('click', () => {
         clearTimeout(transitionTimer);
         clearTimeout(autoPromptTimer); autoPromptPending = false;
@@ -255,19 +320,16 @@
         clearWrongReaction();
         stopVoice();
     });
-    for (const animalId of ['cat', 'dog', 'chicken']) {
-        prepareVoice(animalId, false);
-        prepareVoice(animalId, true);
-    }
     let wordResizeTimer;
-    window.addEventListener('resize', () => {
+    function scheduleWordFit() {
         clearTimeout(wordResizeTimer);
         wordResizeTimer = setTimeout(fitWords, 140);
-    });
+    }
+    window.addEventListener('resize', scheduleWordFit);
+    new ResizeObserver(scheduleWordFit).observe(scene);
+    document.fonts.ready.then(fitWords);
     new MutationObserver(fitStatus).observe(status, {childList:true, characterData:true, subtree:true});
-    syncWord();
-    syncPlayAvailability();
-    autoPromptTimer = setTimeout(speakPromptOnEntry, 160);
+    showCover(0);
     document.addEventListener('pointerdown', handlePromptGesture, true);
     document.addEventListener('keydown', handlePromptGesture, true);
     document.addEventListener('visibilitychange', () => {

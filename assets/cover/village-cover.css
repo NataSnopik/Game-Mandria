@@ -147,6 +147,14 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     height: 100%;
 }
 
+.living-illustration:not([data-level="0"]) .living-village svg { display: none; }
+.living-illustration:not([data-level="0"]) .living-village { height: 66%; }
+.living-illustration[data-level="1"] .living-village { background: url("wildlife-scene.svg") center bottom / cover no-repeat; }
+.living-illustration[data-level="2"] .living-village { background: url("zoo-scene.svg") center bottom / cover no-repeat; }
+.living-illustration[data-level="3"] .living-village { background: url("sea-scene.svg") center bottom / cover no-repeat; }
+#startModal .living-illustration[data-level="3"] .living-head h1 { font-size: 15.3cqw; letter-spacing: -.65cqw; white-space: nowrap; min-height: 18.9cqw; }
+#startModal .living-illustration[data-level="2"] .living-head h1 { font-size: 24cqw; line-height: .79; }
+
 .living-option {
     position: absolute;
     width: 30cqw;
@@ -253,6 +261,21 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     height: 83%;
 }
 
+.living-option:not([data-reaction]) .living-animal-reaction { display: none; }
+.living-illustration:not([data-level="0"]) .living-option { box-shadow: none; filter: drop-shadow(0 6px 4px #071b4250); }
+.living-illustration:not([data-level="0"]) .living-reaction-base { inset: 0; background-size: 126%; mask-image: radial-gradient(circle closest-side, #000 0 90%, transparent 100%); }
+.living-illustration:not([data-level="0"]) .living-reaction-figure { left: 10%; top: 5%; width: 80%; height: 85%; }
+.living-option[data-reaction="figure"] .living-reaction-figure { left: 13%; top: 12%; width: 74%; height: 76%; }
+.living-option[data-animal="tiger"] .living-reaction-figure { left: 12%; top: 10%; width: 76%; height: 80%; }
+.living-option[data-animal="elephant"] .living-reaction-figure { left: 10%; top: 12%; width: 80%; height: 76%; }
+.living-option[data-animal="butterfly"] .living-reaction-figure { left: 9%; top: 10%; width: 82%; height: 80%; }
+.living-option[data-animal="crab"] .living-reaction-figure { left: 8%; top: 12%; width: 84%; height: 76%; }
+.living-option[data-animal="bat"] .living-reaction-figure { left: -2%; top: -31%; width: 104%; height: 112%; }
+.living-option .living-reaction-head[hidden] { display: none; }
+.living-option[data-reaction="figure"].reacting .living-reaction-body {
+    animation: living-head-no 1.65s cubic-bezier(.42, 0, .58, 1) both;
+}
+
 .living-reaction-head {
     transform-origin: 60% 48%;
     backface-visibility: hidden;
@@ -263,6 +286,9 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
 .living-option.hen .living-reaction-head {
     transform-origin: 65% 43%;
 }
+
+.living-option[data-animal="fox"] .living-reaction-head { transform-origin: 57% 42%; }
+.living-option[data-animal="bat"] .living-reaction-head { transform-origin: 50% 45%; }
 
 .living-option.reacting .living-reaction-head {
     animation: living-head-no 1.65s cubic-bezier(.42, 0, .58, 1) both;
@@ -342,6 +368,12 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     backface-visibility: hidden;
     transition: transform .68s cubic-bezier(.17, .8, .25, 1.13);
 }
+
+.living-illustration[data-level="1"] .inner-sun { background: #d3eaf1; box-shadow: inset 0 0 0 1px #8fbecb; }
+.living-illustration[data-level="2"] .inner-sun { background: #ffe3a2; box-shadow: inset 0 0 0 1px #e3b557; }
+.living-illustration[data-level="3"] .inner-sun { background: #d1e8d9; box-shadow: inset 0 0 0 1px #91b9a7; }
+.living-illustration:not([data-level="0"]) .living-release .hero-cat { width: 105cqw; height: 105cqw; top: 61%; }
+.living-illustration[data-level="3"] .living-release .hero-cat { width: 110cqw; height: 110cqw; top: 61%; }
 
 .living-revealed-word {
     position: absolute;
@@ -509,6 +541,9 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     .living-release .inner-sun { width: 49cqw; height: 49cqw; }
     .living-release .fragments { width: 91cqw; height: 91cqw; }
     .living-release .hero-cat { width: 87cqw; height: 87cqw; }
+    .living-illustration:not([data-level="0"]) .living-release .hero-cat { width: 87cqw; height: 87cqw; }
+    #startModal .living-illustration[data-level="2"] .living-head h1 { font-size: 20cqw; }
+    #startModal .living-illustration[data-level="3"] .living-head h1 { min-height: 16.4cqw; }
     .living-revealed-word { top: 20%; font-size: 7.8cqw; }
 }
 
@@ -523,4 +558,5 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     .living-option.reacting .living-reaction-head {
         animation: none;
     }
+    .living-option[data-reaction="figure"].reacting .living-reaction-body { animation: none; }
 }
