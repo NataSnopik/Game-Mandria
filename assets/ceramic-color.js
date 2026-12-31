@@ -113,6 +113,8 @@
         "owl-flight": [59, 66, 122],
         "bear": [55, 67, 124],
         "bear-victory": [63, 73, 123],
+        "octopus-surprised": [55, 75, 148],
+        "octopus-victory": [63, 79, 151],
     };
 
     const filterDefinitions = [];
@@ -175,6 +177,11 @@
     registerColor(['assets/recap/owl-flight.webp'], mascotMedians['owl-flight'], ceramicBlue);
     registerColor(['still', 'wave', 'eyes-half', 'eyes-closed']
         .map(pose => 'assets/recap/bear-victory-' + pose + '.webp'), mascotMedians['bear-victory'], ceramicBlue);
+    for (const pose of ['surprised', 'victory']) {
+        const id = 'octopus-' + pose;
+        registerColor(['', '-eyes-half', '-eyes-closed']
+            .map(frame => 'assets/recap/' + id + frame + '.webp'), mascotMedians[id], ceramicBlue);
+    }
 
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', '0');

@@ -51,7 +51,7 @@ window.MANDRIA_VOICE_DATA = {
         },
         {
             title: 'Sea & Sky',
-            recapToken: 'dolphin',
+            recapToken: 'octopus',
             words: [
                 { id: 'fish',      art: 'το', gr: 'ψάρι',        ph: 'psári',       en: 'Fish',      badge: 'FSH' },
                 { id: 'dolphin',   art: 'το', gr: 'δελφίνι',     ph: 'delfíni',     en: 'Dolphin',   badge: 'DLP' },

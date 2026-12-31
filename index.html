@@ -936,6 +936,24 @@
             animation: none;
         }
 
+        .recap-large-mascot.recap-octopus .recap-title img {
+            width: clamp(3.1rem, 26cqi, 6.35rem);
+            height: clamp(3.1rem, 26cqi, 6.35rem);
+            align-self: center;
+            scale: 1;
+            translate: 0;
+        }
+
+        .recap-win.recap-octopus .recap-title img {
+            animation: recap-octopus-celebration 580ms ease-out both;
+        }
+
+        @keyframes recap-octopus-celebration {
+            0%, 100% { transform: none; }
+            42% { transform: translateY(-0.2rem) rotate(2deg); }
+            72% { transform: translateY(0.06rem); }
+        }
+
         #recapMascotOverlay {
             pointer-events: none;
             z-index: 1;
@@ -1560,6 +1578,11 @@
                 height: 4rem;
             }
 
+            .recap-large-mascot.recap-octopus .recap-title img {
+                width: 4rem;
+                height: 4rem;
+            }
+
             .recap-title img {
                 width: 2.75rem;
                 height: 2.75rem;
@@ -1572,6 +1595,7 @@
 
         @media (prefers-reduced-motion: reduce) {
             .recap-win .recap-title img,
+            .recap-win.recap-octopus .recap-title img,
             .recap-win.recap-large-mascot .recap-title img[src*="/bear-victory-"] {
                 animation: none;
             }
@@ -2405,7 +2429,7 @@
             const levelPanelRow = articleToggle.parentElement;
             const levelActions = audioToggle.parentElement;
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-            const animatedRecapMascots = new Set(['cat', 'owl', 'bear']);
+            const animatedRecapMascots = new Set(['cat', 'owl', 'bear', 'octopus']);
             const recapJumpSprites = new Map([
                 ['owl', 'assets/recap/owl-flight.webp'],
                 ['bear', 'assets/recap/bear-victory-wave.webp']
@@ -3080,12 +3104,17 @@
             }
 
             function blinkRecapMascot() {
-                if (levelRecap.hidden || levelRecap.classList.contains('recap-win')) return;
+                if (levelRecap.hidden || reducedMotion.matches) return;
                 const mascot = currentLevel().recapToken;
+                const won = levelRecap.classList.contains('recap-win');
+                if (won && mascot !== 'octopus') return;
                 if (!animatedRecapMascots.has(mascot)) return;
                 clearTimeout(recapReactionTimer);
                 // Static poses let each tap restart the blink, even if the browser reuses decoded images.
-                const mascotAsset = 'assets/recap/' + mascot;
+                const mascotAsset = mascot === 'octopus'
+                    ? 'assets/recap/octopus-' + (won ? 'victory' : 'surprised')
+                    : 'assets/recap/' + mascot;
+                const restingPose = mascotAsset + (mascot === 'octopus' ? '.webp' : '-calm.webp');
                 const halfClosed = mascotAsset + '-eyes-half.webp';
                 recapLevelToken.src = halfClosed;
                 recapReactionTimer = setTimeout(() => {
@@ -3093,7 +3122,7 @@
                     recapReactionTimer = setTimeout(() => {
                         recapLevelToken.src = halfClosed;
                         recapReactionTimer = setTimeout(() => {
-                            recapLevelToken.src = mascotAsset + '-calm.webp';
+                            recapLevelToken.src = restingPose;
                         }, 65);
                     }, 180);
                 }, 65);
@@ -3126,6 +3155,7 @@
                 recapMascotOverlay.hidden = true;
                 levelRecap.classList.toggle('recap-win', cleared);
                 levelRecap.classList.toggle('recap-large-mascot', hasAnimatedMascot);
+                levelRecap.classList.toggle('recap-octopus', mascot === 'octopus');
                 heading.textContent = level.title;
                 document.getElementById('recapStatus').textContent =
                     'Level ' + (game.levelIdx + 1) + (cleared ? ' complete!' : ' recap');
@@ -3136,12 +3166,14 @@
                 const jumpSrc = cleared
                     ? recapJumpSrc || (jumpSprite?.naturalWidth ? jumpSprite.src : null)
                     : null;
-                const showReaction = !cleared && hasAnimatedMascot;
+                const showReaction = !cleared && hasAnimatedMascot && mascot !== 'octopus';
                 const reactionBase = 'assets/recap/' + mascot;
                 const calmSrc = reactionBase + '-calm.webp';
                 recapLevelToken.classList.toggle('recap-face-right', jumpSrc
                     ? mascot === 'dolphin' : recapLeftFacingTokens.has(mascot));
-                if (showReaction) {
+                if (mascot === 'octopus') {
+                    recapLevelToken.src = reactionBase + (cleared ? '-victory.webp' : '-surprised.webp');
+                } else if (showReaction) {
                     recapLevelToken.src = reducedMotion.matches ? calmSrc : reactionBase + '-surprised.webp';
                 } else {
                     recapLevelToken.src = jumpSrc || recapTokenUrl(mascot);
@@ -3761,7 +3793,7 @@
                 });
 
                 articleToggle.addEventListener('click', (e) => {
-                    if (['owl', 'bear'].includes(currentLevel().recapToken)) blinkRecapMascot();
+                    if (['owl', 'bear', 'octopus'].includes(currentLevel().recapToken)) blinkRecapMascot();
                     game.includeArticle = !game.includeArticle;
                     e.currentTarget.setAttribute('aria-checked', String(game.includeArticle));
                     updateUI();
