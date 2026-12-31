@@ -1653,7 +1653,7 @@
             cursor: default;
         }
     </style>
-    <link rel="stylesheet" href="assets/cover/village-cover.css?v=3">
+    <link rel="stylesheet" href="assets/cover/village-cover.css?v=4">
 </head>
 <body>
     <div class="app-shell">
@@ -1758,7 +1758,7 @@
 
             <!-- Start Overlay -->
             <div id="startModal" class="modal-sheet living-cover">
-                <div class="living-illustration" data-phase="ready" aria-label="Village cover: discover the first Greek animal name">
+                <div class="living-illustration" data-level="0" data-phase="ready" aria-label="Village cover: discover the first Greek animal name">
                     <div class="living-head">
                         <h1>Village</h1>
                         <p>Bring a word to life.</p>
@@ -1804,6 +1804,13 @@
                     </button>
                     <button type="button" class="living-option cat" data-animal="cat" aria-label="Cat">
                         <img src="assets/ceramic-tokens/cat.png" alt="">
+                        <span class="living-animal-reaction" aria-hidden="true">
+                            <span class="living-reaction-base"></span>
+                            <span class="living-reaction-figure">
+                                <img class="living-reaction-body" alt="">
+                                <img class="living-reaction-head" alt="">
+                            </span>
+                        </span>
                     </button>
 
                     <div class="living-impact" aria-hidden="true">
@@ -2965,7 +2972,8 @@
             }
 
             function beginLevel(index) {
-                if (game.mode === 'start' && index === 0 && document.querySelector('.living-illustration').dataset.phase !== 'released') return;
+                const cover = document.querySelector('.living-illustration');
+                if (game.mode === 'start' && (Number(cover.dataset.level) !== index || cover.dataset.phase !== 'released')) return;
                 SoundSystem.unlock();
                 game.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
                 game.matches = 0;
@@ -2996,6 +3004,28 @@
                     game.lastTime = 0;
                     requestAnimationFrame(stepAnimation);
                 }
+            }
+
+            function openLevelCover(index) {
+                game.mode = 'start';
+                game.pausedAt = null;
+                game.levelIdx = index;
+                game.matches = 0;
+                clearTargetWord();
+                if (!levelRecap.hidden) {
+                    clearTimeout(recapReactionTimer);
+                    recapMascotOverlay.hidden = true;
+                    recapLevelToken.removeAttribute('src');
+                    levelPanelRow.insertBefore(articleToggle, levelActions);
+                    levelActions.prepend(audioToggle);
+                    levelRecap.hidden = true;
+                }
+                const modal = document.getElementById('startModal');
+                modal.classList.remove('is-hidden');
+                document.getElementById('startGameBtn').textContent = 'Play Level ' + (index + 1);
+                updateUI();
+                modal.dispatchEvent(new CustomEvent('mandria:show-cover', { detail: { index } }));
+                resizePlayfield();
             }
 
             function recapTokenUrl(id) {
@@ -3851,13 +3881,8 @@
                 document.querySelectorAll('.level-pill').forEach((pill) => {
                     pill.addEventListener('click', () => {
                         const idx = parseInt(pill.dataset.level, 10) || 0;
-                        if (game.mode === 'start') {
-                            game.levelIdx = idx;
-                            document.getElementById('startGameBtn').textContent = 'Play Level ' + (idx + 1);
-                            updateUI();
-                        } else {
-                            beginLevel(idx);
-                        }
+                        if (game.mode === 'start' && idx === game.levelIdx) return;
+                        openLevelCover(idx);
                     });
                 });
 
@@ -3866,7 +3891,7 @@
                 });
 
                 recapPrimary.addEventListener('click', () => {
-                    beginLevel((game.levelIdx + 1) % LEVELS.length);
+                    openLevelCover((game.levelIdx + 1) % LEVELS.length);
                 });
 
                 recapReplay.addEventListener('click', () => {
@@ -3990,6 +4015,6 @@
             });
         })();
     </script>
-    <script src="assets/cover/village-cover.js?v=3"></script>
+    <script src="assets/cover/village-cover.js?v=4"></script>
 </body>
 </html>
