@@ -156,12 +156,29 @@
         for (const path of paths) {
             const filter = `url(#${id})`;
             pathFilters.set(path, filter);
-            cssRules.push(`img[src$="${path}"] { filter: ${filter}; }`);
+            cssRules.push(`img[src$="${path}"] { filter: ${filter};${path.startsWith('assets/cover/levels/') ? ` --cover-color-filter: ${filter};` : ''} }`);
         }
     }
 
     for (const [id, source] of Object.entries(tokenMedians)) {
         registerColor(['assets/ceramic-tokens/' + id + '.png'], source, ceramicBlue);
+    }
+
+    // Cover figures are independent from their permanently mounted ceramic plates.
+    // Use their measured source colors so a head reaction never changes the cobalt.
+    const coverFigureMedians = {
+        dog: [59, 76, 152], chicken: [46, 63, 139], fox: [56, 70, 135],
+        bat: [53, 65, 123], owl: [47, 64, 121], bear: [48, 67, 126],
+        tiger: [36, 60, 133], elephant: [40, 62, 136], butterfly: [41, 63, 134],
+        crab: [45, 65, 133], octopus: [47, 69, 143]
+    };
+    for (const [id, source] of Object.entries(coverFigureMedians)) {
+        const path = 'assets/cover/figures/' + id;
+        registerColor([path + '.png', path + '-body.png', path + '-head.png'], source, ceramicBlue);
+    }
+    const coverJumpMedians = { owl: [50, 65, 122], bear: [53, 67, 120], octopus: [61, 78, 140] };
+    for (const [id, source] of Object.entries(coverJumpMedians)) {
+        registerColor(['assets/cover/levels/' + id + '-jump.png'], source, ceramicBlue);
     }
     for (const [id, source] of Object.entries(jumpMedians)) {
         registerColor(['assets/match-effects/jumps/' + id + '.webp'], source, ceramicBlue);
