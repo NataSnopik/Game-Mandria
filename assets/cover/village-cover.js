@@ -17,15 +17,21 @@
         { target: 'octopus', animals: ['butterfly', 'crab', 'octopus'], hero: 'assets/cover/levels/octopus-jump.png', fragments: 'assets/cover/levels/sea-teal-fragments.png' }
     ];
     const unlockedLevels = new Set();
-    const reactions = {
-        dog: { base: 'village/sky-base.png', body: 'village/dog-body.png', head: 'village/dog-head.png' },
-        chicken: { base: 'village/gold-base.png', body: 'village/chicken-body.png', head: 'village/chicken-head.png' },
-        fox: { base: 'levels/sea-teal-base.png', body: 'levels/fox-body.png', head: 'levels/fox-head-calm.png' },
-        bat: { base: 'levels/terracotta-base.png', body: 'levels/bat-body.png', head: 'levels/bat-head-calm.png' },
-        tiger: { base: 'levels/terracotta-base.png', body: 'levels/tiger-figure.png' },
-        elephant: { base: 'levels/sky-base.png', body: 'levels/elephant-figure.png' },
-        butterfly: { base: 'levels/rose-base.png', body: 'levels/butterfly-figure.png' },
-        crab: { base: 'levels/terracotta-base.png', body: 'levels/crab-figure.png' }
+    // The figure dimensions use the cropped artwork's natural proportions.
+    // Offsets compensate for asymmetrical visual mass, especially tails and ears.
+    const coverAnimals = {
+        cat:       { plate: 'terracotta', width: 66, height: 75, x: 0, y: -2.5 },
+        dog:       { plate: 'sky',        width: 57, height: 76, x: -2, y: -2.5, split: true, pivot: '61% 46%' },
+        chicken:   { plate: 'gold',       width: 61, height: 79, x: -1.5, y: 0, split: true, pivot: '68% 42%' },
+        fox:       { plate: 'teal',       width: 64, height: 74, x: -.5, y: -2, split: true, pivot: '67% 47%' },
+        owl:       { plate: 'sky',        width: 53, height: 75, x: 0, y: 0 },
+        bat:       { plate: 'terracotta', width: 87, height: 44.4, x: 0, y: 1, split: true, pivot: '50% 59%' },
+        bear:      { plate: 'gold',       width: 61, height: 74, x: .5, y: -2.5 },
+        tiger:     { plate: 'terracotta', width: 60, height: 74, x: -2.7, y: -2, motion: true, pivot: '67% 47%', angle: '4deg' },
+        elephant:  { plate: 'sky',        width: 68, height: 63.6, x: -.5, y: 2, motion: true, pivot: '50% 44%', angle: '3deg' },
+        butterfly: { plate: 'rose',       width: 73, height: 60.2, x: 0, y: -.8, motion: true, pivot: '50% 48%', angle: '5deg' },
+        crab:      { plate: 'terracotta', width: 77, height: 68.5, x: .5, y: .8, motion: true, pivot: '25% 60%', angle: '5deg' },
+        octopus:   { plate: 'teal',       width: 68, height: 70, x: 0, y: -1 }
     };
     let levelIndex = 0;
     const currentCover = () => covers[levelIndex];
@@ -278,25 +284,30 @@
             const animal = animalWord(cover.animals[position]);
             button.dataset.animal = animal.id;
             button.setAttribute('aria-label', animal.en);
-            button.querySelector(':scope > img').src = 'assets/ceramic-tokens/' + animal.id + '.png';
-            const reaction = reactions[animal.id];
-            if (reaction) {
-                button.dataset.reaction = reaction.head ? 'head' : 'figure';
-                const base = button.querySelector('.living-reaction-base');
-                base.style.backgroundImage = 'url(assets/cover/' + reaction.base + ')';
-                button.querySelector('.living-reaction-body').src = 'assets/cover/' + reaction.body;
-                const head = button.querySelector('.living-reaction-head');
-                head.hidden = !reaction.head;
-                if (reaction.head) head.src = 'assets/cover/' + reaction.head;
-                else head.removeAttribute('src');
-            } else {
-                delete button.dataset.reaction;
-            }
+            const artwork = coverAnimals[animal.id];
+            const path = 'assets/cover/figures/' + animal.id;
+            button.dataset.plate = artwork.plate;
+            button.style.setProperty('--figure-width', artwork.width + '%');
+            button.style.setProperty('--figure-height', artwork.height + '%');
+            button.style.setProperty('--figure-offset-x', artwork.x + '%');
+            button.style.setProperty('--figure-offset-y', artwork.y + '%');
+            button.style.setProperty('--head-origin', artwork.pivot || '50% 50%');
+            button.style.setProperty('--reaction-angle', artwork.angle || '3deg');
+            const body = button.querySelector('.living-reaction-body');
+            const head = button.querySelector('.living-reaction-head');
+            body.src = path + (artwork.split ? '-body.png' : '.png');
+            head.hidden = !(artwork.split || artwork.motion);
+            if (!head.hidden) head.src = path + (artwork.split ? '-head.png' : '.png');
+            else head.removeAttribute('src');
             button.disabled = false;
             prepareVoice(animal.id, false);
             prepareVoice(animal.id, true);
         });
-        scene.querySelector('.living-impact img').src = 'assets/ceramic-tokens/' + target.id + '.png';
+        const chosenToken = options.find(button => button.dataset.animal === target.id);
+        const impact = scene.querySelector('.living-impact');
+        impact.dataset.plate = chosenToken.dataset.plate;
+        impact.style.cssText = chosenToken.style.cssText;
+        impact.replaceChildren(...[...chosenToken.children].map(element => element.cloneNode(true)));
         const hero = scene.querySelector('.hero-cat');
         hero.src = cover.hero;
         hero.alt = 'Ceramic ' + target.en;

@@ -203,55 +203,43 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
 .living-option.hen {
     right: 4.7%;
     bottom: 19%;
-    transform: rotate(8deg);
 }
 
 .living-option.cat {
     left: 35%;
     bottom: 7.9%;
-    transform: rotate(-2deg);
 }
 
-.living-option.dog,
-.living-option.hen {
-    filter: none;
-    box-shadow: 0 6px 5px #071b4250;
-}
-
-.living-animal-reaction {
+.living-plate-filters {
     position: absolute;
-    inset: 0;
-    display: block;
     pointer-events: none;
 }
 
-.living-reaction-base {
+.living-option .living-option-plate,
+.living-impact .living-option-plate {
     position: absolute;
-    inset: 1%;
-    display: block;
-    border-radius: 50%;
-    background-size: 148% 148%;
-    background-position: center;
-    background-repeat: no-repeat;
-    mask-image: radial-gradient(circle closest-side, #000 0 78%, transparent 99%);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
 }
 
-.living-option.dog .living-reaction-base {
-    background-image: url("village/sky-base.png");
-}
-
-.living-option.hen .living-reaction-base {
-    background-image: url("village/gold-base.png");
-}
+[data-plate="sky"] .living-option-plate { filter: url(#living-plate-sky); }
+[data-plate="teal"] .living-option-plate { filter: url(#living-plate-teal); }
+[data-plate="gold"] .living-option-plate { filter: url(#living-plate-gold); }
+[data-plate="rose"] .living-option-plate { filter: url(#living-plate-rose); }
 
 .living-reaction-figure {
     display: block;
     position: absolute;
-    left: 10%;
-    top: 7%;
-    width: 80%;
-    height: 86%;
-    contain: layout paint;
+    left: calc(50% + var(--figure-offset-x, 0%));
+    top: calc(50% + var(--figure-offset-y, 0%));
+    width: var(--figure-width);
+    height: var(--figure-height);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px #11274424);
 }
 
 .living-reaction-figure img {
@@ -259,47 +247,44 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: fill;
     display: block;
 }
 
-.living-option.dog .living-reaction-figure {
-    left: 11.5%;
-    top: 5%;
-    width: 77%;
-    height: 83%;
-}
+.living-reaction-head[hidden] { display: none; }
 
-.living-option:not([data-reaction]) .living-animal-reaction { display: none; }
-.living-illustration:not([data-level="0"]) .living-option { box-shadow: none; filter: drop-shadow(0 6px 4px #071b4250); }
-.living-illustration:not([data-level="0"]) .living-animal-reaction { opacity: 0; transition: opacity .12s ease; }
-.living-illustration:not([data-level="0"]) .living-option.reacting .living-animal-reaction { opacity: 1; }
-.living-illustration:not([data-level="0"]) .living-reaction-base { inset: 0; background-size: 126%; mask-image: radial-gradient(circle closest-side, #000 0 90%, transparent 100%); }
-.living-illustration:not([data-level="0"]) .living-reaction-figure { left: 10%; top: 5%; width: 80%; height: 85%; }
-.living-option[data-reaction="figure"] .living-reaction-figure { left: 13%; top: 12%; width: 74%; height: 76%; }
-.living-option[data-animal="tiger"] .living-reaction-figure { left: 12%; top: 10%; width: 76%; height: 80%; }
-.living-option[data-animal="elephant"] .living-reaction-figure { left: 10%; top: 12%; width: 80%; height: 76%; }
-.living-option[data-animal="butterfly"] .living-reaction-figure { left: 9%; top: 10%; width: 82%; height: 80%; }
-.living-option[data-animal="crab"] .living-reaction-figure { left: 8%; top: 12%; width: 84%; height: 76%; }
-.living-option[data-animal="bat"] .living-reaction-figure { left: -2%; top: -31%; width: 104%; height: 112%; }
-.living-option .living-reaction-head[hidden] { display: none; }
-.living-option[data-reaction="figure"].reacting .living-reaction-body {
-    animation: living-head-no 1.65s cubic-bezier(.42, 0, .58, 1) both;
+/* The four figures without prepared pose layers use overlapping masks around
+   the original artwork, so the body and ceramic surface never move. */
+.living-option[data-animal="tiger"] .living-reaction-head {
+    clip-path: polygon(0 0,100% 0,100% 47%,87% 48%,72% 50%,54% 49%,40% 45%,27% 43%,0 43%);
+}
+.living-option[data-animal="tiger"] .living-reaction-body {
+    clip-path: polygon(0 42%,27% 42%,40% 44%,54% 47%,72% 48%,87% 47%,100% 46%,100% 100%,0 100%);
+}
+.living-option[data-animal="elephant"] .living-reaction-head {
+    clip-path: polygon(0 0,100% 0,100% 43%,87% 50%,73% 52%,65% 49%,64% 58%,60% 63%,50% 65%,44% 63%,40% 59%,39% 51%,26% 52%,12% 52%,0 44%);
+}
+.living-option[data-animal="elephant"] .living-reaction-body {
+    clip-path: polygon(0 42%,12% 50%,26% 50%,39% 49%,40% 57%,44% 61%,50% 63%,60% 61%,64% 56%,65% 47%,73% 50%,87% 48%,100% 41%,100% 100%,0 100%);
+}
+.living-option[data-animal="butterfly"] .living-reaction-head {
+    clip-path: polygon(25% 0,75% 0,75% 18%,66% 23%,65% 40%,61% 48%,53% 50%,44% 49%,38% 44%,35% 35%,35% 22%,25% 18%);
+}
+.living-option[data-animal="butterfly"] .living-reaction-body {
+    clip-path: polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,27% 0,73% 0,73% 18%,64% 23%,64% 39%,60% 47%,53% 48%,44% 47%,39% 43%,36% 35%,36% 23%,27% 18%,27% 0,0 0);
+}
+.living-option[data-animal="crab"] .living-reaction-head {
+    clip-path: polygon(0 0,43% 0,43% 44%,33% 48%,28% 60%,23% 64%,8% 53%,0 47%);
+}
+.living-option[data-animal="crab"] .living-reaction-body {
+    clip-path: polygon(42% 0,100% 0,100% 100%,0 100%,0 46%,8% 51%,23% 62%,27% 58%,32% 46%,42% 43%);
 }
 
 .living-reaction-head {
-    transform-origin: 60% 48%;
+    transform-origin: var(--head-origin, 50% 50%);
     backface-visibility: hidden;
-    will-change: transform;
     transform: translateZ(0);
 }
-
-.living-option.hen .living-reaction-head {
-    transform-origin: 65% 43%;
-}
-
-.living-option[data-animal="fox"] .living-reaction-head { transform-origin: 57% 42%; }
-.living-option[data-animal="bat"] .living-reaction-head { transform-origin: 50% 45%; }
 
 .living-option.reacting .living-reaction-head {
     animation: living-head-no 1.65s cubic-bezier(.42, 0, .58, 1) both;
@@ -307,8 +292,8 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
 
 @keyframes living-head-no {
     0%, 100% { transform: translateZ(0) rotate(0); }
-    27% { transform: translateZ(0) rotate(-2.6deg); }
-    63% { transform: translateZ(0) rotate(2.6deg); }
+    27% { transform: translateZ(0) rotate(calc(-1 * var(--reaction-angle, 2.8deg))); }
+    63% { transform: translateZ(0) rotate(var(--reaction-angle, 2.8deg)); }
 }
 
 .living-impact {
@@ -375,14 +360,11 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     height: 103cqw;
     object-fit: contain;
     transform: translate(-50%, -45%) scale(.75) rotate(5deg);
-    filter: drop-shadow(0 6px 5px #0d224d3b);
+    filter: var(--cover-color-filter, brightness(1)) drop-shadow(0 6px 5px #0d224d3b);
     backface-visibility: hidden;
     transition: transform .68s cubic-bezier(.17, .8, .25, 1.13);
 }
 
-.living-illustration[data-level="1"] .inner-sun { background: #d3eaf1; box-shadow: inset 0 0 0 1px #8fbecb; }
-.living-illustration[data-level="2"] .inner-sun { background: #ffe3a2; box-shadow: inset 0 0 0 1px #e3b557; }
-.living-illustration[data-level="3"] .inner-sun { background: #d1e8d9; box-shadow: inset 0 0 0 1px #91b9a7; }
 .living-illustration:not([data-level="0"]) .living-release .hero-cat { width: 105cqw; height: 105cqw; top: 61%; }
 .living-illustration[data-level="3"] .living-release .hero-cat { width: 110cqw; height: 110cqw; top: 61%; }
 
@@ -569,5 +551,4 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     .living-option.reacting .living-reaction-head {
         animation: none;
     }
-    .living-option[data-reaction="figure"].reacting .living-reaction-body { animation: none; }
 }

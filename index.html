@@ -1653,7 +1653,7 @@
             cursor: default;
         }
     </style>
-    <link rel="stylesheet" href="assets/cover/village-cover.css?v=5">
+    <link rel="stylesheet" href="assets/cover/village-cover.css?v=6">
 </head>
 <body>
     <div class="app-shell">
@@ -1759,6 +1759,22 @@
             <!-- Start Overlay -->
             <div id="startModal" class="modal-sheet living-cover">
                 <div class="living-illustration" data-level="0" data-phase="ready" aria-label="Village cover: discover the first Greek animal name">
+                    <svg class="living-plate-filters" width="0" height="0" aria-hidden="true">
+                        <defs>
+                            <filter id="living-plate-sky" color-interpolation-filters="sRGB">
+                                <feColorMatrix type="matrix" values=".2126 .7152 .0722 0 .0933  .2126 .7152 .0722 0 .1992  .2126 .7152 .0722 0 .2384  0 0 0 1 0"/>
+                            </filter>
+                            <filter id="living-plate-teal" color-interpolation-filters="sRGB">
+                                <feColorMatrix type="matrix" values=".2126 .7152 .0722 0 .0071  .2126 .7152 .0722 0 .1561  .2126 .7152 .0722 0 .109  0 0 0 1 0"/>
+                            </filter>
+                            <filter id="living-plate-gold" color-interpolation-filters="sRGB">
+                                <feColorMatrix type="matrix" values=".1276 .4291 .0433 0 .6168  .202 .6794 .0686 0 .2016  .202 .6794 .0686 0 -.1708  0 0 0 1 0"/>
+                            </filter>
+                            <filter id="living-plate-rose" color-interpolation-filters="sRGB">
+                                <feColorMatrix type="matrix" values=".2126 .7152 .0722 0 .1914  .2126 .7152 .0722 0 -.0125  .2126 .7152 .0722 0 .058  0 0 0 1 0"/>
+                            </filter>
+                        </defs>
+                    </svg>
                     <div class="living-head">
                         <h1>Village</h1>
                         <p>Bring a word to life.</p>
@@ -1783,39 +1799,28 @@
                     </div>
 
                     <button type="button" class="living-option dog" data-animal="dog" aria-label="Dog">
-                        <img src="assets/ceramic-tokens/dog.png" alt="">
-                        <span class="living-animal-reaction" aria-hidden="true">
-                            <span class="living-reaction-base"></span>
-                            <span class="living-reaction-figure">
-                                <img class="living-reaction-body" src="assets/cover/village/dog-body.png" alt="">
-                                <img class="living-reaction-head" src="assets/cover/village/dog-head.png" alt="">
-                            </span>
+                        <img class="living-option-plate" src="assets/cover/figures/ceramic-plate.png" alt="">
+                        <span class="living-reaction-figure" aria-hidden="true">
+                            <img class="living-reaction-body" alt="">
+                            <img class="living-reaction-head" alt="">
                         </span>
                     </button>
                     <button type="button" class="living-option hen" data-animal="chicken" aria-label="Chicken">
-                        <img src="assets/ceramic-tokens/chicken.png" alt="">
-                        <span class="living-animal-reaction" aria-hidden="true">
-                            <span class="living-reaction-base"></span>
-                            <span class="living-reaction-figure">
-                                <img class="living-reaction-body" src="assets/cover/village/chicken-body.png" alt="">
-                                <img class="living-reaction-head" src="assets/cover/village/chicken-head.png" alt="">
-                            </span>
+                        <img class="living-option-plate" src="assets/cover/figures/ceramic-plate.png" alt="">
+                        <span class="living-reaction-figure" aria-hidden="true">
+                            <img class="living-reaction-body" alt="">
+                            <img class="living-reaction-head" alt="">
                         </span>
                     </button>
                     <button type="button" class="living-option cat" data-animal="cat" aria-label="Cat">
-                        <img src="assets/ceramic-tokens/cat.png" alt="">
-                        <span class="living-animal-reaction" aria-hidden="true">
-                            <span class="living-reaction-base"></span>
-                            <span class="living-reaction-figure">
-                                <img class="living-reaction-body" alt="">
-                                <img class="living-reaction-head" alt="">
-                            </span>
+                        <img class="living-option-plate" src="assets/cover/figures/ceramic-plate.png" alt="">
+                        <span class="living-reaction-figure" aria-hidden="true">
+                            <img class="living-reaction-body" alt="">
+                            <img class="living-reaction-head" alt="">
                         </span>
                     </button>
 
-                    <div class="living-impact" aria-hidden="true">
-                        <img src="assets/ceramic-tokens/cat.png" alt="">
-                    </div>
+                    <div class="living-impact" aria-hidden="true"></div>
                     <div class="living-release" aria-hidden="true">
                         <div class="inner-sun"></div>
                         <img class="fragments" src="assets/cover/village/terracotta-fragments.png" alt="">
@@ -2054,7 +2059,7 @@
         </defs>
     </svg>
 
-    <script src="assets/ceramic-color.js"></script>
+    <script src="assets/ceramic-color.js?v=6"></script>
     <script src="assets/voice-data.js"></script>
     <script src="assets/voices/manifest.js"></script>
     <script>
@@ -4015,6 +4020,6 @@
             });
         })();
     </script>
-    <script src="assets/cover/village-cover.js?v=4"></script>
+    <script src="assets/cover/village-cover.js?v=6"></script>
 </body>
 </html>
