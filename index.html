@@ -75,6 +75,7 @@
             user-select: none;
             -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         :root {
@@ -520,7 +521,7 @@
 
         .controls-panel button {
             min-height: 2.5rem;
-            touch-action: auto;
+            touch-action: manipulation;
             color: #77462f;
         }
 
@@ -3923,6 +3924,7 @@
             }
 
             function wireControls() {
+                document.addEventListener('dblclick', (event) => event.preventDefault(), { passive: false });
                 pauseToggle.addEventListener('click', togglePause);
                 window.addEventListener('resize', () => {
                     if (game.mode !== 'start') {
