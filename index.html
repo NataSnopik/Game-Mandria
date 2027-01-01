@@ -2144,6 +2144,7 @@
             }
 
             const ceramicTokens = new Map();
+            const ceramicTokenLoads = new Map();
             // Rim dimensions in the 192 px sprites whose bases differ from the standard 186 px circle.
             const animalTokenRimSizes = new Map([
                 ['bee', [188, 186]], ['deer', [188, 186]], ['hippo', [188, 186]], ['sheep', [188, 186]],
@@ -2156,12 +2157,32 @@
                 return 'assets/ceramic-tokens/' + id + '.png';
             }
 
-            function preloadCeramicTokens() {
-                for (const id of ['question', ...WORD_BY_ID.keys()]) {
-                    const image = new Image();
-                    image.src = ceramicTokenUrl(id);
-                    ceramicTokens.set(id, image);
-                }
+            function loadCeramicToken(id) {
+                const existing = ceramicTokens.get(id);
+                if (existing?.complete && existing.naturalWidth > 0) return Promise.resolve(true);
+                if (ceramicTokenLoads.has(id)) return ceramicTokenLoads.get(id);
+
+                const image = new Image();
+                ceramicTokens.set(id, image);
+                const loaded = new Promise(resolve => {
+                    function finish(success) {
+                        ceramicTokenLoads.delete(id);
+                        resolve(success);
+                    }
+                    image.onload = () => finish(true);
+                    image.onerror = () => finish(false);
+                });
+                ceramicTokenLoads.set(id, loaded);
+                image.src = ceramicTokenUrl(id);
+                return loaded;
+            }
+
+            function levelTokenIds(index) {
+                return ['question', ...LEVELS[index].words.map(word => word.id)];
+            }
+
+            function preloadCeramicTokens(index) {
+                return Promise.all(levelTokenIds(index).map(loadCeramicToken));
             }
 
             const matchSuccessAudio = new Audio('assets/match-effects/02-wooden-taps.wav');
@@ -3106,10 +3127,34 @@
                 updateUI();
             }
 
-            function beginLevel(index) {
+            let levelStartAttempt = 0;
+
+            async function beginLevel(index) {
                 const cover = document.querySelector('.living-illustration');
                 if (game.mode === 'start' && (Number(cover.dataset.level) !== index || cover.dataset.phase !== 'released')) return;
                 SoundSystem.unlock();
+                if (!levelTokenIds(index).every(id => {
+                    const image = ceramicTokens.get(id);
+                    return image?.complete && image.naturalWidth > 0;
+                })) {
+                    const attempt = ++levelStartAttempt;
+                    const fromCover = game.mode === 'start';
+                    const button = fromCover ? document.getElementById('startGameBtn') : recapReplay;
+                    const label = fromCover ? button : document.getElementById('recapReplayLabel');
+                    const originalText = label.textContent;
+                    button.disabled = true;
+                    label.textContent = 'Loading animals…';
+                    let loaded = await preloadCeramicTokens(index);
+                    if (attempt !== levelStartAttempt) return;
+                    if (!loaded.every(Boolean)) loaded = await preloadCeramicTokens(index);
+                    if (attempt !== levelStartAttempt) return;
+                    button.disabled = false;
+                    label.textContent = originalText;
+                    if (!loaded.every(Boolean)) {
+                        label.textContent = 'Retry loading animals';
+                        return;
+                    }
+                }
                 game.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
                 game.matches = 0;
                 game.combo = 0;
@@ -3143,9 +3188,12 @@
             }
 
             function openLevelCover(index) {
+                levelStartAttempt++;
+                recapReplay.disabled = false;
                 game.mode = 'start';
                 game.pausedAt = null;
                 game.levelIdx = index;
+                preloadCeramicTokens(index);
                 game.matches = 0;
                 clearTargetWord();
                 if (!levelRecap.hidden) {
@@ -4151,7 +4199,7 @@
                 });
             }
 
-            preloadCeramicTokens();
+            preloadCeramicTokens(game.levelIdx);
             preloadLevelMatchEffects();
             SoundSystem.refreshVoices();
             wireControls();
