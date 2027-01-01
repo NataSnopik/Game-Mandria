@@ -5,6 +5,21 @@
     const options = [...scene.querySelectorAll('.living-option')];
     const status = startModal.querySelector('.living-status');
     const revealedWord = scene.querySelector('.living-revealed-word');
+    const logoTitle = document.getElementById('targetGreekDisplay');
+    const logoRow = logoTitle.closest('.target-word');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const logoAsset = 'assets/cover/mandria-logo-animation.gif?v=3';
+    const greekLogoAsset = 'assets/cover/mandria-logo-greek.png';
+    // The exported GIF reaches the M landing at frame 29 (580 ms).
+    const logoLandingTime = 580;
+    const logoDuration = 2810;
+    let logoBlob;
+    if (location.protocol !== 'file:') {
+        fetch(logoAsset)
+            .then(response => response.ok ? response.blob() : null)
+            .then(blob => { logoBlob = blob; })
+            .catch(() => {});
+    }
     const article = document.getElementById('articleToggleBtn');
     const audioToggle = document.getElementById('audioToggleBtn');
     const playButton = document.getElementById('startGameBtn');
@@ -37,12 +52,15 @@
     const currentCover = () => covers[levelIndex];
     const targetAnimal = () => currentCover().target;
     let transitionTimer;
+    let logoTimer;
+    let logoAttempt = 0;
+    let logoImage;
+    let logoUrl;
     let reactionTimer;
     let autoPromptTimer;
     let autoPromptPending = false;
     let speechAttempt = 0;
     let reactingOption;
-    let queuedChoice;
     let clip;
     const voiceClips = new Map();
     const includeArticle = () => article.getAttribute('aria-checked') === 'true';
@@ -92,7 +110,7 @@
         revealedWord.querySelector('span').textContent = word();
         clue.classList.toggle('article-on', includeArticle());
         revealedWord.classList.toggle('article-on', includeArticle());
-        if (scene.dataset.phase === 'ready' && !reactingOption && !queuedChoice) status.textContent = choicePrompt;
+        if (scene.dataset.phase === 'ready' && !reactingOption) status.textContent = choicePrompt;
         requestAnimationFrame(fitWords);
     }
     function stopVoice() {
@@ -128,7 +146,7 @@
         clip.currentTime = 0;
         const recording = clip;
         recording.play().then(() => {
-            if (attempt === speechAttempt && animalId === targetAnimal() && scene.dataset.phase === 'ready' && !reactingOption && !queuedChoice) {
+            if (attempt === speechAttempt && animalId === targetAnimal() && scene.dataset.phase === 'ready' && !reactingOption) {
                 status.textContent = choicePrompt;
             }
         }).catch(error => {
@@ -157,43 +175,6 @@
             reactingOption = null;
         }
     }
-    function clearQueuedChoice() {
-        if (!queuedChoice) return;
-        clearTimeout(queuedChoice.timer);
-        queuedChoice.recording.removeEventListener('ended', queuedChoice.finish);
-        queuedChoice.recording.removeEventListener('error', queuedChoice.finish);
-        queuedChoice.button.classList.remove('pending');
-        queuedChoice = null;
-    }
-    function queueChoiceAfterPrompt(button) {
-        if (queuedChoice) {
-            queuedChoice.button.classList.remove('pending');
-            queuedChoice.button = button;
-            button.classList.add('pending');
-            return;
-        }
-        // A blocked autoplay attempt can be unlocked by the first animal tap.
-        // Pronounce the clue before evaluating that same choice.
-        const recording = speakAnimal(targetAnimal(), false, true);
-        if (!recording) {
-            resolveChoice(button);
-            return;
-        }
-        const finish = () => {
-            const chosen = queuedChoice?.button;
-            clearQueuedChoice();
-            if (chosen && startModal.classList.contains('living-cover') && scene.dataset.phase === 'ready') {
-                resolveChoice(chosen);
-            }
-        };
-        const duration = Number.isFinite(recording.duration) ? recording.duration * 1000 : 1400;
-        const timer = setTimeout(finish, Math.max(900, duration + 220));
-        queuedChoice = {button, recording, finish, timer};
-        button.classList.add('pending');
-        status.textContent = 'Listen to the word.';
-        recording.addEventListener('ended', finish, {once:true});
-        recording.addEventListener('error', finish, {once:true});
-    }
     function reactToWrongChoice(button) {
         clearWrongReaction();
         reactingOption = button;
@@ -216,41 +197,120 @@
         status.textContent = 'Correct! Level ' + (levelIndex + 1) + ' is unlocked.';
         options.forEach(button => {button.disabled = true;});
         syncPlayAvailability();
+        if (!logoRow.classList.contains('is-logo-playing')) showGreekLogo();
     }
+    function stopLogoCelebration() {
+        logoAttempt++;
+        clearTimeout(logoTimer);
+        logoRow.classList.remove('is-logo-playing');
+        logoImage?.remove();
+        logoImage = null;
+        if (logoUrl) URL.revokeObjectURL(logoUrl);
+        logoUrl = null;
+    }
+    function positionLogoCelebration() {
+        const staticLogo = logoTitle.querySelector('.mandria-wordmark');
+        if (!staticLogo || !logoImage) return;
+        const mark = staticLogo.getBoundingClientRect();
+        const row = logoRow.getBoundingClientRect();
+        // The transparent export has extra space above the baseline for the jumps.
+        const scale = mark.width / 1342;
+        logoImage.style.width = 1400 * scale + 'px';
+        logoImage.style.left = mark.left - row.left - 29 * scale + 'px';
+        logoImage.style.top = mark.top - row.top - 277 * scale + 'px';
+    }
+    function showGreekLogo() {
+        stopLogoCelebration();
+        const attempt = logoAttempt;
+        logoImage = new Image();
+        logoImage.className = 'living-logo-celebration';
+        logoImage.alt = 'Μανδριά';
+        logoImage.lang = 'el';
+        logoImage.onload = () => {
+            if (attempt !== logoAttempt) return;
+            positionLogoCelebration();
+            logoRow.classList.add('is-logo-playing');
+        };
+        logoRow.append(logoImage);
+        positionLogoCelebration();
+        logoImage.src = greekLogoAsset;
+    }
+    function playLogoCelebration(onStart) {
+        stopLogoCelebration();
+        if (reducedMotion.matches) return;
+        const attempt = logoAttempt;
+        logoImage = new Image();
+        logoImage.className = 'living-logo-celebration';
+        logoImage.alt = 'Mandria';
+        logoImage.onload = () => {
+            if (attempt !== logoAttempt) return;
+            positionLogoCelebration();
+            logoRow.classList.add('is-logo-playing');
+            // The one-way animation ends on the Greek wordmark and holds it.
+            logoTimer = setTimeout(() => {
+                logoImage.alt = 'Μανδριά';
+                logoImage.lang = 'el';
+            }, logoDuration);
+            onStart();
+        };
+        logoImage.onerror = () => {
+            if (attempt === logoAttempt) stopLogoCelebration();
+        };
+        logoRow.append(logoImage);
+        positionLogoCelebration();
+        // A fresh image URL restarts the single-play GIF on every new correct answer.
+        logoUrl = logoBlob ? URL.createObjectURL(logoBlob) : null;
+        logoImage.src = logoUrl || logoAsset + '&play=' + attempt;
+    }
+    reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) {
+            if (scene.dataset.phase === 'released' && !startModal.classList.contains('is-hidden')) {
+                showGreekLogo();
+            } else {
+                stopLogoCelebration();
+            }
+        }
+    });
     coverSpeaker.addEventListener('click', () => {
         if (!startModal.classList.contains('is-hidden') && startModal.classList.contains('living-cover')) {
-            clearQueuedChoice();
             speak(true);
         }
     });
 
     function resolveChoice(button) {
         if (scene.dataset.phase !== 'ready') return;
+        clearTimeout(autoPromptTimer);
+        autoPromptPending = false;
+        stopVoice();
         if (button.dataset.animal !== targetAnimal()) {
             reactToWrongChoice(button);
             return;
         }
         clearWrongReaction();
-        stopVoice();
         options.forEach(option => {option.disabled = true;});
         scene.dataset.phase = 'impact';
         status.textContent = 'The word found its animal.';
-        const duration = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 560;
-        transitionTimer = setTimeout(() => {
+        const finishImpact = () => {
+            if (scene.dataset.phase !== 'impact') return;
             reveal();
             speak();
-        }, duration);
-    }
-    options.forEach(button => button.addEventListener('click', () => {
-        if (scene.dataset.phase !== 'ready') return;
-        if (autoPromptPending || queuedChoice) {
-            queueChoiceAfterPrompt(button);
-        } else {
-            resolveChoice(button);
+        };
+        if (reducedMotion.matches) {
+            transitionTimer = setTimeout(finishImpact, 1);
+            return;
         }
-    }));
+        // Keep the correct answer usable even if the image cannot load promptly.
+        transitionTimer = setTimeout(() => {
+            stopLogoCelebration();
+            finishImpact();
+        }, logoLandingTime + 370);
+        playLogoCelebration(() => {
+            clearTimeout(transitionTimer);
+            transitionTimer = setTimeout(finishImpact, logoLandingTime);
+        });
+    }
+    options.forEach(button => button.addEventListener('click', () => resolveChoice(button)));
     article.addEventListener('click', () => requestAnimationFrame(() => {
-        clearQueuedChoice();
         syncWord();
         if (scene.dataset.phase === 'ready' && !reactingOption) speakPromptOnEntry();
     }));
@@ -265,9 +325,9 @@
     });
     function showCover(index, promptImmediately = false) {
         clearTimeout(transitionTimer);
+        stopLogoCelebration();
         clearTimeout(autoPromptTimer);
         autoPromptPending = false;
-        clearQueuedChoice();
         clearWrongReaction();
         stopVoice();
         levelIndex = index;
@@ -326,15 +386,18 @@
     startModal.addEventListener('mandria:show-cover', event => showCover(event.detail.index, true));
     playButton.addEventListener('click', () => {
         clearTimeout(transitionTimer);
+        stopLogoCelebration();
         clearTimeout(autoPromptTimer); autoPromptPending = false;
-        clearQueuedChoice();
         clearWrongReaction();
         stopVoice();
-    });
+    }, {capture: true});
     let wordResizeTimer;
     function scheduleWordFit() {
         clearTimeout(wordResizeTimer);
-        wordResizeTimer = setTimeout(fitWords, 140);
+        wordResizeTimer = setTimeout(() => {
+            fitWords();
+            positionLogoCelebration();
+        }, 140);
     }
     window.addEventListener('resize', scheduleWordFit);
     new ResizeObserver(scheduleWordFit).observe(scene);
