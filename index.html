@@ -2174,6 +2174,8 @@
                 audioCtx: null,
                 greekVoice: null,
                 activeAudioEl: null,
+                activeVoiceSource: null,
+                recordedWordBuffers: new Map(),
                 audioBlobCache: new Map(),
                 pronounceSeq: 0,
                 voicesReadyOnce: false,
@@ -2305,7 +2307,7 @@
                             const Ctx = window.AudioContext || window.webkitAudioContext;
                             if (Ctx) this.audioCtx = new Ctx();
                         }
-                        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+                        if (this.audioCtx && this.audioCtx.state !== 'running' && this.audioCtx.state !== 'closed') {
                             this.audioCtx.resume().catch(() => {});
                         }
                     } catch (err) {}
@@ -2322,6 +2324,12 @@
 
                 stopActiveSpeech() {
                     ++this.pronounceSeq;
+                    if (this.activeVoiceSource) {
+                        const source = this.activeVoiceSource;
+                        this.activeVoiceSource = null;
+                        try { source.stop(); } catch (err) {}
+                        source.disconnect();
+                    }
                     try {
                         if (this.activeAudioEl) {
                             this.activeAudioEl.pause();
@@ -2416,11 +2424,65 @@
                     this.playTone(n2, n2 * 1.01, 0.14, 0.04, 'sine', 0.085);
                 },
 
-                async playRecordedWord(wordObj, includeArticle) {
+                recordedWordUrl(wordObj, includeArticle) {
                     const voice = window.MANDRIA_VOICE_DATA.voiceForWord(wordObj);
                     const file = recordingFileName(wordObj, includeArticle);
-                    if (!recordingManifest[voice]?.includes(file)) return false;
-                    const audio = new Audio('assets/voices/' + voice + '/' + file);
+                    return recordingManifest[voice]?.includes(file) ? 'assets/voices/' + voice + '/' + file : null;
+                },
+
+                loadRecordedWord(url) {
+                    if (!this.recordedWordBuffers.has(url)) {
+                        const ctx = this.audioCtx;
+                        const buffer = fetch(url).then(response => {
+                            if (!response.ok) throw new Error('Recording unavailable: ' + url);
+                            return response.arrayBuffer();
+                        }).then(bytes => new Promise((resolve, reject) => {
+                            ctx.decodeAudioData(bytes, resolve, reject);
+                        })).catch(error => {
+                            this.recordedWordBuffers.delete(url);
+                            throw error;
+                        });
+                        this.recordedWordBuffers.set(url, buffer);
+                    }
+                    return this.recordedWordBuffers.get(url);
+                },
+
+                preloadRecordedWords(words) {
+                    if (!this.audioCtx) return;
+                    for (const word of words) {
+                        for (const includeArticle of [false, true]) {
+                            const url = this.recordedWordUrl(word, includeArticle);
+                            if (url) this.loadRecordedWord(url).catch(() => {});
+                        }
+                    }
+                },
+
+                async playRecordedWord(wordObj, includeArticle, seq) {
+                    const url = this.recordedWordUrl(wordObj, includeArticle);
+                    if (!url) return false;
+
+                    // Mobile browsers restrict autoplay on newly created media elements.
+                    // Reuse the audio context unlocked by the player's start gesture.
+                    if (this.audioCtx && this.audioCtx.state !== 'closed') {
+                        try {
+                            const buffer = await this.loadRecordedWord(url);
+                            if (seq !== this.pronounceSeq || !this.enabled) return false;
+                            const source = this.audioCtx.createBufferSource();
+                            source.buffer = buffer;
+                            source.connect(this.audioCtx.destination);
+                            source.onended = () => {
+                                if (this.activeVoiceSource === source) this.activeVoiceSource = null;
+                                source.disconnect();
+                            };
+                            this.activeVoiceSource = source;
+                            source.start();
+                            return true;
+                        } catch (err) {
+                            if (seq !== this.pronounceSeq || !this.enabled) return false;
+                        }
+                    }
+
+                    const audio = new Audio(url);
                     audio.volume = 1;
                     this.activeAudioEl = audio;
                     try {
@@ -2441,7 +2503,7 @@
                     this.stopActiveSpeech();
                     const seq = this.pronounceSeq;
 
-                    if (await this.playRecordedWord(wordObj, Boolean(includeArticle))) return;
+                    if (await this.playRecordedWord(wordObj, Boolean(includeArticle), seq)) return;
                     if (seq !== this.pronounceSeq || !this.enabled) return;
 
                     const rankedVoices = await this.waitForVoices(280);
@@ -3072,6 +3134,7 @@
                 levelRecap.hidden = true;
                 resizePlayfield();
                 spawnNextOrb();
+                SoundSystem.preloadRecordedWords(currentLevel().words);
                 if (!gameAnimationStarted) {
                     gameAnimationStarted = true;
                     game.lastTime = 0;
@@ -3925,6 +3988,17 @@
 
             function wireControls() {
                 document.addEventListener('dblclick', (event) => event.preventDefault(), { passive: false });
+                const resumeGameAudio = () => {
+                    if (SoundSystem.enabled && SoundSystem.audioCtx && SoundSystem.audioCtx.state !== 'running') {
+                        SoundSystem.unlock();
+                    }
+                };
+                document.addEventListener('pointerup', resumeGameAudio, { capture: true });
+                document.addEventListener('touchend', resumeGameAudio, { capture: true, passive: true });
+                document.addEventListener('keydown', resumeGameAudio, { capture: true });
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) resumeGameAudio();
+                });
                 pauseToggle.addEventListener('click', togglePause);
                 window.addEventListener('resize', () => {
                     if (game.mode !== 'start') {
