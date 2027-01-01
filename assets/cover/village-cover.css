@@ -173,6 +173,7 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     border-radius: 50%;
     background: none;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     z-index: 3;
     transition: opacity .25s;
     filter: drop-shadow(0 6px 4px #071b4250);
@@ -186,13 +187,8 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
 }
 
 .living-option:focus-visible {
-    outline: 3px solid #ffe2b7;
-    outline-offset: 3px;
-}
-
-.living-option.pending {
-    outline: 2px solid #ffe2b7;
-    outline-offset: 3px;
+    outline: none;
+    filter: drop-shadow(0 6px 4px #071b4250) brightness(1.12);
 }
 
 .living-option.dog {
@@ -325,6 +321,19 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     z-index: 4;
     transition: opacity .25s ease;
 }
+
+.target-word { position: relative; }
+
+.living-logo-celebration {
+    position: absolute;
+    display: block;
+    height: auto;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.target-word.is-logo-playing .living-logo-celebration { visibility: visible; }
+.target-word.is-logo-playing #targetGreekDisplay .mandria-wordmark { visibility: hidden; }
 
 .living-release .inner-sun {
     position: absolute;
