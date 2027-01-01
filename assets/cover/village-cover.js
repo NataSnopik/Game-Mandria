@@ -49,6 +49,7 @@
         octopus:   { plate: 'teal',       width: 68, height: 70, x: 0, y: -1 }
     };
     let levelIndex = 0;
+    let coverRequest = 0;
     const currentCover = () => covers[levelIndex];
     const targetAnimal = () => currentCover().target;
     let transitionTimer;
@@ -150,9 +151,9 @@
                 status.textContent = choicePrompt;
             }
         }).catch(error => {
-            if (attempt === speechAttempt && retryOnGesture && error.name === 'NotAllowedError' && scene.dataset.phase === 'ready') {
+            if (attempt === speechAttempt && retryOnGesture && error.name === 'NotAllowedError' && ['loading', 'ready'].includes(scene.dataset.phase)) {
                 autoPromptPending = true;
-                status.textContent = 'Tap the speaker, then match the animal.';
+                if (scene.dataset.phase === 'ready') status.textContent = 'Tap the speaker, then match the animal.';
             }
         });
         return recording;
@@ -323,7 +324,21 @@
             speakPromptOnEntry();
         }
     });
-    function showCover(index, promptImmediately = false) {
+    function replaceCoverImage(image, source, imageLoads) {
+        // A fresh element never displays the previous level's decoded bitmap
+        // while its new source is loading, even when the figure proportions change.
+        const replacement = image.cloneNode(false);
+        replacement.removeAttribute('src');
+        image.replaceWith(replacement);
+        if (source) {
+            replacement.src = source;
+            imageLoads.push(replacement.decode());
+        }
+        return replacement;
+    }
+    async function showCover(index, promptImmediately = false) {
+        const request = ++coverRequest;
+        const imageLoads = [];
         clearTimeout(transitionTimer);
         stopLogoCelebration();
         clearTimeout(autoPromptTimer);
@@ -334,13 +349,19 @@
         const cover = currentCover();
         const target = animalWord(cover.target);
         const level = vocabulary.levels[index];
+        const alreadyUnlocked = unlockedLevels.has(index);
+        scene.classList.add('is-switching');
+        scene.setAttribute('aria-busy', 'true');
+        scene.dataset.phase = 'loading';
         scene.dataset.level = String(index);
-        scene.dataset.phase = 'ready';
+        status.textContent = 'Loading cover…';
+        syncPlayAvailability();
         scene.setAttribute('aria-label', level.title + ' cover: discover a Greek animal name');
         scene.querySelector('.living-head h1').textContent = level.title;
         scene.querySelector('.living-release').setAttribute('aria-hidden', 'true');
         clue.append(coverSpeaker);
         options.forEach((button, position) => {
+            button.disabled = true;
             const animal = animalWord(cover.animals[position]);
             button.dataset.animal = animal.id;
             button.setAttribute('aria-label', animal.en);
@@ -353,13 +374,11 @@
             button.style.setProperty('--figure-offset-y', artwork.y + '%');
             button.style.setProperty('--head-origin', artwork.pivot || '50% 50%');
             button.style.setProperty('--reaction-angle', artwork.angle || '3deg');
-            const body = button.querySelector('.living-reaction-body');
-            const head = button.querySelector('.living-reaction-head');
-            body.src = path + (artwork.split ? '-body.png' : '.png');
-            head.hidden = !(artwork.split || artwork.motion);
-            if (!head.hidden) head.src = path + (artwork.split ? '-head.png' : '.png');
-            else head.removeAttribute('src');
-            button.disabled = false;
+            replaceCoverImage(button.querySelector('.living-reaction-body'), path + (artwork.split ? '-body.png' : '.png'), imageLoads);
+            const headSource = artwork.split ? path + '-head.png' : artwork.motion ? path + '.png' : null;
+            const head = replaceCoverImage(button.querySelector('.living-reaction-head'), headSource, imageLoads);
+            head.hidden = !headSource;
+            imageLoads.push(button.querySelector('.living-option-plate').decode());
             prepareVoice(animal.id, false);
             prepareVoice(animal.id, true);
         });
@@ -368,20 +387,33 @@
         impact.dataset.plate = chosenToken.dataset.plate;
         impact.style.cssText = chosenToken.style.cssText;
         impact.replaceChildren(...[...chosenToken.children].map(element => element.cloneNode(true)));
-        const hero = scene.querySelector('.hero-cat');
-        hero.src = cover.hero;
+        for (const image of impact.querySelectorAll('img[src]')) imageLoads.push(image.decode());
+        const hero = replaceCoverImage(scene.querySelector('.hero-cat'), cover.hero, imageLoads);
         hero.alt = 'Ceramic ' + target.en;
-        scene.querySelector('.fragments').src = cover.fragments;
+        replaceCoverImage(scene.querySelector('.fragments'), cover.fragments, imageLoads);
+        if (index > 0) {
+            const background = new Image();
+            background.src = 'assets/cover/' + ['','wildlife-silhouette.png','zoo-silhouette.png','sea-silhouette.png'][index];
+            imageLoads.push(background.decode());
+        }
         revealedWord.querySelector('small').textContent = target.en;
         syncWord();
-        syncPlayAvailability();
-        if (unlockedLevels.has(index)) {
+        if (promptImmediately && !alreadyUnlocked) speakAnimal(target.id, true);
+        await Promise.allSettled(imageLoads);
+        if (request !== coverRequest) return;
+        scene.dataset.phase = 'ready';
+        scene.removeAttribute('aria-busy');
+        if (alreadyUnlocked) {
             reveal();
-        } else if (promptImmediately) {
-            speakPromptOnEntry();
         } else {
-            autoPromptTimer = setTimeout(speakPromptOnEntry, 160);
+            options.forEach(button => {button.disabled = false;});
+            status.textContent = autoPromptPending ? 'Tap the speaker, then match the animal.' : choicePrompt;
+            syncPlayAvailability();
+            if (!promptImmediately) autoPromptTimer = setTimeout(speakPromptOnEntry, 160);
         }
+        // Apply the final cover state before allowing the normal answer transitions.
+        void scene.offsetWidth;
+        scene.classList.remove('is-switching');
     }
     startModal.addEventListener('mandria:show-cover', event => showCover(event.detail.index, true));
     playButton.addEventListener('click', () => {
