@@ -148,10 +148,19 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
 }
 
 .living-illustration:not([data-level="0"]) .living-village svg { display: none; }
-.living-illustration:not([data-level="0"]) .living-village { height: 66%; }
-.living-illustration[data-level="1"] .living-village { background: url("wildlife-scene.svg") center bottom / cover no-repeat; }
-.living-illustration[data-level="2"] .living-village { background: url("zoo-scene.svg") center bottom / cover no-repeat; }
-.living-illustration[data-level="3"] .living-village { background: url("sea-scene.svg") center bottom / cover no-repeat; }
+.living-illustration:not([data-level="0"]) .living-village {
+    height: 100%;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-size: 114% 114%;
+    background-color: #183671;
+    background-blend-mode: lighten;
+    mask-image: linear-gradient(180deg, transparent 0%, transparent 34%, #000 45%);
+    opacity: .85;
+}
+.living-illustration[data-level="1"] .living-village { background-image: url("wildlife-silhouette.png"); }
+.living-illustration[data-level="2"] .living-village { background-image: url("zoo-silhouette.png"); background-size: 120% 120%; }
+.living-illustration[data-level="3"] .living-village { background-image: url("sea-silhouette.png"); background-size: 110% 110%; }
 #startModal .living-illustration[data-level="3"] .living-head h1 { font-size: 15.3cqw; letter-spacing: -.65cqw; white-space: nowrap; min-height: 18.9cqw; }
 #startModal .living-illustration[data-level="2"] .living-head h1 { font-size: 24cqw; line-height: .79; }
 
@@ -263,6 +272,8 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
 
 .living-option:not([data-reaction]) .living-animal-reaction { display: none; }
 .living-illustration:not([data-level="0"]) .living-option { box-shadow: none; filter: drop-shadow(0 6px 4px #071b4250); }
+.living-illustration:not([data-level="0"]) .living-animal-reaction { opacity: 0; transition: opacity .12s ease; }
+.living-illustration:not([data-level="0"]) .living-option.reacting .living-animal-reaction { opacity: 1; }
 .living-illustration:not([data-level="0"]) .living-reaction-base { inset: 0; background-size: 126%; mask-image: radial-gradient(circle closest-side, #000 0 90%, transparent 100%); }
 .living-illustration:not([data-level="0"]) .living-reaction-figure { left: 10%; top: 5%; width: 80%; height: 85%; }
 .living-option[data-reaction="figure"] .living-reaction-figure { left: 13%; top: 12%; width: 74%; height: 76%; }
