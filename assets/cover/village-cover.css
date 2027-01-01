@@ -457,6 +457,21 @@ body:has(#startModal.living-cover:not(.is-hidden)) #replayVoiceBtn {
     will-change: transform;
 }
 
+.living-illustration.is-switching .living-village,
+.living-illustration.is-switching .living-option,
+.living-illustration.is-switching .living-impact,
+.living-illustration.is-switching .living-release {
+    visibility: hidden;
+    transition: none;
+}
+
+.living-illustration.is-switching .living-clue,
+.living-illustration.is-switching .living-release .inner-sun,
+.living-illustration.is-switching .living-release .fragments,
+.living-illustration.is-switching .living-release .hero-cat {
+    transition: none;
+}
+
 #startModal.living-cover .living-actions {
     width: 100%;
     padding: .69rem 1rem .83rem;
