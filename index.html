@@ -4084,8 +4084,12 @@
 
                 play.addEventListener('click', () => {
                     clearTimeout(fallbackTimer);
-                    video.pause();
                     welcome.hidden = true;
+                    video.pause();
+                    // Release the intro's media decoder and buffers before gameplay.
+                    video.removeAttribute('src');
+                    video.load();
+                    video.remove();
                     shell.inert = false;
                     SoundSystem.unlock();
                     openLevelCover(0);
