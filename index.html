@@ -1663,9 +1663,19 @@
         }
     </style>
     <link rel="stylesheet" href="assets/cover/village-cover.css?v=10">
+    <link rel="stylesheet" href="assets/cover/welcome.css?v=1">
 </head>
 <body>
-    <div class="app-shell">
+    <section id="gameWelcome" class="game-welcome" aria-label="Mandria. Oops. You're learning Greek.">
+        <div class="welcome-frame">
+            <video id="welcomeVideo" src="assets/cover/mandria-welcome.mp4" poster="assets/cover/mandria-welcome-poster.webp" preload="auto" playsinline aria-hidden="true"></video>
+            <img id="welcomeStill" src="assets/cover/mandria-welcome-still.webp" alt="" hidden>
+            <button type="button" id="welcomePlayBtn" class="welcome-play" hidden>
+                Play <span aria-hidden="true">›</span>
+            </button>
+        </div>
+    </section>
+    <div class="app-shell" inert>
         <!-- Levels, match progress and audio controls -->
         <header class="level-panel">
             <div class="level-panel-row">
@@ -4034,6 +4044,68 @@
                 updateDropControls();
             }
 
+            function wireWelcome() {
+                const welcome = document.getElementById('gameWelcome');
+                const video = document.getElementById('welcomeVideo');
+                const still = document.getElementById('welcomeStill');
+                const play = document.getElementById('welcomePlayBtn');
+                const shell = document.querySelector('.app-shell');
+                const playRevealTime = 5.6;
+                let fallbackTimer;
+                let usingStill = false;
+
+                function revealPlay() {
+                    play.hidden = false;
+                }
+
+                function showStill() {
+                    if (welcome.hidden || usingStill) return;
+                    usingStill = true;
+                    video.pause();
+                    video.hidden = true;
+                    still.hidden = false;
+                    revealPlay();
+                }
+
+                video.addEventListener('timeupdate', () => {
+                    if (video.currentTime >= playRevealTime) revealPlay();
+                });
+                video.addEventListener('ended', revealPlay);
+                video.addEventListener('error', showStill);
+
+                // Browsers may require a gesture for media with sound. Keep the
+                // animation available in that case, and let a tap restore its audio.
+                video.addEventListener('click', () => {
+                    if (!usingStill && video.muted && !video.ended) {
+                        video.muted = false;
+                        video.play().catch(() => { video.muted = true; });
+                    }
+                });
+
+                play.addEventListener('click', () => {
+                    clearTimeout(fallbackTimer);
+                    video.pause();
+                    welcome.hidden = true;
+                    shell.inert = false;
+                    SoundSystem.unlock();
+                    openLevelCover(0);
+                }, { once: true });
+
+                if (reducedMotion.matches) {
+                    showStill();
+                    return;
+                }
+
+                fallbackTimer = setTimeout(() => {
+                    if (video.currentTime < playRevealTime) showStill();
+                }, 12000);
+                video.play().catch(() => {
+                    if (welcome.hidden || usingStill) return;
+                    video.muted = true;
+                    return video.play().catch(showStill);
+                });
+            }
+
             function wireControls() {
                 document.addEventListener('dblclick', (event) => event.preventDefault(), { passive: false });
                 const resumeGameAudio = () => {
@@ -4203,6 +4275,7 @@
             preloadLevelMatchEffects();
             SoundSystem.refreshVoices();
             wireControls();
+            wireWelcome();
             resizePlayfield();
             updateUI();
             document.fonts.ready.then(() => {
@@ -4211,6 +4284,6 @@
             });
         })();
     </script>
-    <script src="assets/cover/village-cover.js?v=13"></script>
+    <script src="assets/cover/village-cover.js?v=14"></script>
 </body>
 </html>

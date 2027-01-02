@@ -336,7 +336,7 @@
         }
         return replacement;
     }
-    async function showCover(index, promptImmediately = false) {
+    async function showCover(index, promptImmediately = false, promptOnEntry = true) {
         const request = ++coverRequest;
         const imageLoads = [];
         clearTimeout(transitionTimer);
@@ -409,7 +409,7 @@
             options.forEach(button => {button.disabled = false;});
             status.textContent = autoPromptPending ? 'Tap the speaker, then match the animal.' : choicePrompt;
             syncPlayAvailability();
-            if (!promptImmediately) autoPromptTimer = setTimeout(speakPromptOnEntry, 160);
+            if (!promptImmediately && promptOnEntry) autoPromptTimer = setTimeout(speakPromptOnEntry, 160);
         }
         // Apply the final cover state before allowing the normal answer transitions.
         void scene.offsetWidth;
@@ -435,7 +435,7 @@
     new ResizeObserver(scheduleWordFit).observe(scene);
     document.fonts.ready.then(fitWords);
     new MutationObserver(fitStatus).observe(status, {childList:true, characterData:true, subtree:true});
-    showCover(0);
+    showCover(0, false, !document.getElementById('gameWelcome') || document.getElementById('gameWelcome').hidden);
     document.addEventListener('pointerdown', handlePromptGesture, true);
     document.addEventListener('keydown', handlePromptGesture, true);
     document.addEventListener('visibilitychange', () => {
